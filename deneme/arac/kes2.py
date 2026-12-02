@@ -125,6 +125,23 @@ def kes(sid):
                 lp=np.stack([nd.gaussian_filter(col[...,c],sg) for c in range(3)],-1)
                 _,_,B=harm(lp,hole,known);sh[ys,xs]=B+(col-lp)[SY,SX]
             diff=col-sh;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=sh[ys,xs]+U
+        elif C.get('benek'):  # koyu zemin + elle verilen açık benekler (daire)
+            L0=col.mean(-1);kl=(L0>C.get('acik',170))&known;kd=(L0<C.get('koyu',90))&known
+            def nc2(m):
+                r=None
+                for sg in (120,50,14):
+                    wv=nd.gaussian_filter(m.astype(float),sg)[...,None];v=np.stack([nd.gaussian_filter(col[...,c]*m,sg) for c in range(3)],-1)/(wv+1e-9)
+                    r=v if r is None else np.where(wv>.02,v,r)
+                return r
+            Lm=np.zeros((H,W))
+            for cx,cy,r in C['benek']:Lm=np.maximum(Lm,np.clip(r-np.hypot(xx-cx,yy-cy)+.5,0,1))
+            Lm=nd.gaussian_filter(Lm,2.0)[...,None]
+            if C.get('ters'):kd,kl=kl,kd
+            P=nc2(kd)*(1-Lm)+nc2(kl)*Lm
+            diff=col-P;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
+        elif C.get('morphT'):  # yatay çizgiler: sol ve sağ sütun arasında eşleştir
+            xa,xb,my0,my1=C['morphT'];M=morph(np.ascontiguousarray(col.transpose(1,0,2)),xa,xb,my0,my1,W,H).transpose(1,0,2)
+            diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
         elif C.get('morph'):
             ya,yb,mx0,mx1=C['morph'];M=morph(col,ya,yb,mx0,mx1,H,W)
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
