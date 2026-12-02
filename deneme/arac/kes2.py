@@ -164,7 +164,7 @@ def kes(sid):
             if C.get('kopyaara'):  # halka üzerinde en iyi uyan kaydırmayı bul (yüzgecin kendisinden kopyalama)
                 ring=nd.binary_dilation(hole,iterations=14)&known;ry,rx=np.nonzero(ring|hole);best=None
                 for ddy in range(dy-C.get('aray',60),dy+C.get('aray',60)+1,6 if C.get('aray',60)>20 else 2):
-                    for ddx in range(dx-80,dx+81,4):
+                    for ddx in range(dx-C.get('arax',80),dx+C.get('arax',80)+1,4):
                         sy,sx=np.clip(ry+ddy,0,H-1),np.clip(rx+ddx,0,W-1)
                         bad=(pm[sy,sx]|~body[sy,sx]).mean()
                         r2=ring[ry,rx];e=np.abs(col[ry[r2],rx[r2]]-col[sy[r2],sx[r2]]).mean()+(400*bad if bad>.01 else 0)
