@@ -21,6 +21,53 @@ def harm(col,region,known):
     A=sp.csr_matrix((vals+list(deg),(rows+list(range(n)),cols+list(range(n)))),shape=(n,n))
     return ys,xs,np.stack([sl.spsolve(A,b[:,c]) for c in range(3)],-1)
 
+def harm_yon(col,region,known,stren=40.0,sig=25):
+    """Çizgi yönünde doldurma: desenin yönünü (yapı tensörü) çıkarır, renkleri o yön boyunca taşır."""
+    L=col.mean(-1);gy,gx=np.gradient(nd.gaussian_filter(L,1.5))
+    w=known.astype(float)
+    def sm(a):return nd.gaussian_filter(a*w,sig)/(nd.gaussian_filter(w,sig)+1e-9)
+    Jxx,Jyy,Jxy=sm(gx*gx),sm(gy*gy),sm(gx*gy)
+    th=0.5*np.arctan2(2*Jxy,Jxx-Jyy)+np.pi/2   # çizgi boyunca yön
+    coh=np.sqrt((Jxx-Jyy)**2+4*Jxy**2)/(Jxx+Jyy+1e-9)
+    ys,xs=np.nonzero(region);n=len(ys);idx=-np.ones(region.shape,int);idx[ys,xs]=np.arange(n)
+    rows=[];cols=[];vals=[];b=np.zeros((n,3));deg=np.zeros(n)
+    t=th[ys,xs];c=np.clip(coh[ys,xs],0,1)
+    for dy,dx in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1),(1,-1),(-1,1)):
+        ang=np.arctan2(dy,dx);al=np.abs(np.cos(ang-t));wt=(1-c)+c*(al**stren)*1.0+1e-3
+        wt=wt/np.hypot(dy,dx)
+        ny,nx=ys+dy,xs+dx;j=idx[ny,nx];inr=j>=0;kn=known[ny,nx]&~inr
+        deg+=wt*(inr|kn);rows+=list(np.arange(n)[inr]);cols+=list(j[inr]);vals+=list(-wt[inr]);b[kn]+=wt[kn,None]*col[ny[kn],nx[kn]]
+    A=sp.csr_matrix((vals+list(deg),(rows+list(range(n)),cols+list(range(n)))),shape=(n,n))
+    return ys,xs,np.stack([sl.spsolve(A,b[:,k]) for k in range(3)],-1)
+
+def morph(col,ya,yb,x0,x1,H,W):
+    """Üst ve alt satırdaki çizgi desenini eşleştirip (DTW) aradaki satırları kayarak üretir."""
+    A=nd.gaussian_filter1d(col[ya-2:ya+3,x0:x1].mean(0),1.5,axis=0);B=nd.gaussian_filter1d(col[yb-2:yb+3,x0:x1].mean(0),1.5,axis=0)
+    n=x1-x0;D=np.full((n+1,n+1),np.inf);D[0,0]=0
+    cost=np.abs(A[:,None,:]-B[None,:,:]).sum(-1)
+    band=60
+    for i in range(1,n+1):
+        lo,hi=max(1,i-band),min(n,i+band)
+        for j in range(lo,hi+1):
+            D[i,j]=cost[i-1,j-1]+min(D[i-1,j-1],D[i-1,j]+2,D[i,j-1]+2)
+    i,j=n,n;path=[]
+    while i>0 and j>0:
+        path.append((i-1,j-1));k=np.argmin([D[i-1,j-1],D[i-1,j],D[i,j-1]])
+        if k==0:i,j=i-1,j-1
+        elif k==1:i-=1
+        else:j-=1
+    path=np.array(path[::-1],float)
+    out=np.zeros((H,W,3));cnt=np.zeros((H,W))
+    for y in range(ya,yb+1):
+        t=(y-ya)/(yb-ya);xs=(1-t)*path[:,0]+t*path[:,1];cs=(1-t)*A[path[:,0].astype(int)]+t*B[path[:,1].astype(int)]
+        xi=np.round(xs).astype(int)+x0;np.add.at(out[y],xi,cs);np.add.at(cnt[y],xi,1)
+    m=cnt>0;out[m]/=cnt[m,None]
+    for c in range(3):  # boşlukları yatay doldur
+        for y in range(ya,yb+1):
+            r=m[y,x0:x1]
+            if r.any():out[y,x0:x1,c]=np.interp(np.arange(n),np.nonzero(r)[0],out[y,x0:x1,c][r])
+    return out
+
 def save(arr,path):Image.fromarray(np.clip(arr,0,255).astype(np.uint8)).save(path,quality=95,method=6)
 
 def kes(sid):
@@ -39,7 +86,65 @@ def kes(sid):
         hole=nd.binary_dilation(pm,iterations=C.get('grow',3))&body
         if 'clip' in C: hole&=poly(C['clip'],(H,W))|pm
         known=body&~hole
-        ys,xs,U=harm(col,hole,known);fill[ys,xs]=U
+        if C.get('serit'):  # elle çizilmiş şeritler: sarı bantlar + koyu kontur, renkler çevreden
+            yy1,xx1=np.mgrid[0:H,0:W].astype(float);Y=np.zeros((H,W),bool);dist=np.full((H,W),1e9)
+            for st in C['serit']:
+                P=np.array(st['p'],float);w0,w1=st['w'];n=len(P)
+                for i in range(n-1):
+                    a,b=P[i],P[i+1];ab=b-a;t=np.clip(((xx1-a[0])*ab[0]+(yy1-a[1])*ab[1])/(ab@ab),0,1)
+                    d=np.hypot(xx1-a[0]-t*ab[0],yy1-a[1]-t*ab[1]);ww=(w0+(w1-w0)*(i+t)/(n-1))/2
+                    Y|=d<ww
+            for pg in C.get('bant',[]):Y|=poly(pg,(H,W))
+            ky=(col[...,0]>col[...,2]+40)&known;kp=(col[...,2]>col[...,0]+10)&known
+            def nc(m):
+                r=None
+                for sg in (120,50,18):
+                    wv=nd.gaussian_filter(m.astype(float),sg)[...,None];v=np.stack([nd.gaussian_filter(col[...,c]*m,sg) for c in range(3)],-1)/(wv+1e-9)
+                    r=v if r is None else np.where(wv>.02,v,r)
+                return r
+            CY,CP=nc(ky),nc(kp);P=np.where(Y[...,None],CY,CP)
+            edge=nd.binary_dilation(Y,iterations=2)&~Y
+            e=nd.gaussian_filter(edge.astype(float),1.0)[...,None]
+            e=np.clip(e*1.6,0,1);P=P*(1-.85*e)+np.array([30,12,40])*.85*e
+            P=np.stack([nd.gaussian_filter(P[...,c],.8) for c in range(3)],-1)
+            diff=col-P;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
+        elif C.get('kafes'):  # tekrarlayan pul deseni: en yakın kafes kaydırmasından kopyala
+            px,py=C['kafes'];ys,xs=np.nonzero(hole);src=np.zeros((len(ys),3));bd=np.full(len(ys),1e9);SY=ys.copy();SX=xs.copy()
+            safe=nd.binary_erosion(known,iterations=3)
+            if 'kaynak' in C: safe&=poly(C['kaynak'],(H,W))
+            if C.get('golge'): safe&=~nd.binary_dilation(pm,iterations=C['golge'])
+            for i in (range(-8,9) if px else [0]):
+                for j in (range(-10,11) if py else [0]):
+                    if i==0 and j==0:continue
+                    sx,sy=xs+i*px+j*C.get('kay',0),ys+j*py
+                    ok=(sx>=0)&(sx<W)&(sy>=0)&(sy<H);ok[ok]&=safe[sy[ok],sx[ok]]
+                    d=np.hypot(i*px,j*py);u=ok&(d<bd);src[u]=col[sy[u],sx[u]];bd[u]=d;SY[u]=sy[u];SX[u]=sx[u]
+            sh=col.copy();sh[ys,xs]=src
+            sg=C.get('kafeslp',0)
+            if sg:  # yalnız ince deseni taşı; ışık/renk geçişini çevreden harmonik al
+                lp=np.stack([nd.gaussian_filter(col[...,c],sg) for c in range(3)],-1)
+                _,_,B=harm(lp,hole,known);sh[ys,xs]=B+(col-lp)[SY,SX]
+            diff=col-sh;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=sh[ys,xs]+U
+        elif C.get('morph'):
+            ya,yb,mx0,mx1=C['morph'];M=morph(col,ya,yb,mx0,mx1,H,W)
+            diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
+        elif C.get('yonlu'):
+            ys,xs,U=harm_yon(col,hole,known,C.get('yg',40.0),C.get('ys',25));fill[ys,xs]=U
+        elif C.get('kopya'):  # Napolyon yöntemi: başka yerden gerçek doku taşı, kenarı çevreye uydur
+            dx,dy=C['kopya'];yy0,xx0=np.mgrid[0:H,0:W]
+            if C.get('kopyaara'):  # halka üzerinde en iyi uyan kaydırmayı bul (yüzgecin kendisinden kopyalama)
+                ring=nd.binary_dilation(hole,iterations=14)&known;ry,rx=np.nonzero(ring|hole);best=None
+                for ddy in range(dy-C.get('aray',60),dy+C.get('aray',60)+1,6 if C.get('aray',60)>20 else 2):
+                    for ddx in range(dx-80,dx+81,4):
+                        sy,sx=np.clip(ry+ddy,0,H-1),np.clip(rx+ddx,0,W-1)
+                        if (pm[sy,sx]|~body[sy,sx]).mean()>.01:continue
+                        r2=ring[ry,rx];e=np.abs(col[ry[r2],rx[r2]]-col[sy[r2],sx[r2]]).mean()
+                        if best is None or e<best[0]:best=(e,ddx,ddy)
+                print(' kopya en iyi',best);dx,dy=best[1],best[2]
+            sh=col[np.clip(yy0+dy,0,H-1),np.clip(xx0+dx,0,W-1)]
+            diff=col-sh;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=sh[ys,xs]+U
+        else:
+            ys,xs,U=harm(col,hole,known);fill[ys,xs]=U
         if C.get('doku'):  # gerçek dokuyu başka yerden taşı (yüksek frekans), ışığı çevreye uydur
             dx,dy=C['doku'];hf=col-np.stack([nd.gaussian_filter(col[...,c],4) for c in range(3)],-1)
             sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1);ok=known[sy,sx]
