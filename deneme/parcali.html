@@ -87,7 +87,7 @@ const MPS={
 const OAD={"o_neon": "Neon Tetra", "o_guppy": "Gupi", "o_clown": "Palyaço Balığı", "o_ytang": "Sarı Cerrah", "o_gold": "Japon Balığı", "o_betta": "Betta", "o_btang": "Mavi Cerrah", "o_angel": "Kral Melek", "o_cichlid": "Gökkuşağı Çiklit", "o_lion": "Aslan Balığı", "o_arowana": "Kırmızı Aravana", "o_copper": "Bakır Kelebek", "o_discus": "Disk Balığı", "o_trigger": "Tetik Balığı", "o_boxfish": "Kutu Balığı", "o_mandarin": "Mandarin Balığı", "o_koi": "Koi Balığı", "o_idol": "Moor Putu", "o_emp": "Mavi Melek", "o_napo": "Napolyon Balığı", "o_banggai": "Banggai Kardinal", "o_fusilier": "Mavi Fusilier", "o_squirrel": "Sincap Balığı", "o_puffer": "Benekli Balon Balığı", "o_sweetlips": "Harlekin Tatlıdudak", "o_parrot": "Papağan Balığı", "o_trevally": "Altın Trevally", "o_incikefal": "İnci Kefali", "o_aphanius": "Anadolu Dişli Sazancığı", "o_garra": "Kangal Balığı", "o_karalabalik": "Karadeniz Alabalığı", "o_danio": "Zebra Danio", "o_sardine": "Sardalya", "o_goby": "Karides Gobisi", "o_anthias": "Anthias", "o_flame": "Alev Meleği", "o_ptang": "Toz Mavisi Cerrah", "o_abhatch": "Gümüş Balta Balığı", "o_ablantern": "Fener Hamsisi", "o_barreleye": "Fıçı Gözlü Balık", "o_blobfish": "Damla Balığı", "o_fangtooth": "Dişli Canavar Balığı", "o_football": "Futbol Topu Balığı", "o_opah": "Ay Balığı", "o_warsaw": "Warsaw Orfozu", "o_piranha": "Kırmızı Karınlı Pirana", "o_peacock": "Ateş Gözlü Tavus Levreği", "o_bichir": "Süslü Bichir", "o_eel": "Elektrikli Yılan Balığı", "o_mahseer": "Altın Mahseer", "o_gar": "Timsah Turna Balığı", "o_goliath": "Goliath Kaplan Balığı", "o_mekong": "Mekong Dev Yayın Balığı", "o_sturgeon": "Mersin Balığı", "o_arapaima": "Arapaima"};
 for(const k in OAD){const b=k.slice(2);MPS[k]=Object.assign({},MPS[b]||MPS.koi,{ad:OAD[k],o:1,size:(MPS[b]||{}).size||.7,pectA:Math.min(.75,((MPS[b]||MPS.koi).pectA||1)*.6)})}
 // türe özel el ayarları (elle kesilen türler)
-Object.assign(MPS.o_gold,{fk:.3,tg:.25,tail:1.1});Object.assign(MPS.o_betta,{ad:"Betta (özel)",betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],sp:.65,freq:.6,amp:.3,stiff:.6,hover:3.4,glide:1.1,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,turnT:1.8,gillC:[1120,545],size:.78});Object.assign(MPS.o_ytang,{fk:.4});Object.assign(MPS.o_btang,{fk:.12});
+Object.assign(MPS.o_gold,{fk:.3,tg:.25,tail:1.1});Object.assign(MPS.o_betta,{ad:"Betta (özel)",betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,hover:3.4,glide:1.1,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,turnT:1.8,gillC:[1120,545],size:.78});Object.assign(MPS.o_ytang,{fk:.4});Object.assign(MPS.o_btang,{fk:.12});
 let SP=null,MP=null,F=null;
 // ---------- WebGL
 const vs=`#version 300 es
@@ -130,7 +130,7 @@ function loadSpec(X,done){let left=X.O.length;
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function field(r,X,Y,S,vi){const qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD=SP.head,TIP=SP.tip,LEN=HEAD-TIP,u=Math.max(0,Math.min(1,(HEAD-X)/LEN)),k=r.k,A=S.amp,ph=S.w-5.2*u;
  const env=Math.pow(u,2.3);let dy=A*LEN*.028*MP.stiff*Math.sin(ph)*env+S.bend*LEN*.06*u*u,dx=0;
- const t0=SP.R.kuyruk.at[0]+10,tq=sm(t0,TIP,X);dx+=(t0-X)*.28*Math.min(1,A*1.4)*Math.pow(Math.sin(ph),2)*tq;dy+=A*LEN*.022*Math.sin(ph-1.0)*tq*tq;
+ const t0=SP.R.kuyruk.at[0]+10,tq=sm(t0,TIP,X);dx+=(t0-X)*.28*(MP.tq??1)*Math.min(1,A*1.4)*Math.pow(Math.sin(ph),2)*tq;dy+=A*LEN*.022*Math.sin(ph-1.0)*tq*tq;
  if(k==="tail"){const q=sm(t0,TIP+30,X);dy+=(A*10+3)*MP.tail*Math.sin(S.w*.9-1.7-(SP.cy-Y)/80)*q*q;
    // kuyruk: vururken açılır, süzülürken/dururken biraz toplanır (ışınlar birbirine yaklaşır)
    if(qd>=0){const c=r.at[1];dy+=(c-Y)*.2*(MP.tg??1)*(1-S.tsp)*qd*qd}}
@@ -177,7 +177,7 @@ function step(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;const BLpx=lenPx(fish)
  else if(F.mode!=="turn"&&F.mode!=="hover"&&behind&&Math.abs(tdx)>=(fresh?70:170)&&(fresh||now>F.turnCool)){F.mode="turn";F.turnP=0;F.turnFrom=F.dir;F.dir=-F.dir}
  F.modeT-=dt;const fq=MP.freq;
  if(F.mode==="turn"){F.turnP=Math.min(1,F.turnP+dt/(MP.turnT||.75/Math.sqrt(fq)));F.w+=dt*4*fq;F.bend=Math.sin(F.turnP*Math.PI)*.9;F.v*=1-dt*1.2;if(F.turnP>=1){F.mode="burst";F.beats=2;F.bend=0;F.turnCool=now+1800}}
- else if(F.mode==="burst"){const pw=F.w;F.w+=dt*(6.2+1.8*F.urg)*fq;if(Math.floor(pw/6.283)!==Math.floor(F.w/6.283)){const near=Math.min(1,dist/(BLpx*1.5));F.v=Math.min((1.05+.55*F.urg)*MP.sp*(.5+.5*near),F.v+(.42+.22*F.urg)*MP.sp/Math.max(1,fq*.75)*(.45+.55*near));F.beats--}
+ else if(F.mode==="burst"){const pw=F.w;F.w+=dt*(6.2+1.8*F.urg)*fq*(MP.bw??1);if(Math.floor(pw/6.283)!==Math.floor(F.w/6.283)){const near=Math.min(1,dist/(BLpx*1.5));F.v=Math.min((1.05+.55*F.urg)*MP.sp*(.5+.5*near),F.v+(.42+.22*F.urg)*MP.sp/Math.max(1,fq*.75)*(.45+.55*near));F.beats--}
   if(F.beats<=0){F.mode="glide";F.modeT=(.9+Math.random()*1.4)*MP.glide;F.urg=Math.max(0,F.urg-.5)}}
  else if(F.mode==="glide"){F.w+=dt*1.6*fq;if(F.modeT<=0||F.v<.25*MP.sp){F.mode="burst";F.beats=Math.max(1,Math.min(5,1+dist/(BLpx*.9)|0));F.modeT=1.5+Math.random()*2.5}}
  else if(F.mode==="hover"){F.w+=dt*1.4*fq;if(F.modeT<=0){F.tap=0;pick();F.mode="glide";F.modeT=.3}}
@@ -188,7 +188,7 @@ function step(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;const BLpx=lenPx(fish)
  F.x+=F.v*BLpx*Math.cos(F.pitch)*F.dir*dt/W;F.y+=F.v*BLpx*Math.sin(F.pitch)*dt/H;
  {const mg=Math.min(.45,BLpx*.5/W+.02);if((F.dir<0&&F.x<mg+.08)||(F.dir>0&&F.x>1-mg-.08)){if(!F.tap&&F.mode!=="turn"&&F.mode!=="hover"){F.v*=1-dt*2;if(Math.sign(F.tx-F.x)===F.dir)pick()}}F.x=Math.max(mg,Math.min(1-mg,F.x));if(F.tap)F.tx=Math.max(mg,Math.min(1-mg,F.tx))}{const yb=Math.max(.12,Math.min(.8,F.y));if(yb!==F.y){F.y=yb;F.pitch*=.9}}
  F.spd=Math.min(1,F.v/(1.2*MP.sp));
- const ampT=(F.mode==="burst"?.5+.08*F.urg:F.mode==="turn"?.35:F.mode==="hover"?.12:.08)*MP.amp;F.amp+=(ampT-F.amp)*Math.min(1,dt*3.5);
+ const ampT=(F.mode==="burst"?.5+.08*F.urg:F.mode==="turn"?.35:F.mode==="hover"?.12:.08)*MP.amp*(MP.betta&&F.mode!=="hover"?.5:1);F.amp+=(ampT-F.amp)*Math.min(1,dt*3.5);
  const foldT=F.urg>.6||F.mode==="hover"||F.mode==="turn"?0:F.spd>.45?.75:.3;F.fold+=(foldT-F.fold)*Math.min(1,dt*(foldT<F.fold?5:1.8));
  const tspT=F.mode==="burst"||F.mode==="turn"?1:0;F.tsp=(F.tsp||0)+(tspT-(F.tsp||0))*Math.min(1,dt*3);F.flare=Math.max(0,(F.flare||0)-dt*1.6);
  F.f+=dt*(F.mode==="hover"?4.2:2.6)*MP.pect;F.b+=dt*(F.mode==="hover"?3:2.2);
