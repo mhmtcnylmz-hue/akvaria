@@ -9,6 +9,8 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   // Başka sitelere (Firebase, Google) giden istekler önbelleğe alınmaz
   if (new URL(r.url).origin !== self.location.origin) return;
+  // Deneme sayfası her zaman ağdan gelir (önbelleğe alınmaz, oyunun sayfasıyla karışmaz)
+  if (new URL(r.url).pathname.includes("/deneme/")) return;
   if (new URL(r.url).pathname.includes("/a/")) {
     e.respondWith(caches.open(A).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
     return;
