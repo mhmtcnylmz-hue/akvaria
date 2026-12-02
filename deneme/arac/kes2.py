@@ -37,6 +37,7 @@ def kes(sid):
     if 'pec' in C:
         pm=poly(C['pec'],(H,W))&AM
         hole=nd.binary_dilation(pm,iterations=C.get('grow',3))&body
+        if 'clip' in C: hole&=poly(C['clip'],(H,W))|pm
         known=body&~hole
         ys,xs,U=harm(col,hole,known);fill[ys,xs]=U
         if C.get('doku'):  # gerçek dokuyu başka yerden taşı (yüksek frekans), ışığı çevreye uydur
@@ -99,7 +100,7 @@ def kes(sid):
     # kontrol görseli: orijinal | doldurulmuş gövde
     bg=np.zeros((H,W,3));bg[:]=(30,80,140)
     a=bg*(1-A[...,None]/255)+col*A[...,None]/255;b=bg*(1-G[...,3:]/255)+G[...,:3]*G[...,3:]/255
-    Image.fromarray(np.concatenate([a,np.full((H,10,3),255),b],1).astype(np.uint8)).save(os.path.join(os.environ.get('KDIR','.'),sid+'_k.png'))
+    Image.fromarray(np.clip(np.concatenate([a,np.full((H,10,3),255),b],1),0,255).astype(np.uint8)).save(os.path.join(os.environ.get('KDIR','.'),sid+'_k.png'))
     print(sid,'tamam',spec['O'])
 
 for s in sys.argv[1:]:kes(s)
