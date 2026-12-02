@@ -74,7 +74,13 @@ def kes(sid):
     C=CFG[sid];out=os.path.join(ROOT,'deneme',C.get('dir','o/'+sid));os.makedirs(out,exist_ok=True)
     im=Image.open(os.path.join(ROOT,C['img'])).convert('RGBA');w=1200;h=round(im.height*w/im.width);im=im.resize((w,h),Image.LANCZOS)
     R=Image.new('RGBA',(1400,h+200),(0,0,0,0));R.paste(im,(100,100),im);o=np.array(R).astype(float)
-    H,W=o.shape[:2];col=o[...,:3].copy();A=o[...,3];AM=A>8
+    H,W=o.shape[:2];col=o[...,:3].copy();A=o[...,3]
+    for sp in C.get('saydam',[]):  # ağız içi gibi açık yerler: çokgen içinde renk aralığına uyanı saydam yap
+        pm2=poly(sp['p'],(H,W));g0,g1=sp.get('g',[135,188]);G=col[...,1];R=col[...,0]
+        m=pm2&(G>g0)&(G<g1)&(R-G>20)&(R-G<75)
+        m=nd.binary_opening(m,iterations=1);a=nd.gaussian_filter(m.astype(float),1.0)
+        A=A*(1-np.clip(a*1.4,0,1))
+    AM=A>8
     yy,xx=np.mgrid[0:H,0:W]
     FM={}
     if C.get('auto'):  # yüzgeç tabanlarından otomatik bölge: yüzgeç = tabanın dışı, gövde = geri kalan
