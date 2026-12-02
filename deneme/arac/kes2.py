@@ -88,6 +88,14 @@ def kes(sid):
         else:
             g=[max(6,round(wpx/25)),max(6,round(hpx/24))]
             spec['R'][f['ad']]={'k':k,'p':[wpx/2,hpx/2],'at':[x0+wpx/2,y0+hpx/2],'s':1,'g':g}
+            if C.get('gercekdip'):
+                dB=nd.distance_transform_edt(~body);mx=max(1.0,float(dB[m].max()))
+                qd=[]
+                for j in range(g[1]+1):
+                    for i in range(g[0]+1):
+                        px=min(W-1,int(x0+i/g[0]*(wpx-1)));py=min(H-1,int(y0+j/g[1]*(hpx-1)))
+                        qd.append(round(min(1.0,float(dB[py,px])/mx),3))
+                spec['R'][f['ad']]['qd']=qd
         order_back.append(f['ad'])
     ys,xs=np.nonzero(AM);spec['head']=float(xs.max());spec['tip']=float(xs.min())
     by=np.nonzero(body)[0];spec['cy']=float(by.mean());spec['c']=[(spec['head']+spec['tip'])/2,spec['cy']]
