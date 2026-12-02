@@ -147,7 +147,7 @@ function field(r,X,Y,S,vi){const qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD=SP.hea
    dx+=fx*(.18+.45*S.fold)+fx*.35*open*o;dy+=(-fy*(.45*S.fold+.2*open*o)+7*MP.pectA*open*Math.sin(f+.6))*d;dx*=MP.pectA>1?1+(MP.pectA-1)*.5:1}
  if(k==="fan"&&qd>=0){// Betta yelpazesi: ağır ipek gibi; dalga dipten kenara gecikmeli gider, kenarlar ayrıca kıpırdar
    const ax=MP.fanC[0],ay=MP.fanC[1],rx=X-ax,ry=Y-ay,rr=Math.hypot(rx,ry)||1,th=Math.atan2(ry,rx),nx=-ry/rr,ny=rx/rr,q15=Math.pow(qd,1.5);
-   let tg=Math.sin(S.cw-qd*3.2+th*1.7)*(9+12*A)*q15*MP.kum+Math.sin(S.cw*2.7+th*23+qd*4)*3.2*qd*qd*qd;
+   let tg=Math.sin(S.cw-qd*3.2+th*1.7)*(9+12*A)*q15*MP.kum+Math.sin(S.cw*2.7+th*23+qd*4)*3.2*qd*qd*qd*(1-.7*S.gfl);
    let rd=Math.sin(S.cw*.6-qd*2.4+th*.9)*6*q15+rr*qd*(S.gfl*.17-S.tsp*.09-S.spd*.07);
    dx+=nx*tg+rx/rr*rd;dy+=ny*tg+ry/rr*rd}
  if(MP.gillC&&S.gfl>0&&k==="body"){const g=Math.exp(-((X-MP.gillC[0])**2+(Y-MP.gillC[1])**2)/5000)*S.gfl;dy+=g*13;dx+=g*5}
@@ -192,11 +192,11 @@ function step(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;const BLpx=lenPx(fish)
  const foldT=F.urg>.6||F.mode==="hover"||F.mode==="turn"?0:F.spd>.45?.75:.3;F.fold+=(foldT-F.fold)*Math.min(1,dt*(foldT<F.fold?5:1.8));
  const tspT=F.mode==="burst"||F.mode==="turn"?1:0;F.tsp=(F.tsp||0)+(tspT-(F.tsp||0))*Math.min(1,dt*3);F.flare=Math.max(0,(F.flare||0)-dt*1.6);
  F.f+=dt*(F.mode==="hover"?4.2:2.6)*MP.pect;F.b+=dt*(F.mode==="hover"?3:2.2);
- F.cw=(F.cw||0)+dt*(MP.kw||2)*(1+(F.gfl||0)*.9);
+ F.cw=(F.cw||0)+dt*(MP.kw||2)*(1+(F.gfl||0)*.25);
  if(MP.betta)betta(F,now,dt,BLpx);
  if(now>F.lookT){F.lookT=now+500+Math.random()*1600;F.look=[Math.random()*2-1,Math.random()*1.4-.7]}}
 function draw(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;
- const sc=lenPx(fish)/(SP.head-SP.tip),fx=F.x*W,fy=F.y*H+Math.sin(now/1100+F.b)*3+(F.gfl?Math.sin(now*.05)*2.5*F.gfl:0);
+ const sc=lenPx(fish)/(SP.head-SP.tip),fx=F.x*W,fy=F.y*H+Math.sin(now/1100+F.b)*3;
  let lk=F.look;if(F.lookUntil>now&&F.lookAt){const lx=(F.lookAt[0]-fx)*F.dir,ly=F.lookAt[1]-fy,mm=Math.hypot(lx,ly)||1;lk=[lx/mm,ly/mm]}
  F.sac[0]+=(lk[0]-F.sac[0])*Math.min(1,dt*18);F.sac[1]+=(lk[1]-F.sac[1])*Math.min(1,dt*18);
  const pc=Math.cos(F.pitch),ps=Math.sin(F.pitch),C0=SP.c[0],C1=SP.c[1];
@@ -225,7 +225,7 @@ const NEST=[],SURF=()=>H*.07;
 function betta(F,now,dt,BLpx){
  if(!F.nextFl)F.nextFl=now+9000+Math.random()*6000;
  if(now>F.nextFl&&F.mode==="hover"){F.gflHold=2.2;F.nextFl=now+16000+Math.random()*12000}
- if(F.gflHold>0){F.gflHold-=dt;F.gfl=(F.gfl||0)+(1-(F.gfl||0))*Math.min(1,dt*5);F.fold=0}else F.gfl=Math.max(0,(F.gfl||0)-dt*.9);
+ if(F.gflHold>0){F.gflHold-=dt;F.gfl=(F.gfl||0)+(1-(F.gfl||0))*Math.min(1,dt*2.2);F.fold=0}else F.gfl=Math.max(0,(F.gfl||0)-dt*.9);
  if(!F.nestT)F.nestT=now+7000+Math.random()*5000;
  if(!F.up&&now>F.nestT&&F.mode!=="turn"){F.up=1;F.tx=Math.max(.2,Math.min(.8,F.x+F.dir*.08));F.ty=.12;F.pickT=now;F.tap=1;if(F.mode==="hover"){F.mode="glide";F.modeT=.3}}
  if(F.up===1&&(F.y<.2||(F.mode==="hover"&&F.y<.4))){F.up=2;F.mode="hover";F.modeT=2.4;F.tilt=-.45;F.gulpT=now+700}
