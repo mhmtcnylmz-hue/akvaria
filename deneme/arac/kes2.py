@@ -76,7 +76,19 @@ def kes(sid):
     R=Image.new('RGBA',(1400,h+200),(0,0,0,0));R.paste(im,(100,100),im);o=np.array(R).astype(float)
     H,W=o.shape[:2];col=o[...,:3].copy();A=o[...,3];AM=A>8
     yy,xx=np.mgrid[0:H,0:W]
-    body=poly(C['body'],(H,W))&AM
+    FM={}
+    if C.get('auto'):  # yüzgeç tabanlarından otomatik bölge: yüzgeç = tabanın dışı, gövde = geri kalan
+        asg=np.zeros((H,W),bool)
+        for f in C['fins']:
+            b=f['taban'];g=f.get('geri',150);fw=f.get('ileri',20);y=f.get('yon','up')
+            if y=='up':P=b+[[b[-1][0]+fw,0],[b[0][0]-g,0]]
+            elif y=='down':P=b+[[b[-1][0]+fw,H],[b[0][0]-g,H]]
+            else:x=b[0][0];P=[[x,0]]+b+[[x,H],[0,H],[0,0]]
+            f['poly']=P;m=poly(P,(H,W))&AM&~asg;FM[f['ad']]=m;asg|=m
+        body=AM&~asg
+        if 'pecdis' in C: body&=~poly(C['pecdis'],(H,W))
+    else:
+        body=poly(C['body'],(H,W))&AM
     spec={'dir':C.get('dir','o/'+sid),'R':{},'O':[]}
     fill=col.copy()
     # --- yan yüzgeç: kes, altını doldur
@@ -154,8 +166,8 @@ def kes(sid):
                 for ddy in range(dy-C.get('aray',60),dy+C.get('aray',60)+1,6 if C.get('aray',60)>20 else 2):
                     for ddx in range(dx-80,dx+81,4):
                         sy,sx=np.clip(ry+ddy,0,H-1),np.clip(rx+ddx,0,W-1)
-                        if (pm[sy,sx]|~body[sy,sx]).mean()>.01:continue
-                        r2=ring[ry,rx];e=np.abs(col[ry[r2],rx[r2]]-col[sy[r2],sx[r2]]).mean()
+                        bad=(pm[sy,sx]|~body[sy,sx]).mean()
+                        r2=ring[ry,rx];e=np.abs(col[ry[r2],rx[r2]]-col[sy[r2],sx[r2]]).mean()+(400*bad if bad>.01 else 0)
                         if best is None or e<best[0]:best=(e,ddx,ddy)
                 print(' kopya en iyi',best);dx,dy=best[1],best[2]
             sh=col[np.clip(yy0+dy,0,H-1),np.clip(xx0+dx,0,W-1)]
@@ -191,13 +203,13 @@ def kes(sid):
     # --- diğer yüzgeçler: gövde dışındaki kısım + gövde altına 30 px uzatma
     order_back=[];tailname=None
     for f in C['fins']:
-        fm=poly(f['poly'],(H,W))&AM&~body
+        fm=FM[f['ad']].copy() if FM else poly(f['poly'],(H,W))&AM&~body
         if 'cut' in f: fm&=~poly(f['cut'],(H,W))
         lab,n=nd.label(fm);
         if n>1:
             sz=nd.sum(fm,lab,range(1,n+1));fm=np.isin(lab,1+np.nonzero(sz>=max(sz)*.08)[0])
         dist,(iy,ix)=nd.distance_transform_edt(~fm,return_indices=True)
-        ext=poly(f['poly'],(H,W))&body&(dist<=f.get('ext',30))
+        ext=(body if FM else poly(f['poly'],(H,W))&body)&(dist<=f.get('ext',30))
         pc=col.copy();pc[ext]=col[iy[ext],ix[ext]]
         al=np.where(fm,A,0)+np.where(ext,255,0)
         m=fm|ext;ys,xs=np.nonzero(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
