@@ -86,7 +86,7 @@ def kes(sid):
             bx=f.get('base',[x1-20,(y0+y1)/2]);g=[18,22]
             spec['R'][f['ad']]={'k':'tail','p':[bx[0]-x0,bx[1]-y0],'at':bx,'s':1,'g':g};tailname=f['ad']
         else:
-            g=[max(6,round(wpx/25)),max(6,round(hpx/24))]
+            g=f.get('g') or [max(6,round(wpx/25)),max(6,round(hpx/24))]
             spec['R'][f['ad']]={'k':k,'p':[wpx/2,hpx/2],'at':[x0+wpx/2,y0+hpx/2],'s':1,'g':g}
             if C.get('gercekdip'):
                 dB=nd.distance_transform_edt(~body);mx=max(1.0,float(dB[m].max()))
@@ -101,7 +101,9 @@ def kes(sid):
     by=np.nonzero(body)[0];spec['cy']=float(by.mean());spec['c']=[(spec['head']+spec['tip'])/2,spec['cy']]
     if tailname!='kuyruk' and tailname: spec['R']['kuyruk']=spec['R'].pop(tailname);order_back[order_back.index(tailname)]='kuyruk'
     tops=[n for n in order_back if spec['R'][n]['k']=='top'];rest=[n for n in order_back if n not in tops and n!='kuyruk']
-    spec['O']=tops+(['yan2'] if 'yan' in spec['R'] else [])+rest+['kuyruk','govde']+(['yan'] if 'yan' in spec['R'] else [])+['goz','gozbebek']
+    if 'kuyruk' in rest: rest.remove('kuyruk')
+    spec['O']=tops+(['yan2'] if 'yan' in spec['R'] else [])+(['kuyruk'] if 'kuyruk' in spec['R'] else [])+rest+['govde']+(['yan'] if 'yan' in spec['R'] else [])+['goz','gozbebek']
+    if C.get('sira'): spec['O']=C['sira']
     spec=json.loads(json.dumps(spec,default=lambda v:float(v)))
     T=json.load(open(os.path.join(ROOT,'deneme/turler.json')));T[C.get('key','o_'+sid)]=spec
     txt=json.dumps(T,ensure_ascii=False);open(os.path.join(ROOT,'deneme/turler.json'),'w').write(txt)
