@@ -156,7 +156,12 @@ def kes(sid):
             Lm=nd.gaussian_filter(Lm,2.0)[...,None]
             if C.get('ters'):kd,kl=kl,kd
             P=nc2(kd)*(1-Lm)+nc2(kl)*Lm
-            diff=col-P;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
+            diff=col-P
+            if C.get('bkirp'):  # kenardaki benekler kararma sızdırmasın: koyu kenar piksellerinde farkı açık komşulardan al
+                lm=(L0>110)&known;dm=known&~lm
+                sm=np.stack([nd.gaussian_filter(diff[...,c]*lm,8) for c in range(3)],-1)/(nd.gaussian_filter(lm.astype(float),8)[...,None]+1e-6)
+                diff[dm]=sm[dm]
+            ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
         elif C.get('morphT'):  # yatay çizgiler: sol ve sağ sütun arasında eşleştir
             xa,xb,my0,my1=C['morphT'];M=morph(np.ascontiguousarray(col.transpose(1,0,2)),xa,xb,my0,my1,W,H).transpose(1,0,2)
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
@@ -180,10 +185,14 @@ def kes(sid):
             diff=col-sh;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=sh[ys,xs]+U
         else:
             ys,xs,U=harm(col,hole,known);fill[ys,xs]=U
+        for bo in C.get('boya',[]):  # elle bant: çokgen içini yukarıdaki görünen bant parçasından dikey tekrar ile doldur
+            bm=poly(bo['p'],(H,W))&hole;a=nd.gaussian_filter(bm.astype(float),bo.get('yum',2.0))[...,None]
+            y0,hh=bo['y0'],bo['h'];yy2=y0+np.mod(yy-y0,hh);xx2=xx+bo.get('dx',0)
+            src=col[np.clip(yy2,0,H-1),np.clip(xx2,0,W-1)];fill=fill*(1-a)+src*a
         if C.get('doku'):  # gerçek dokuyu başka yerden taşı (yüksek frekans), ışığı çevreye uydur
             dx,dy=C['doku'];hf=col-np.stack([nd.gaussian_filter(col[...,c],4) for c in range(3)],-1)
             sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1);ok=known[sy,sx]
-            fill[ys[ok],xs[ok]]+=np.clip(hf[sy[ok],sx[ok]],-25,25)*C.get('dk',1.0)
+            fill[ys[ok],xs[ok]]+=np.clip(hf[sy[ok],sx[ok]],-C.get('dkc',25),C.get('dkc',25))*C.get('dk',1.0)
         ys,xs=np.nonzero(pm);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
         part=np.zeros((y1-y0,x1-x0,4));part[...,:3]=col[y0:y1,x0:x1];part[...,3]=A[y0:y1,x0:x1]*pm[y0:y1,x0:x1]
         save(part,os.path.join(out,'yan.webp'));rt=C['root']
