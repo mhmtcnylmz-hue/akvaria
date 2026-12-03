@@ -87,7 +87,7 @@ const MPS={
 const OAD={"o_neon": "Neon Tetra", "o_guppy": "Gupi", "o_clown": "Palyaço Balığı", "o_ytang": "Sarı Cerrah", "o_gold": "Japon Balığı", "o_betta": "Betta", "o_btang": "Mavi Cerrah", "o_angel": "Kral Melek", "o_lantern": "Fener Hamsisi (sığ)", "o_ablantern": "Fener Hamsisi (derin)", "o_cichlid": "Gökkuşağı Çiklit", "o_lion": "Aslan Balığı", "o_arowana": "Kırmızı Aravana", "o_copper": "Bakır Kelebek", "o_discus": "Disk Balığı", "o_trigger": "Tetik Balığı", "o_boxfish": "Kutu Balığı", "o_mandarin": "Mandarin Balığı", "o_koi": "Koi Balığı", "o_idol": "Moor Putu", "o_emp": "Mavi Melek", "o_napo": "Napolyon Balığı", "o_banggai": "Banggai Kardinal", "o_fusilier": "Mavi Fusilier", "o_squirrel": "Sincap Balığı", "o_puffer": "Benekli Balon Balığı", "o_sweetlips": "Harlekin Tatlıdudak", "o_parrot": "Papağan Balığı", "o_trevally": "Altın Trevally", "o_incikefal": "İnci Kefali", "o_aphanius": "Anadolu Dişli Sazancığı", "o_garra": "Kangal Balığı", "o_karalabalik": "Karadeniz Alabalığı", "o_danio": "Zebra Danio", "o_sardine": "Sardalya", "o_goby": "Karides Gobisi", "o_anthias": "Anthias", "o_flame": "Alev Meleği", "o_ptang": "Toz Mavisi Cerrah", "o_abhatch": "Gümüş Balta Balığı", "o_ablantern": "Fener Hamsisi", "o_barreleye": "Fıçı Gözlü Balık", "o_blobfish": "Damla Balığı", "o_fangtooth": "Dişli Canavar Balığı", "o_football": "Futbol Topu Balığı", "o_opah": "Ay Balığı", "o_warsaw": "Warsaw Orfozu", "o_piranha": "Kırmızı Karınlı Pirana", "o_peacock": "Ateş Gözlü Tavus Levreği", "o_bichir": "Süslü Bichir", "o_eel": "Elektrikli Yılan Balığı", "o_mahseer": "Altın Mahseer", "o_gar": "Timsah Turna Balığı", "o_goliath": "Goliath Kaplan Balığı", "o_mekong": "Mekong Dev Yayın Balığı", "o_sturgeon": "Mersin Balığı", "o_arapaima": "Arapaima"};
 for(const k in OAD){const b=k.slice(2);MPS[k]=Object.assign({},MPS[b]||MPS.koi,{ad:OAD[k],o:1,size:(MPS[b]||{}).size||.7,pectA:Math.min(.75,((MPS[b]||MPS.koi).pectA||1)*.6)})}
 // türe özel el ayarları (elle kesilen türler)
-Object.assign(MPS.o_gold,{fk:.3,tg:.25,tail:1.1});Object.assign(MPS.o_betta,{ad:"Betta (özel)",betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,hover:3.4,glide:1.1,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,turnT:1.8,gillC:[1120,545],size:.78});Object.assign(MPS.o_ytang,{fk:.4});Object.assign(MPS.o_btang,{fk:.12});
+Object.assign(MPS.o_puffer,{puf:1,pufC:[760,455]});Object.assign(MPS.o_gold,{fk:.3,tg:.25,tail:1.1});Object.assign(MPS.o_betta,{ad:"Betta (özel)",betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,hover:3.4,glide:1.1,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,turnT:1.8,gillC:[1120,545],size:.78});Object.assign(MPS.o_ytang,{fk:.4});Object.assign(MPS.o_btang,{fk:.12});
 let SP=null,MP=null,F=null;
 // ---------- WebGL
 const vs=`#version 300 es
@@ -151,6 +151,8 @@ function field(r,X,Y,S,vi){const qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD=SP.hea
    let rd=Math.sin(S.cw*.6-qd*2.4+th*.9)*6*q15+rr*qd*(S.gfl*.17-S.tsp*.09-S.spd*.07);
    dx+=nx*tg+rx/rr*rd;dy+=ny*tg+ry/rr*rd}
  if(MP.gillC&&S.gfl>0&&k==="body"){const g=Math.exp(-((X-MP.gillC[0])**2+(Y-MP.gillC[1])**2)/5000)*S.gfl;dy+=g*13;dx+=g*5}
+ if(S.inf>0){const cx=MP.pufC?MP.pufC[0]:SP.c[0],cy=MP.pufC?MP.pufC[1]:SP.cy,px=k==="body"?X:r.at[0],py=k==="body"?Y:r.at[1],g=Math.exp(-(((px-cx)/(LEN*.36))**2)),i=S.inf;
+  dy+=(py-cy)*i*(.1+.42*g);dx+=(px-cx)*i*.08}
  if(k==="body"){const gx=SP.R.goz.at[0]-60,g=Math.exp(-((X-gx)**2)/2500)*Math.exp(-((Y-SP.cy)**2)/12000);dy+=(Y-SP.cy)*.03*Math.sin(S.b)*g}
  return [dx,dy]}
 // ---------- davranış
@@ -167,7 +169,7 @@ function setMode(v){const list=v==="hepsi"?Object.keys(MPS).filter(k=>!MPS[k].mu
  for(const k of list){const X=SPEC[k];if(X.R.govde.vao){if(--left===0)ready()}else loadSpec(X,()=>{if(--left===0)ready()})}}
 cv.addEventListener("pointerdown",e=>{if(!FISH.length)return;const now=performance.now();let best=null,bd=1e9;
  for(const f of FISH){f.F.lookAt=[e.clientX,e.clientY];f.F.lookUntil=now+1600;const d=Math.hypot(f.F.x*W-e.clientX,f.F.y*H-e.clientY);if(d<bd){bd=d;best=f}}
- const G=best.F;if(best.mp.betta){G.gflHold=2.4;G.nextFl=now+16000+Math.random()*10000}else G.flare=1;G.turnCool=0;G.tap=1;G.pickT=now;G.tx=e.clientX/W;G.ty=Math.min(.75,Math.max(.15,e.clientY/H));G.urg=best.mp.betta?.3:1;if(G.mode!=="turn"){G.mode="burst";G.beats=best.mp.betta?1:Math.max(2,Math.min(5,1+Math.hypot((G.tx-G.x)*W,(G.ty-G.y)*H)/120|0))}});
+ const G=best.F;if(best.mp.puf&&Math.hypot(G.x*W-e.clientX,G.y*H-e.clientY)<lenPx(best)*.6){G.pufHold=3.2;G.nextPuf=now+20000+Math.random()*15000;G.mode="hover";G.modeT=4;G.tap=0;G.tx=G.x;G.ty=G.y;return}if(best.mp.betta){G.gflHold=2.4;G.nextFl=now+16000+Math.random()*10000}else G.flare=1;G.turnCool=0;G.tap=1;G.pickT=now;G.tx=e.clientX/W;G.ty=Math.min(.75,Math.max(.15,e.clientY/H));G.urg=best.mp.betta?.3:1;if(G.mode!=="turn"){G.mode="burst";G.beats=best.mp.betta?1:Math.max(2,Math.min(5,1+Math.hypot((G.tx-G.x)*W,(G.ty-G.y)*H)/120|0))}});
 document.getElementById("p").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;opt[k]=!opt[k];b.classList.toggle("on",opt[k])});
 const MODEN={glide:"süzülüyor",burst:"kuyruk vuruşu",hover:"durup kürek çekiyor",turn:"dönüyor"};
 function step(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;const BLpx=lenPx(fish);
@@ -194,6 +196,7 @@ function step(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;const BLpx=lenPx(fish)
  F.f+=dt*(F.mode==="hover"?4.2:2.6)*MP.pect;F.b+=dt*(F.mode==="hover"?3:2.2);
  F.cw=(F.cw||0)+dt*(MP.kw||2)*(1+(F.gfl||0)*.25);
  if(MP.betta)betta(F,now,dt,BLpx);
+ if(MP.puf)puf(F,now,dt);
  if(now>F.lookT){F.lookT=now+500+Math.random()*1600;F.look=[Math.random()*2-1,Math.random()*1.4-.7]}}
 function draw(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;
  const sc=lenPx(fish)/(SP.head-SP.tip),fx=F.x*W,fy=F.y*H+Math.sin(now/1100+F.b)*3;
@@ -202,7 +205,7 @@ function draw(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;
  const pc=Math.cos(F.pitch),ps=Math.sin(F.pitch),C0=SP.c[0],C1=SP.c[1];
  const tx=fx-sc*C0,ty2=fy-sc*C1;
  gl.uniformMatrix3fv(ML,false,new Float32Array([sc*2/W,0,0, 0,-sc*2/H,0, tx*2/W-1,1-ty2*2/H,1]));
- const S={w:F.w,f:F.f,b:F.b,amp:opt.parts?F.amp:0,fold:F.fold,spd:F.spd||0,bend:opt.parts?F.bend:0,tsp:F.tsp||0,flare:Math.max(F.flare||0,F.gfl||0),cw:F.cw||0,gfl:F.gfl||0};
+ const S={w:F.w,f:F.f,b:F.b,amp:opt.parts?F.amp:0,fold:F.fold,spd:F.spd||0,bend:opt.parts?F.bend:0,tsp:F.tsp||0,flare:Math.max(F.flare||0,F.gfl||0),cw:F.cw||0,gfl:F.gfl||0,inf:opt.parts?F.inf||0:0};
  const turning=F.mode==="turn",P0=F.turnP,from=F.turnFrom,to=F.dir;
  const dirAt=X=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(SP.head-X)/(SP.head-SP.tip))),p=Math.max(0,Math.min(1,P0*1.2-u*.2)),e=p*p*(3-2*p),d=from*Math.cos(e*Math.PI);return MP.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
  const eR=SP.R.goz.w*SP.R.goz.s;
@@ -220,6 +223,11 @@ function draw(fish,now,dt){F=fish.F;SP=fish.sp;MP=fish.mp;
   gl.uniform1f(DL,r.dim||1);gl.uniform1f(LL,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0);
   if(opt.debug&&r.k!=="eye"&&r.k!=="pupil"){gl.uniform1f(LL,1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.lb);gl.drawElements(gl.LINES,r.nl,gl.UNSIGNED_SHORT,0)}}
  gl.bindVertexArray(null)}
+// ---------- Balon balığı: tehlikede (dokununca) ya da ara sıra kendini su ile şişirir, sonra yavaşça söner
+function puf(F,now,dt){if(!F.nextPuf)F.nextPuf=now+12000+Math.random()*10000;
+ if(now>F.nextPuf&&F.mode==="hover"){F.pufHold=2.6;F.nextPuf=now+25000+Math.random()*20000}
+ if(F.pufHold>0){F.pufHold-=dt;F.inf=(F.inf||0)+(1-(F.inf||0))*Math.min(1,dt*5);F.v*=1-Math.min(1,dt*3);F.amp*=1-Math.min(1,dt*4);F.fold=0;if(F.mode!=="hover"){F.mode="hover";F.modeT=Math.max(F.modeT||0,F.pufHold+1)}}
+ else F.inf=Math.max(0,(F.inf||0)-dt*.45)}
 // ---------- Betta'ya özel: kabarma, yüzeye çıkıp köpük yuvası yapma
 const NEST=[],SURF=()=>H*.07;
 function betta(F,now,dt,BLpx){
