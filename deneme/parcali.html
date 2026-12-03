@@ -97,10 +97,10 @@ for(const k in OAD){const b=k.slice(2);MPS[k]=Object.assign({},MPS[b]||MPS.koi,{
 Object.assign(MPS.o_puffer,{puf:1,pufC:[760,455]});Object.assign(MPS.o_opah,{kanat:.17});Object.assign(MPS.o_gold,{fk:.3,tg:.25,tail:1.1});Object.assign(MPS.o_betta,{ad:"Betta (özel)",betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,hover:3.4,glide:1.1,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,turnT:1.8,gillC:[1120,545],size:.78});Object.assign(MPS.o_ytang,{fk:.4});Object.assign(MPS.o_btang,{fk:.12});
 // mutasyonlar: aynı hareket profili, kendi görselinden kesilmiş parçalar (o_<tür>_<mutasyon>)
 const MUTLER=[["",'Normal'],["albino","Albino"],["transparent","Transparan"],["melanistic","Melanistik"],["gold","Altın"],["glitch","Glitch"]];
-const MUT_HAZIR={albino:["neon","guppy","ytang","gold","btang","betta","angel","cichlid","lion","arowana","copper","discus","trigger","boxfish","mandarin","incikefal","sardine","danio","aphanius","garra","karalabalik","fusilier","ablantern","goby","anthias","ptang","trevally","mahseer","goliath","mekong","piranha","peacock","parrot","squirrel","flame","emp","sweetlips","puffer","opah","warsaw","idol","banggai","abhatch","barreleye","blobfish","arapaima","gar","sturgeon","bichir","eel","fangtooth","football"]};
+const MUT_HAZIR={albino:["clown","neon","guppy","ytang","gold","btang","betta","angel","cichlid","lion","arowana","copper","discus","trigger","boxfish","mandarin","incikefal","sardine","danio","aphanius","garra","karalabalik","fusilier","ablantern","goby","anthias","ptang","trevally","mahseer","goliath","mekong","piranha","peacock","parrot","squirrel","flame","emp","sweetlips","puffer","opah","warsaw","idol","banggai","abhatch","barreleye","blobfish","arapaima","gar","sturgeon","bichir","eel","fangtooth","football"]};
 for(const m in MUT_HAZIR)for(const b of MUT_HAZIR[m]){const B=MPS["o_"+b];MPS["o_"+b+"_"+m]=Object.assign({},B,{ad:B.ad+" · "+MUTLER.find(x=>x[0]===m)[1],mutOf:"o_"+b,mut:1})}
 // görsel konumu değişen özel noktalar (albino görseline taşındı)
-Object.assign(MPS.o_puffer_albino,{pufC:[760,449]});Object.assign(MPS.o_betta_albino,{fanC:[700,627],gillC:[1120,682]});
+MPS.o_napo_albino=Object.assign({},MPS.napo,{ad:"Napolyon Balığı · Albino",mutOf:"napo",mut:1});Object.assign(MPS.o_puffer_albino,{pufC:[760,449]});Object.assign(MPS.o_betta_albino,{fanC:[700,627],gillC:[1120,682]});
 let SP=null,MP=null,F=null;
 // ---------- WebGL
 const vs=`#version 300 es
@@ -269,8 +269,8 @@ function drawNest(now,dt){ux.setTransform(DPR,0,0,DPR,0,0);ux.clearRect(0,0,W,H)
   ux.fillStyle=g;ux.beginPath();ux.arc(b.x,y,rr,0,7);ux.fill()}}
 let last=0,fpsA=16;
 // ---------- mutasyon tankı
-const LABT=["koi"].concat(MUT_HAZIR.albino.map(b=>"o_"+b));["napo","o_clown"].forEach(k=>LABT.splice(1,0,k));
-const mutKey=(b,m)=>!m?b:b==="koi"?"koi_"+m:b+"_"+m;
+const LABT=["koi","napo"].concat(MUT_HAZIR.albino.map(b=>"o_"+b));
+const mutKey=(b,m)=>!m?b:b==="koi"?"koi_"+m:(b.startsWith("o_")?b:"o_"+b)+"_"+m;
 let labB=null,labM="";const mEl=document.getElementById("m"),msel=document.getElementById("msel"),mbt=document.getElementById("mbt"),mad=document.getElementById("mad");
 function labShow(){const k=mutKey(labB,labM);mad.textContent=MPS[k].ad;msel.value=labB;
  mbt.innerHTML=MUTLER.map(([m,ad])=>{const v=mutKey(labB,m),ok=!m||(MPS[v]&&(SPEC[v]||MPS[v].kod));return '<button data-m="'+m+'"'+(m===labM?' class="on"':'')+(ok?'':' disabled title="henüz kesilmedi"')+'>'+ad+'</button>'}).join("");

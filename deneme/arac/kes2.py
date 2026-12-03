@@ -107,6 +107,7 @@ def kes(sid):
         hole=nd.binary_dilation(pm,iterations=C.get('grow',3))&body
         if 'clip' in C: hole&=poly(C['clip'],(H,W))|pm
         known=body&~hole
+        if os.environ.get('HOLEDBG'):Image.fromarray(((hole*2+body)*80).astype(np.uint8)).save(os.path.join(os.environ.get('KDIR','.'),sid+'_hole.png'))
         if C.get('serit'):  # elle çizilmiş şeritler: sarı bantlar + koyu kontur, renkler çevreden
             yy1,xx1=np.mgrid[0:H,0:W].astype(float);Y=np.zeros((H,W),bool);dist=np.full((H,W),1e9)
             for st in C['serit']:
@@ -191,6 +192,21 @@ def kes(sid):
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
         elif C.get('yonlu'):
             ys,xs,U=harm_yon(col,hole,known,C.get('yg',40.0),C.get('ys',25));fill[ys,xs]=U
+        elif C.get('dikey'):  # dikey bantlar: her sütunda deliğin üstündeki ve altındaki bilinen renk arasında doğrusal geçiş
+            F=col.copy();kn=known.copy();Hh=H
+            up=np.full((H,W),-1);dn=np.full((H,W),-1);last=np.full(W,-1)
+            for y in range(H):
+                last=np.where(kn[y],y,last);up[y]=last
+            last=np.full(W,-1)
+            for y in range(H-1,-1,-1):
+                last=np.where(kn[y],y,last);dn[y]=last
+            hy,hx=np.nonzero(hole);u=up[hy,hx];d=dn[hy,hx]
+            cu=col[np.clip(u,0,H-1),hx];cd=col[np.clip(d,0,H-1),hx]
+            t=np.where((u>=0)&(d>=0),(hy-u)/np.maximum(1,d-u),np.where(u>=0,0.,1.))[:,None]
+            F[hy,hx]=cu*(1-t)+cd*t
+            k=C.get('dikeyyum',3)
+            if k:F=np.stack([nd.gaussian_filter1d(F[...,c],k,axis=1) for c in range(3)],-1);F[known]=col[known]
+            diff=col-F;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=F[ys,xs]+U
         elif C.get('kopyalar'):  # birden çok kaydırma, öncelik sırasıyla; kaynağı temiz gövde olan yerden alınır, geçişler yumuşak
             iyi=nd.gaussian_filter((nd.binary_erosion(body,iterations=C.get('kenar',6))&~nd.binary_dilation(hole,iterations=4)).astype(float),C.get('yumus',5))
             iyi=np.clip((iyi-.5)*2.5+.5,0,1)
@@ -221,6 +237,19 @@ def kes(sid):
             bm=poly(bo['p'],(H,W))&hole;a=nd.gaussian_filter(bm.astype(float),bo.get('yum',2.0))[...,None]
             y0,hh=bo['y0'],bo['h'];yy2=y0+np.mod(yy-y0,hh);xx2=xx+bo.get('dx',0)
             src=col[np.clip(yy2,0,H-1),np.clip(xx2,0,W-1)];fill=fill*(1-a)+src*a
+        for bgp in C.get('bolgeler',[]):  # renk bölgesi: çokgen içindeki delik yalnız aynı bölgenin görünen pikselleriyle doldurulur (bant/gövde karışmaz)
+            pmR=poly(bgp,(H,W));R=pmR&hole
+            if R.any():ys2,xs2,U2=harm(col,R,known&pmR);fill[ys2,xs2]=U2
+        for cz in C.get('cizgiler',[]):  # bant kenar çizgisini delik içinde sürdür (renk: çevredeki koyu çizgiden)
+            Pz=np.array(cz['p'],float);wz=cz.get('w',4.0)
+            if 'c' in cz:cc=np.array(cz['c'],float)
+            else:
+                near=nd.binary_dilation(hole,iterations=40)&known&(col.mean(-1)<cz.get('esik',130));cc=np.median(col[near],0)
+            hy,hx=np.nonzero(hole);d=np.full(len(hy),1e9)
+            for i in range(len(Pz)-1):
+                a0,ab=Pz[i],Pz[i+1]-Pz[i];t=np.clip(((hx-a0[0])*ab[0]+(hy-a0[1])*ab[1])/max(1e-9,ab@ab),0,1)
+                d=np.minimum(d,np.hypot(hx-a0[0]-t*ab[0],hy-a0[1]-t*ab[1]))
+            al=np.clip(wz/2+.7-d,0,1)[:,None];fill[hy,hx]=fill[hy,hx]*(1-al)+cc*al
         if C.get('doku'):  # gerçek dokuyu başka yerden taşı (yüksek frekans), ışığı çevreye uydur
             dx,dy=C['doku'];hf=col-np.stack([nd.gaussian_filter(col[...,c],4) for c in range(3)],-1)
             sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1)
@@ -295,8 +324,11 @@ def kes(sid):
     spec['O']=tops+(['yan2'] if 'yan' in spec['R'] else [])+(['kuyruk'] if 'kuyruk' in spec['R'] else [])+rest+['govde']+(['yan'] if 'yan' in spec['R'] else [])+['goz','gozbebek']
     if C.get('sira'): spec['O']=C['sira']
     spec=json.loads(json.dumps(spec,default=lambda v:float(v)))
-    T=json.load(open(os.path.join(ROOT,'deneme/turler.json')));T[C.get('key','o_'+sid)]=spec
-    txt=json.dumps(T,ensure_ascii=False);open(os.path.join(ROOT,'deneme/turler.json'),'w').write(txt)
+    import fcntl
+    with open(os.path.join(ROOT,'deneme/.turler.lock'),'w') as lk:  # paralel çalışmada çakışmasın
+        fcntl.flock(lk,fcntl.LOCK_EX)
+        T=json.load(open(os.path.join(ROOT,'deneme/turler.json')));T[C.get('key','o_'+sid)]=spec
+        txt=json.dumps(T,ensure_ascii=False);open(os.path.join(ROOT,'deneme/turler.json'),'w').write(txt)
     # kontrol görseli: orijinal | doldurulmuş gövde
     bg=np.zeros((H,W,3));bg[:]=(30,80,140)
     a=bg*(1-A[...,None]/255)+col*A[...,None]/255;b=bg*(1-G[...,3:]/255)+G[...,:3]*G[...,3:]/255
