@@ -249,6 +249,11 @@ def kes(sid):
     disk(col,pa,ex,ey,pr+5,'gozbebek','pupil')
     # --- gövde
     G=np.zeros((H,W,4));G[...,:3]=eyefill;G[...,3]=A*nd.gaussian_filter(body.astype(float),.7)
+    # son temizlik: gövde görselinde ana parçadan kopuk küçük kırıntılar (yüzgeç ucu artığı vb.)
+    _a=G[...,3]>60;_l,_n=nd.label(_a)
+    if _n>1:
+        _sz=nd.sum(_a,_l,range(1,_n+1));_k=[i+1 for i,v in enumerate(_sz) if v<_sz.max()*.03]
+        if _k:G[nd.binary_dilation(np.isin(_l,_k),iterations=4)&~(_l==1+np.argmax(_sz)),3]=0
     save(G,os.path.join(out,'govde.webp'));spec['R']['govde']={'k':'body','p':[0,0],'at':[0,0],'s':1,'g':[34,20]}
     # --- diğer yüzgeçler: gövde dışındaki kısım + gövde altına 30 px uzatma
     order_back=[];tailname=None
