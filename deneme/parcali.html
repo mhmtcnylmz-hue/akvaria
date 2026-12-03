@@ -18,11 +18,20 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #m button.on{background:#C77DFF;border-color:transparent;color:#1a0b2a}
 #m button:disabled{opacity:.35}
 #m .ad{width:100%;text-align:center;font-size:18px;text-shadow:0 1px 3px #000}
+#deg{width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+#deg[hidden],#dsor[hidden]{display:none!important}
+#deg button.iyi.on{background:#3FBF6F;color:#06210f}
+#deg button.kotu.on{background:#E05A5A;color:#2a0606}
+#dsor{width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#dsor button{padding:6px 10px;font-size:14px}
+#dsor button.on{background:#FFB347;color:#2a1600}
+#dnot{padding:8px 10px;border-radius:14px;border:1px solid rgba(255,214,120,.35);background:rgba(40,22,60,.85);color:#F2F8FB;font:inherit;min-width:0;flex:1 1 160px;max-width:340px}
+#dsay{font-size:14px;text-shadow:0 1px 3px #000;width:100%;text-align:center}
 </style></head><body>
 <canvas id="bg"></canvas><canvas id="c"></canvas><canvas id="ust" style="pointer-events:none"></canvas>
 <div id="t">Esnek parçalı deneme (5) · <span id="st"></span></div>
 
-<div id="m" hidden><div class="ad" id="mad"></div><select id="msel" aria-label="Mutasyon tankı türü"></select><span id="mbt" style="display:contents"></span><button id="monce" aria-label="Önceki tür">◀</button><button id="msonra" aria-label="Sonraki tür">▶</button></div>
+<div id="m" hidden><div class="ad" id="mad"></div><select id="msel" aria-label="Mutasyon tankı türü"></select><span id="mbt" style="display:contents"></span><button id="monce" aria-label="Önceki tür">◀</button><button id="msonra" aria-label="Sonraki tür">▶</button><div id="deg"><button class="iyi" data-d="iyi">✓ İyi</button><button class="kotu" data-d="kotu">✗ Kötü</button><span id="dsor" hidden></span><input id="dnot" placeholder="Not (isteğe bağlı)" aria-label="Not"><button id="dsir">Sıradaki işaretsiz ▶</button><button id="dind">⬇ İndir (.txt)</button><button id="dkop">Kopyala</button><div id="dsay"></div></div></div>
 <div id="p">
  <select id="sel" aria-label="Tür"></select>
  <button data-k="parts" class="on">Esneme açık</button>
@@ -274,11 +283,40 @@ const mutKey=(b,m)=>!m?b:b==="koi"?"koi_"+m:(b.startsWith("o_")?b:"o_"+b)+"_"+m;
 let labB=null,labM="";const mEl=document.getElementById("m"),msel=document.getElementById("msel"),mbt=document.getElementById("mbt"),mad=document.getElementById("mad");
 function labShow(){const k=mutKey(labB,labM);mad.textContent=MPS[k].ad;msel.value=labB;
  mbt.innerHTML=MUTLER.map(([m,ad])=>{const v=mutKey(labB,m),ok=!m||(MPS[v]&&(SPEC[v]||MPS[v].kod));return '<button data-m="'+m+'"'+(m===labM?' class="on"':'')+(ok?'':' disabled title="henüz kesilmedi"')+'>'+ad+'</button>'}).join("");
- setMode(k);try{localStorage.setItem("labB",labB);localStorage.setItem("labM",labM)}catch(e){}}
+ setMode(k);try{localStorage.setItem("labB",labB);localStorage.setItem("labM",labM)}catch(e){}if(typeof degGoster==="function")degGoster()}
 mbt.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;labM=b.dataset.m;labShow()});
 msel.addEventListener("change",()=>{labB=msel.value;if(!SPEC[mutKey(labB,labM)])labM="";labShow()});
 function labStep(d){const i=(LABT.indexOf(labB)+d+LABT.length)%LABT.length;labB=LABT[i];if(!SPEC[mutKey(labB,labM)]&&!(MPS[mutKey(labB,labM)]||{}).kod)labM="";labShow()}
 document.getElementById("monce").onclick=()=>labStep(-1);document.getElementById("msonra").onclick=()=>labStep(1);
+
+// ---------- değerlendirme (iyi/kötü işaretleme + .txt indirme)
+const SORUN=["Kuyruk","Yan yüzgeç","Sırt yüzgeci","Karın/alt yüzgeç","Gövde","Göz","Renk/doku","Hareket"];
+let DEG={};try{DEG=JSON.parse(localStorage.getItem("degerlendirme")||"{}")}catch(e){}
+const degEl=document.getElementById("deg"),dsor=document.getElementById("dsor"),dnot=document.getElementById("dnot"),dsay=document.getElementById("dsay");
+dsor.innerHTML=SORUN.map(x=>'<button data-s="'+x+'">'+x+'</button>').join("");
+const hazir=(b,m)=>{const v=mutKey(b,m);return !m?!!(SPEC[v]||MPS[v]&&MPS[v].kod||b==="koi"):!!(MPS[v]&&(SPEC[v]||MPS[v].kod))};
+function degListe(){const L=[];for(const o of msel.options)for(const [m] of MUTLER)if(hazir(o.value,m))L.push([o.value,m]);return L}
+function degKay(){try{localStorage.setItem("degerlendirme",JSON.stringify(DEG))}catch(e){}}
+function degGoster(){const k=mutKey(labB,labM),d=DEG[k]||{};
+ degEl.querySelector(".iyi").classList.toggle("on",d.d==="iyi");degEl.querySelector(".kotu").classList.toggle("on",d.d==="kotu");
+ dsor.hidden=d.d!=="kotu";for(const b of dsor.children)b.classList.toggle("on",(d.y||[]).includes(b.dataset.s));
+ if(document.activeElement!==dnot)dnot.value=d.n||"";
+ const L=degListe(),n=L.filter(([b,m])=>DEG[mutKey(b,m)]&&DEG[mutKey(b,m)].d).length,iy=L.filter(([b,m])=>(DEG[mutKey(b,m)]||{}).d==="iyi").length;
+ dsay.textContent=n+" / "+L.length+" işaretlendi · "+iy+" iyi · "+(n-iy)+" kötü"}
+degEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=mutKey(labB,labM);
+ if(b.dataset.d){const d=DEG[k]||(DEG[k]={y:[],n:""});d.d=d.d===b.dataset.d?undefined:b.dataset.d;if(!d.d&&!d.n&&!(d.y||[]).length)delete DEG[k];degKay();degGoster()}
+ else if(b.dataset.s){const d=DEG[k]||(DEG[k]={d:"kotu",y:[],n:""});d.d="kotu";d.y=d.y||[];const i=d.y.indexOf(b.dataset.s);if(i<0)d.y.push(b.dataset.s);else d.y.splice(i,1);degKay();degGoster()}});
+dnot.addEventListener("input",()=>{const k=mutKey(labB,labM),d=DEG[k]||(DEG[k]={y:[],n:""});d.n=dnot.value;degKay();degGoster()});
+document.getElementById("dsir").onclick=()=>{const L=degListe(),i0=L.findIndex(([b,m])=>b===labB&&m===labM);
+ for(let j=1;j<=L.length;j++){const [b,m]=L[(i0+j)%L.length];if(!(DEG[mutKey(b,m)]||{}).d){labB=b;labM=m;labShow();return}}alert("Hepsi işaretlendi 🎉")};
+function degMetin(){const L=degListe(),ad=(b,m)=>MPS[b].ad.replace(/ \(.*\)/,"")+" · "+MUTLER.find(x=>x[0]===m)[1]+" ["+mutKey(b,m)+"]";
+ const K=[],I=[],B=[];for(const [b,m] of L){const d=DEG[mutKey(b,m)]||{};
+  if(d.d==="kotu")K.push("- "+ad(b,m)+": "+((d.y||[]).join(", ")||"(yer seçilmedi)")+(d.n?" — "+d.n:""));
+  else if(d.d==="iyi")I.push("- "+ad(b,m)+(d.n?" — "+d.n:""));else B.push("- "+ad(b,m)+(d.n?" — "+d.n:""))}
+ const t=new Date(),z=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")+" "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+ return "Akvaria balık değerlendirmesi — "+z+"\nİşaretlenen: "+(K.length+I.length)+" / "+L.length+" (İyi "+I.length+", Kötü "+K.length+")\n\nKÖTÜ ("+K.length+")\n"+(K.join("\n")||"-")+"\n\nİYİ ("+I.length+")\n"+(I.join("\n")||"-")+"\n\nİŞARETSİZ ("+B.length+")\n"+(B.join("\n")||"-")+"\n"}
+document.getElementById("dind").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([degMetin()],{type:"text/plain;charset=utf-8"}));a.download="degerlendirme.txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+document.getElementById("dkop").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(degMetin());b.textContent="Kopyalandı ✓"}catch(x){b.textContent="Kopyalanamadı"}setTimeout(()=>b.textContent="Kopyala",1500)};
 function go(v){LAB=v==="lab";mEl.hidden=!LAB;drawBG();if(!LAB){setMode(v);return}
  if(!msel.options.length)msel.innerHTML=LABT.filter(k=>SPEC[k]||MPS[k].kod||k==="koi").map(k=>'<option value="'+k+'">'+MPS[k].ad.replace(/ \(.*\)/,"")+'</option>').join("");
  if(labB===null){try{labB=localStorage.getItem("labB");labM=localStorage.getItem("labM")||""}catch(e){}if(!LABT.includes(labB))labB="o_puffer"}
