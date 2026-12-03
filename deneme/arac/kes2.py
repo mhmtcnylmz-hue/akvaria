@@ -149,7 +149,7 @@ def kes(sid):
                 r=None
                 for sg in (120,50,14):
                     wv=nd.gaussian_filter(m.astype(float),sg)[...,None];v=np.stack([nd.gaussian_filter(col[...,c]*m,sg) for c in range(3)],-1)/(wv+1e-9)
-                    r=v if r is None else np.where(wv>.02,v,r)
+                    a=np.clip(wv/.15,0,1);r=v if r is None else v*a+r*(1-a)  # ölçekler arası yumuşak geçiş (köşeli leke olmasın)
                 return r
             Lm=np.zeros((H,W))
             for cx,cy,r in C['benek']:Lm=np.maximum(Lm,np.clip(r-np.hypot(xx-cx,yy-cy)+.5,0,1))
@@ -162,6 +162,15 @@ def kes(sid):
                 sm=np.stack([nd.gaussian_filter(diff[...,c]*lm,8) for c in range(3)],-1)/(nd.gaussian_filter(lm.astype(float),8)[...,None]+1e-6)
                 diff[dm]=sm[dm]
             ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
+        elif C.get('akis'):  # çizgiyi soldan sağa kendi eğimiyle uzat (bulanıklık yok)
+            ky,ks=np.array(C['akis'],float).T;ys,xs=np.nonzero(hole);F=col.copy();yv=np.arange(H)
+            sl=np.interp(yv,ky,ks)
+            for x in range(xs.min(),xs.max()+1):
+                cy=hole[:,x]
+                if not cy.any():continue
+                src=yv-sl
+                for c in range(3):F[cy,x,c]=np.interp(src[cy],yv,F[:,x-1,c])
+            diff=col-F;diff[~known]=0;ys,xs,U=harm(np.clip(diff,-C.get('akisk',20),C.get('akisk',20)),hole,known);fill[ys,xs]=F[ys,xs]+U
         elif C.get('morphT'):  # yatay çizgiler: sol ve sağ sütun arasında eşleştir
             xa,xb,my0,my1=C['morphT'];M=morph(np.ascontiguousarray(col.transpose(1,0,2)),xa,xb,my0,my1,W,H).transpose(1,0,2)
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
@@ -191,8 +200,9 @@ def kes(sid):
             src=col[np.clip(yy2,0,H-1),np.clip(xx2,0,W-1)];fill=fill*(1-a)+src*a
         if C.get('doku'):  # gerçek dokuyu başka yerden taşı (yüksek frekans), ışığı çevreye uydur
             dx,dy=C['doku'];hf=col-np.stack([nd.gaussian_filter(col[...,c],4) for c in range(3)],-1)
-            sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1);ok=known[sy,sx]
-            fill[ys[ok],xs[ok]]+=np.clip(hf[sy[ok],sx[ok]],-C.get('dkc',25),C.get('dkc',25))*C.get('dk',1.0)
+            sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1)
+            okm=nd.gaussian_filter((known&~nd.binary_dilation(col.mean(-1)<110,iterations=3)).astype(float),3)  # koyu benek kenarı taşınmasın, sınır yumuşak
+            fill[ys,xs]+=np.clip(hf[sy,sx],-C.get('dkc',25),C.get('dkc',25))*C.get('dk',1.0)*okm[sy,sx][:,None]
         ys,xs=np.nonzero(pm);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
         part=np.zeros((y1-y0,x1-x0,4));part[...,:3]=col[y0:y1,x0:x1];part[...,3]=A[y0:y1,x0:x1]*pm[y0:y1,x0:x1]
         save(part,os.path.join(out,'yan.webp'));rt=C['root']
