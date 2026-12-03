@@ -85,9 +85,10 @@ def kes(sid):
     FM={}
     if C.get('auto'):  # yüzgeç tabanlarından otomatik bölge: yüzgeç = tabanın dışı, gövde = geri kalan
         asg=np.zeros((H,W),bool)
-        for f in C['fins']:
+        for f in sorted(C['fins'],key=lambda f:'p' not in f):  # elle çokgen ('p') verilen yüzgeç önce alır
             b=f['taban'];g=f.get('geri',150);fw=f.get('ileri',20);y=f.get('yon','up')
-            if y=='up':P=b+[[b[-1][0]+fw,0],[b[0][0]-g,0]]
+            if 'p' in f:P=f['p']
+            elif y=='up':P=b+[[b[-1][0]+fw,0],[b[0][0]-g,0]]
             elif y=='down':P=b+[[b[-1][0]+fw,H],[b[0][0]-g,H]]
             else:x=b[0][0];P=[[x,0]]+b+[[x,H],[0,H],[0,0]]
             f['poly']=P;m=poly(P,(H,W))&AM&~asg;FM[f['ad']]=m;asg|=m
