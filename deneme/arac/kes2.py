@@ -93,6 +93,8 @@ def kes(sid):
             else:x=b[0][0];P=[[x,0]]+b+[[x,H],[0,H],[0,0]]
             f['poly']=P;m=poly(P,(H,W))&AM&~asg;FM[f['ad']]=m;asg|=m
         body=AM&~asg
+        lb,nb=nd.label(body)
+        if nb>1:body=lb==1+np.argmax(nd.sum(body,lb,range(1,nb+1)))  # gövdeden kopuk kırıntıları at
         if 'pecdis' in C: body&=~poly(C['pecdis'],(H,W))
     else:
         body=poly(C['body'],(H,W))&AM
@@ -163,15 +165,24 @@ def kes(sid):
                 sm=np.stack([nd.gaussian_filter(diff[...,c]*lm,8) for c in range(3)],-1)/(nd.gaussian_filter(lm.astype(float),8)[...,None]+1e-6)
                 diff[dm]=sm[dm]
             ys,xs,U=harm(diff,hole,known);fill[ys,xs]=P[ys,xs]+U
-        elif C.get('akis'):  # çizgiyi soldan sağa kendi eğimiyle uzat (bulanıklık yok)
-            ky,ks=np.array(C['akis'],float).T;ys,xs=np.nonzero(hole);F=col.copy();yv=np.arange(H)
-            sl=np.interp(yv,ky,ks)
-            for x in range(xs.min(),xs.max()+1):
-                cy=hole[:,x]
-                if not cy.any():continue
-                src=yv-sl
-                for c in range(3):F[cy,x,c]=np.interp(src[cy],yv,F[:,x-1,c])
+        elif C.get('akis'):  # çizgiyi soldan sağa kendi eğimiyle uzat: her piksel, eğim boyunca geriye yürüyüp ilk bilinen pikseli alır (tek örnekleme, bulanıklık birikmez)
+            ky,ks=np.array(C['akis'],float).T;yv=np.arange(H);hy,hx=np.nonzero(hole)
+            cy=hy.astype(float);cx=hx.copy();done=np.zeros(len(hy),bool);src=np.zeros((len(hy),3))
+            for _ in range(400):
+                if C.get('akisg'):  # eğim ızgarası (x,y): çizgiler yana doğru kıvrılıyorsa
+                    g=C['akisg'];gx,gy,gs=np.array(g['x'],float),np.array(g['y'],float),np.array(g['s'],float)
+                    rows=np.stack([np.interp(cy,gy,gs[:,k]) for k in range(len(gx))],1);sl=np.array([np.interp(cx[t],gx,rows[t]) for t in range(len(cx))]) if len(cx)<2000 else np.einsum('ij,ij->i',rows,np.stack([np.clip(1-np.abs(cx[:,None]-gx[None,:])/np.diff(gx).mean(),0,1)],0)[0])
+                else:sl=np.interp(cy,ky,ks)
+                cy-=sl;cx-=1;yi=np.clip(np.round(cy).astype(int),0,H-1);xi=np.clip(cx,0,W-1)
+                hit=~done&known[yi,xi]
+                if hit.any():
+                    y0f=np.clip(cy[hit],0,H-2);a=(y0f-np.floor(y0f))[:,None];y0i=np.floor(y0f).astype(int)
+                    src[hit]=col[y0i,xi[hit]]*(1-a)+col[y0i+1,xi[hit]]*a;done|=hit
+                if done.all():break
+            F=col.copy();F[hy,hx]=src
             diff=col-F;diff[~known]=0;ys,xs,U=harm(np.clip(diff,-C.get('akisk',20),C.get('akisk',20)),hole,known);fill[ys,xs]=F[ys,xs]+U
+            if C.get('akisx'):  # sağ uçta çizgiler biter: çevreden düz (harmonik) renge yumuşak geç
+                _,_,Hm=harm(col,hole,known);x1=C['akisx'];a=np.clip((xs-x1)/25.0,0,1)[:,None];fill[ys,xs]=fill[ys,xs]*(1-a)+Hm*a
         elif C.get('morphT'):  # yatay çizgiler: sol ve sağ sütun arasında eşleştir
             xa,xb,my0,my1=C['morphT'];M=morph(np.ascontiguousarray(col.transpose(1,0,2)),xa,xb,my0,my1,W,H).transpose(1,0,2)
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
@@ -180,6 +191,17 @@ def kes(sid):
             diff=col-M;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=M[ys,xs]+U
         elif C.get('yonlu'):
             ys,xs,U=harm_yon(col,hole,known,C.get('yg',40.0),C.get('ys',25));fill[ys,xs]=U
+        elif C.get('kopyalar'):  # birden çok kaydırma, öncelik sırasıyla; kaynağı temiz gövde olan yerden alınır, geçişler yumuşak
+            iyi=nd.gaussian_filter((nd.binary_erosion(body,iterations=C.get('kenar',6))&~nd.binary_dilation(hole,iterations=4)).astype(float),C.get('yumus',5))
+            iyi=np.clip((iyi-.5)*2.5+.5,0,1)
+            hy,hx=np.nonzero(nd.binary_dilation(hole,iterations=12)&(body|hole));r=np.ones(len(hy));acc=np.zeros((len(hy),3))  # halka da: kenar uyumu farkı ölçülsün
+            for dx,dy in C['kopyalar']:
+                sy,sx=np.clip(hy+dy,0,H-1),np.clip(hx+dx,0,W-1);w=r*iyi[sy,sx];acc+=w[:,None]*col[sy,sx];r-=w
+            print(' kopyalar kalan %.3f'%r.mean())
+            sh=col.copy();sh[hy,hx]=acc
+            if (r>1e-3).any():
+                _,_,B=harm(col,hole,known);Bf=col.copy();Bf[hole]=0;Bf[np.nonzero(hole)]=B;sh[hy,hx]+=r[:,None]*Bf[hy,hx]
+            diff=col-sh;ys,xs,U=harm(diff,hole,known);fill[ys,xs]=sh[ys,xs]+U
         elif C.get('kopya'):  # Napolyon yöntemi: başka yerden gerçek doku taşı, kenarı çevreye uydur
             dx,dy=C['kopya'];yy0,xx0=np.mgrid[0:H,0:W]
             if C.get('kopyaara'):  # halka üzerinde en iyi uyan kaydırmayı bul (yüzgecin kendisinden kopyalama)
@@ -204,6 +226,8 @@ def kes(sid):
             sy,sx=np.clip(ys+dy,0,H-1),np.clip(xs+dx,0,W-1)
             okm=nd.gaussian_filter((known&~nd.binary_dilation(col.mean(-1)<110,iterations=3)).astype(float),3)  # koyu benek kenarı taşınmasın, sınır yumuşak
             fill[ys,xs]+=np.clip(hf[sy,sx],-C.get('dkc',25),C.get('dkc',25))*C.get('dk',1.0)*okm[sy,sx][:,None]
+        if C.get('mavikes'):  # dolguda yandaki yüzgeçten taşınan mavi/mor tonu kırp (mavi kırmızıyı geçmesin)
+            hy,hx=np.nonzero(hole);fill[hy,hx,2]=np.minimum(fill[hy,hx,2],fill[hy,hx,0]*C['mavikes'])
         ys,xs=np.nonzero(pm);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
         part=np.zeros((y1-y0,x1-x0,4));part[...,:3]=col[y0:y1,x0:x1];part[...,3]=A[y0:y1,x0:x1]*pm[y0:y1,x0:x1]
         save(part,os.path.join(out,'yan.webp'));rt=C['root']
@@ -235,8 +259,9 @@ def kes(sid):
         if n>1:
             sz=nd.sum(fm,lab,range(1,n+1));fm=np.isin(lab,1+np.nonzero(sz>=max(sz)*.08)[0])
         dist,(iy,ix)=nd.distance_transform_edt(~fm,return_indices=True)
+        _,(iy2,ix2)=nd.distance_transform_edt(~(fm&(A>200)) if (fm&(A>200)).any() else ~fm,return_indices=True)  # uzatma rengi kenardaki yarı saydam (kararmış) piksellerden alınmasın
         ext=(body if FM else poly(f['poly'],(H,W))&body)&(dist<=f.get('ext',30))
-        pc=col.copy();pc[ext]=col[iy[ext],ix[ext]]
+        pc=col.copy();pc[ext]=col[iy2[ext],ix2[ext]]
         al=np.where(fm,A,0)+np.where(ext,255,0)
         m=fm|ext;ys,xs=np.nonzero(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
         part=np.zeros((y1-y0,x1-x0,4));part[...,:3]=pc[y0:y1,x0:x1];part[...,3]=al[y0:y1,x0:x1]
