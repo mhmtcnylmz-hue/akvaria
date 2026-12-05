@@ -143,5 +143,91 @@ service cloud.firestore {
       allow read, delete: if admin() || (signed() && resource.data.to == request.auth.uid);
       allow update: if false;
     }
+
+    // ===== Akvaria Lite (akvariagame.com/lite/): ana oyundan ayrı veriler, kurallar yukarıdakilerin aynısı =====
+    // Sohbet yasağı (bans) ve canlı ayarlar (config) iki oyunda ortaktır.
+    match /data/users/{uid}/lite { allow read, write: if me(uid); }
+    match /lite_tanks/{uid}    { allow read: if signed(); allow write: if me(uid); }
+    match /lite_profiles/{uid} { allow read: if signed(); allow write: if me(uid); }
+    match /lite_helps/{uid}    { allow read: if signed(); allow write: if me(uid); }
+    match /lite_chat/{id} {
+      allow read: if signed();
+      allow create: if signed() && notBanned() && clean(request.resource.data.m)
+        && request.resource.data.keys().hasOnly(['u', 'n', 'av', 'lv', 'm', 'at'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.m is string
+        && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 200
+        && request.resource.data.n is string && request.resource.data.n.size() <= 32
+        && request.resource.data.at == request.time;
+      allow delete: if admin() || (signed() && resource.data.u == request.auth.uid);
+      allow update: if false;
+    }
+    match /lite_gifts/{id} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['to', 'from', 'fn', 'f', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.at == request.time;
+      allow read, delete: if signed()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow update: if false;
+    }
+    match /lite_dms/{id} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fn', 'tn', 'm', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.m is string
+        && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 300
+        && request.resource.data.at == request.time;
+      allow read: if admin() || (signed()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
+      allow delete: if admin() || (signed()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
+      allow update: if false;
+    }
+    match /lite_trades/{id} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fn', 'tn', 'give', 'want', 'gf', 'gt', 'st', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.st == 'open'
+        && request.resource.data.at == request.time;
+      allow read: if admin() || (signed()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
+      allow update: if signed() && resource.data.st == 'open' && (
+        (resource.data.to == request.auth.uid
+          && request.resource.data.st in ['accepted', 'declined']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'back', 'bn']))
+        || (resource.data.from == request.auth.uid
+          && request.resource.data.st == 'cancel'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])));
+      allow delete: if admin() || (signed() && resource.data.st != 'open'
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
+    }
+    match /lite_counters/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if signed() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if admin();
+    }
+    match /lite_announce/{id} {
+      allow read: if signed();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['u', 'n', 'sp', 'no', 'at'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.n is string && request.resource.data.n.size() <= 32
+        && request.resource.data.sp is string && request.resource.data.sp.size() <= 40
+        && request.resource.data.no is int
+        && request.resource.data.at == request.time;
+      allow delete: if admin();
+      allow update: if false;
+    }
+    match /lite_grants/{id} {
+      allow create: if admin();
+      allow read, delete: if admin() || (signed() && resource.data.to == request.auth.uid);
+      allow update: if false;
+    }
   }
 }
