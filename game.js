@@ -170,7 +170,15 @@ const FWC=new WeakMap();// sürüm 117: kalabalık tankta balıklar üst üste y
 let CRK=1,crkT=0,crkA=null;
 function crkStep(now){if(now-crkT<1000&&crkA===state.fish)return;crkT=now;let a=0;for(const f of state.fish){if(f.dead)continue;const w=fishW0(f);a+=w*w*.5}const A=W*(FLOOR-70),cov=a/A,tg=cov>.28?Math.max(.78,Math.sqrt(.28/cov)):1;if(crkA!==state.fish){crkA=state.fish;CRK=tg}else CRK+=Math.max(-.03,Math.min(.03,tg-CRK))}
 function fishW(f){return fishW0(f)*CRK}
-function fishW0(f){const q=FWC.get(f);if(q&&q.a===f.age&&q.g===f.sizeGrowth&&q.m===f.mutation&&q.z===f.sizeTrait&&q.t===f.type)return q.w;const s=getSpecies(f.type),m=MUTS[f.mutation]&&f.mutation!=="normal"?f.mutation:"",c=CMS[f.type]||[10,1],v=Math.min(s.wmax?s.wmax*1.35:200,Math.min(s.wmax||150,58*Math.pow(c[0]/3.5,.3)*c[1]*(25+Math.min(1.15,f.age)*16)/41*(1+.33*(f.sizeGrowth||0)))*SIZES[szOf(f)].m)*(m&&MUTW[m+"_"+f.type]||1)*LSZ;FWC.set(f,{a:f.age,g:f.sizeGrowth,m:f.mutation,z:f.sizeTrait,t:f.type,w:v});return v}
+// Lite: balık boyları gerçek boylarına göre (FishBase ve benzeri kaynaklardaki en büyük boy, cm). Palyaço (11 cm) = 80 birim;
+// diğerleri gerçek orana yakın büyür/küçülür (üs .85). En küçükler 40 birimin altına inmez (görünsünler diye);
+// (Japon Balığı: kayıtlı en büyüğü 48 cm ama olağanı 10–25 cm; Koi kadar görünmesin diye 30 cm alındı)
+// 150 birimden büyükler yumuşakça sınırlanır (en fazla ~240), böylece Koi, Aravana, Napolyon tanka sığar ama yine en büyükler olarak kalır.
+const LITE_CM={neon:4,danio:4,aphanius:5.6,guppy:6,betta:6.5,mandarin:7,goby:10,clown:11,garra:14,flame:15,anthias:15,cichlid:17,discus:20,ytang:20,copper:20,idol:23,sardine:27.5,incikefal:28,btang:31,angel:36,emp:40,boxfish:45,lion:46,gold:30,trigger:50,arowana:90,koi:90,karalabalik:98,napo:229};
+function liteW(t){const cm=LITE_CM[t]||((CMS[t]||[10])[0]);let v=Math.max(40,80*Math.pow(cm/11,.85));if(v>150)v=150+90*(1-Math.exp(-(v-150)/90));return v}
+function fishW0(f){const q=FWC.get(f);if(q&&q.a===f.age&&q.g===f.sizeGrowth&&q.m===f.mutation&&q.z===f.sizeTrait&&q.t===f.type)return q.w;const s=getSpecies(f.type),m=MUTS[f.mutation]&&f.mutation!=="normal"?f.mutation:"",c=CMS[f.type]||[10,1];
+ if(LITE){const v=Math.min(W*.6,liteW(f.type)*(25+Math.min(1.15,f.age)*16)/41*(1+.33*(f.sizeGrowth||0))*SIZES[szOf(f)].m*(m&&MUTW[m+"_"+f.type]||1));FWC.set(f,{a:f.age,g:f.sizeGrowth,m:f.mutation,z:f.sizeTrait,t:f.type,w:v});return v}
+ const v=Math.min(s.wmax?s.wmax*1.35:200,Math.min(s.wmax||150,58*Math.pow(c[0]/3.5,.3)*c[1]*(25+Math.min(1.15,f.age)*16)/41*(1+.33*(f.sizeGrowth||0)))*SIZES[szOf(f)].m)*(m&&MUTW[m+"_"+f.type]||1)*LSZ;FWC.set(f,{a:f.age,g:f.sizeGrowth,m:f.mutation,z:f.sizeTrait,t:f.type,w:v});return v}
 function fishH(f){const im=fishImgs[f.type];return fishW(f)*(im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:.75)}
 function fext(f){return Math.max(fsz(f),fishW(f)*.4)}
 function sizeNote(f,s){const z=szOf(f);if(z==="normal")return;Q("size_"+z);sfx("rare");setTimeout(()=>notify(SIZES[z].icon+" "+SIZES[z].tier+" boy mutasyonu: "+SIZES[z].n+" "+s.name+" ("+SIZES[z].m+"x)"),z==="giant"?1700:1500)}
