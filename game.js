@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{const s=document.createElement("script");s.src="lite/parca.js?v=222";document.head.appendChild(s)}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=224";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1562,7 +1562,9 @@ const FILLU={};function fillSet(k){const el=$("bgfill");if(!el)return;if(FILLU[k
 function bgDomStep(){const cw=curWater(),k=cw==="abyss"?"A"+(state.night?"n":"d"):cw==="deep"?"L"+(state.night?"n":"d"):(cw==="river"?"R":cw==="fresh"?"F":"S")+(state.night?"n":"d");if(k===bgCur)return;const prev=bgCur;bgCur=k;fillSet(k);
 clearTimeout(bgTm);if(prev&&prev[0]===k[0]&&DN){bgSet(bgB,k);bgB.style.transition="none";bgB.style.opacity="0";void bgB.offsetWidth;bgB.style.transition="opacity 1.6s ease-in-out";bgB.style.opacity="1";bgTm=setTimeout(()=>{bgSet(bgA,k);bgB.style.transition="none";bgB.style.opacity="0"},1700)}else{bgSet(bgA,k);bgB.style.transition="none";bgB.style.opacity="0"}}
 function drawBackground(){
-if(bgInit()){dnP();bgDomStep();const bgo=!!(state.admOff||{}).bg;if(bgo!==bgOffC){bgOffC=bgo;bgA.style.display=bgB.style.display=bgo?"none":""}const tf=((VISIT?"":themeF())+" "+bgSoftF()+(curWater()==="river"?" hue-rotate(9deg) saturate(.92)":"")).trim();if(tf!==curTF){curTF=tf;bgA.style.filter=tf;bgB.style.filter=tf;vigSync()}ctx.clearRect(0,0,W,H)}else{const p=dnP();if(DN){bgImg(DN.from);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;ctx.globalAlpha=e;bgImg(state.night);ctx.globalAlpha=1}else bgImg(state.night)}
+if(bgInit()){dnP();bgDomStep();const bgo=!!(state.admOff||{}).bg;if(bgo!==bgOffC){bgOffC=bgo;bgA.style.display=bgB.style.display=bgo?"none":""}const tf=((VISIT?"":themeF())+" "+bgSoftF()+(curWater()==="river"?" hue-rotate(9deg) saturate(.92)":"")).trim();if(tf!==curTF){curTF=tf;bgA.style.filter=tf;bgB.style.filter=tf;vigSync()}ctx.clearRect(0,0,W,H)
+ // Lite: canlı arka plan (su kırılması ve ışık değişimi, lite/su.js); Efektler Düşük, Grafik Düşük ya da arka plan kapalıyken eski sabit resim
+ if(LITE&&window.AKVSU)try{AKVSU.tick(bgA,bgB,state.lowGfx||window.AKV_FXO===2||bgo||VISIT,1-nightAmt())}catch(e){}}else{const p=dnP();if(DN){bgImg(DN.from);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;ctx.globalAlpha=e;bgImg(state.night);ctx.globalAlpha=1}else bgImg(state.night)}
 const BS=bubSpr();bubbles.forEach(b=>{const r=b.r*1.15,wb=1+.06*Math.sin(b.y*.08+b.phase);ctx.globalAlpha=Math.min(1,b.alpha*1.9);ctx.drawImage(BS,b.x-r*wb,b.y-r/wb,r*2*wb,r*2/wb)});ctx.globalAlpha=1
 }
 // yüzme animasyonu ayarları (tek yerden): n=dilim, amp=kuyruk genliği, wave=gövdedeki dalga boyu (rad), rest=dururken genlik, roll=gövde sallanması
@@ -2391,9 +2393,10 @@ let RYC=null;
 function drawAtmo(t,dt){if(state.lowGfx||(state.admOff||{}).atmo)return;const nf=nightAmt(),day=1-nf;ctx.save();
  // ışık hüzmeleri: iki katman farklı hızda salınır, parlaklığı yüzeydeki dalgalara göre nefes alır
  // sürüm 199: Abis'te güneş yok · ışık hüzmesi, yüzey parıltısı ve zemin desenleri çizilmez
- const AB=curWater()==="abyss",R=rayTex(),a=AB?0:(PORT?.44:.62)*day+.1*nf;if(a>.02){
+ // Lite: bulut geçerken hüzmeler söner, hüzmeler daha geniş bir alanda yavaşça kayar (lite/su.js)
+ const AB=curWater()==="abyss",R=rayTex(),cdim=LITE&&window.AKVSU?AKVSU.st.dim:0,rsh=LITE?3:1,a=AB?0:((PORT?.44:.62)*day+.1*nf)*Math.max(0,1-cdim*3.2);if(a>.02){
  // sürüm 191: iki ışık hüzmesi katmanı yarım çözünürlüklü tek bir ara tuvalde birleşir (saniyede 20 kez yenilenir) · ekrana iki yerine tek geçiş
- const now=performance.now();if(!RYC)RYC={c:document.createElement("canvas"),t:-1e9};if(now-RYC.t>(FXQ<.7?90:50)){RYC.t=now;const c=RYC.c,cw=Math.ceil(W/2),ch=Math.ceil(H*.46);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1;x.clearRect(0,0,cw,ch);x.setTransform(.5,0,0,.5,0,0);x.globalCompositeOperation="lighter";x.globalAlpha=.8*(.62+.22*Math.sin(t*.37)+.1*Math.sin(t*1.13));x.drawImage(R,Math.sin(t*.05)*W*.04,0,W,H*.92);x.globalAlpha=.8*(.42+.22*Math.sin(t*.53+2));x.drawImage(R,W*1.04+Math.sin(t*.071+1)*W*.06,0,-W*1.08,H*.92);{const Sf=surTex(),o1=(t*9)%W,o2=(t*-6%W+W)%W,k=1/Math.max(.05,a);x.globalAlpha=Math.min(1,(.32*day+.08)*k);x.drawImage(Sf,o1-W,0,W,120);x.drawImage(Sf,o1,0,W,120);x.globalAlpha=Math.min(1,(.22*day+.05)*k);x.drawImage(Sf,o2,8,-W,110);x.drawImage(Sf,o2+W,8,-W,110)}}
+ const now=performance.now();if(!RYC)RYC={c:document.createElement("canvas"),t:-1e9};if(now-RYC.t>(FXQ<.7?90:50)){RYC.t=now;const c=RYC.c,cw=Math.ceil(W/2),ch=Math.ceil(H*.46);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1;x.clearRect(0,0,cw,ch);x.setTransform(.5,0,0,.5,0,0);x.globalCompositeOperation="lighter";x.globalAlpha=.8*(.62+.22*Math.sin(t*.37)+.1*Math.sin(t*1.13));x.drawImage(R,Math.sin(t*.05)*W*.04*rsh,0,W,H*.92);x.globalAlpha=.8*(.42+.22*Math.sin(t*.53+2));x.drawImage(R,W*1.04+Math.sin(t*.071+1)*W*.06*rsh,0,-W*1.08,H*.92);{const Sf=surTex(),o1=(t*9)%W,o2=(t*-6%W+W)%W,k=1/Math.max(.05,a);x.globalAlpha=Math.min(1,(.32*day+.08)*k);x.drawImage(Sf,o1-W,0,W,120);x.drawImage(Sf,o1,0,W,120);x.globalAlpha=Math.min(1,(.22*day+.05)*k);x.drawImage(Sf,o2,8,-W,110);x.drawImage(Sf,o2+W,8,-W,110)}}
  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;ctx.drawImage(RYC.c,0,0,W,H*.92)}
  fxMotes(t,dt,day,nf);
  ctx.restore()}
@@ -2881,7 +2884,7 @@ function resLabel(){const b=$("resBtn");if(b)b.textContent=(EN?"🔍 Resolution:
 function resNext(){const i=(resIdx()+1)%RESO.length,f=RESO.at(i)[1];admSetK(Math.max(1,Math.round(KMAX*f*4)/4));if(KMAX<=1.01&&i>0)notify("Bu cihaz zaten en düşük çözünürlükte çalışıyor");resLabel();sfx("click")}
 // Lite: efekt kalitesi kendi kendine değişmez; oyuncu Ayarlar → Efektler ile seçer (Yüksek, Orta, Düşük), cihazda saklanır
 const FXO=[["Yüksek","High",1],["Orta","Medium",.7],["Düşük","Low",.4]];let fxoI=0;
-if(LITE)try{fxoI=Math.max(0,Math.min(2,+localStorage.getItem("akvFxq")||0));FXQ=FXO[fxoI][2];const rb=$("bgSoftBtn");if(rb&&!$("fxqBtn")){const b=document.createElement("button");b.id="fxqBtn";b.style.gridColumn="1/-1";rb.after(b);const lb=()=>{b.textContent=(EN?"✨ Effects: ":"✨ Efektler: ")+FXO[fxoI][EN?1:0]};lb();b.addEventListener("click",()=>{audio();fxoI=(fxoI+1)%3;FXQ=FXO[fxoI][2];try{localStorage.setItem("akvFxq",fxoI)}catch(e){}lb();sfx("click")})}}catch(e){}
+if(LITE)try{fxoI=Math.max(0,Math.min(2,+localStorage.getItem("akvFxq")||0));FXQ=FXO[fxoI][2];window.AKV_FXO=fxoI;const rb=$("bgSoftBtn");if(rb&&!$("fxqBtn")){const b=document.createElement("button");b.id="fxqBtn";b.style.gridColumn="1/-1";rb.after(b);const lb=()=>{b.textContent=(EN?"✨ Effects: ":"✨ Efektler: ")+FXO[fxoI][EN?1:0]};lb();b.addEventListener("click",()=>{audio();fxoI=(fxoI+1)%3;FXQ=FXO[fxoI][2];window.AKV_FXO=fxoI;try{localStorage.setItem("akvFxq",fxoI)}catch(e){}lb();sfx("click")})}}catch(e){}
 // sürüm 168: Zen modu — tek dokunuşla bütün menüler kaybolur, ekranda akvaryum ve müzik kalır
 let ZEN=false,zenT=0;
 function zenSet(on){ZEN=!!on;document.body.classList.toggle("zen",ZEN);let x=$("zenExit");if(ZEN){closeSheet();if(SELLM)sellModeSet(false);tapInfo=null;try{audio();startAmbience()}catch(e){}if(!x){x=document.createElement("button");x.id="zenExit";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><span>Zen\'den çık</span>';x.onclick=ev=>{ev.stopPropagation();zenSet(false)};document.body.appendChild(x)}zenHint()}else if(x)x.remove()}
