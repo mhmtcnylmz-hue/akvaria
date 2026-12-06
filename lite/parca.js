@@ -16,7 +16,8 @@ const BASE={
  danio:{sp:2,freq:2,amp:.95,stiff:1,tail:.9,fin:.6,pect:1.5,pectA:1},
  guppy:{sp:1.4,freq:1.8,amp:.9,stiff:1,tail:1.7,fin:1.2,pect:1.6,pectA:1},
  betta:{sp:.55,freq:.8,amp:.7,stiff:.9,tail:1.9,fin:2.3,pect:2.2,pectA:1.2},
- napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5},
+ // v2: yeni yüzgeç hareketi ve görünüşü (şimdilik sadece Napolyon'da deneniyor; bkz. "v2" geçen yerler)
+ napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5,v2:1},
  gold:{sp:.55,freq:.9,amp:.8,stiff:.7,tail:1.7,fin:1.8,pect:1.7,pectA:1.3}};
 const OVR={gold:{fk:.3,tg:.25,tail:1.1},ytang:{fk:.4},btang:{fk:.12},
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
@@ -27,12 +28,23 @@ function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="
 // oyundaki tür → parça adı (Koi ve Napolyon denemede elle hazırlanan hâlleriyle)
 function keyOf(sid,mu){if(mu&&mu!=="albino")return null;const k=sid==="koi"?(mu?"koi_albino":"koi"):sid==="napo"?(mu?"o_napo_albino":"napo"):"o_"+sid+(mu?"_albino":"");return J&&J[k]?k:null}
 
-let J=null,gl=null,cv=null,pr=null,aL,uL,ML,DL,dead=false;let GLS=1024,TS=.75;
+let J=null,gl=null,cv=null,pr=null,aL,uL,qL,hL,ML,DL,FML,BFL,LTL,dead=false;let GLS=1024,TS=.75;
 function init(){if(gl||dead)return!!gl;try{cv=document.createElement("canvas");cv.width=cv.height=GLS;gl=cv.getContext("webgl2",{premultipliedAlpha:true,antialias:false,alpha:true,preserveDrawingBuffer:false,powerPreference:"high-performance"});if(!gl){dead=true;return false}
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
- pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"#version 300 es\nin vec2 a;in vec2 u;uniform mat3 M;out vec2 v;void main(){vec3 p=M*vec3(a,1.);gl_Position=vec4(p.xy,0.,1.);v=u;}"));
- gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"#version 300 es\nprecision mediump float;in vec2 v;uniform sampler2D T;uniform float D;out vec4 o;void main(){vec4 c=texture(T,v);c.rgb*=D;o=c;}"));
- gl.linkProgram(pr);gl.useProgram(pr);aL=gl.getAttribLocation(pr,"a");uL=gl.getAttribLocation(pr,"u");ML=gl.getUniformLocation(pr,"M");DL=gl.getUniformLocation(pr,"D");
+ pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"#version 300 es\nin vec2 a;in vec2 u;in float q;in float h;uniform mat3 M;out vec2 v;out float vq;out float vh;void main(){vec3 p=M*vec3(a,1.);gl_Position=vec4(p.xy,0.,1.);v=u;vq=q;vh=h;}"));
+ // FM=1 (v2 yüzgeçleri): q = yüzgeç dibinden (0) ucuna (1) uzaklık.
+ //  · kenar temizliği: yarı saydam kenar piksellerinin rengi iç renkten alınır (koyu/açık hale kalmaz)
+ //  · ışık geçirgenliği: ince uçlar arkadan ışık alıyormuş gibi hafif parlar (LT: ortam ışığı, bulut geçerken azalır)
+ //  · dipte yumuşak geçiş (BF.x) ve uçlarda hafif saydamlık (BF.y)
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in vec2 v;in float vq;in float vh;uniform sampler2D T;uniform float D,FM,LT;uniform vec2 BF;out vec4 o;
+void main(){vec4 c=texture(T,v);
+ if(FM>.5&&c.a>.004){if(c.a<.97){vec4 m=textureLod(T,v,2.5);if(m.a>.05)c.rgb=mix(c.rgb,min(m.rgb/m.a,vec3(1.))*c.a,(1.-c.a)*.85);}
+  float tip=smoothstep(.4,1.,vq);c.rgb=c.rgb*(1.+.28*LT*tip)+vec3(.04,.08,.09)*LT*tip*c.a;
+  c*=smoothstep(0.,BF.x,vq)*(1.-BF.y*tip);}
+ c.rgb*=D*vh;o=c;}`));
+ gl.linkProgram(pr);gl.useProgram(pr);aL=gl.getAttribLocation(pr,"a");uL=gl.getAttribLocation(pr,"u");qL=gl.getAttribLocation(pr,"q");ML=gl.getUniformLocation(pr,"M");DL=gl.getUniformLocation(pr,"D");
+ FML=gl.getUniformLocation(pr,"FM");BFL=gl.getUniformLocation(pr,"BF");LTL=gl.getUniformLocation(pr,"LT");gl.vertexAttrib1f(qL,0);hL=gl.getAttribLocation(pr,"h");gl.vertexAttrib1f(hL,1);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;gl=null});return true}catch(e){dead=true;gl=null;return false}}
 fetch("deneme/turler.json").then(r=>r.json()).then(x=>{J=x}).catch(()=>{});
@@ -56,6 +68,13 @@ function load(key){const sk=key+"|"+TS;if(SP[sk])return SP[sk];const X=JSON.pars
   const I=[];for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const a=j*(gx+1)+i,b=a+1,cc=a+gx+1,d=cc+1;I.push(a,b,cc,b,d,cc)}
   const Qd=new Float32Array(n1);for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++)Qd[j*(gx+1)+i]=r.k==="tail"?(gx-i)/gx:r.k==="top"?(gy-j)/gy:j/gy;
   if(r.qd&&r.qd.length===n1)for(let q=0;q<n1;q++)Qd[q]=r.qd[q];r.Qd=Qd;r.FH=(r.k==="tail"?r.w:r.h)*r.s;
+  // v2: yüzgecin dibinden ucuna uzaklık (Q2; göğüs yüzgecinde bağlantı noktasından uzaklık), dipte gövdenin altına hafif bindirme, esneme sınırı için durgun kenar boyları
+  const v2=o.MP.v2&&r.k!=="body"&&r.k!=="eye"&&r.k!=="pupil",Q2=new Float32Array(n1);r.v2=!!v2;
+  if(v2){if(r.k==="pect"){let mx=1,sx=0,sy=0;for(let q=0;q<n1;q++){const d=Math.hypot(B[2*q]-r.at[0],B[2*q+1]-r.at[1]);mx=Math.max(mx,d);sx+=B[2*q]-r.at[0];sy+=B[2*q+1]-r.at[1]}
+    for(let q=0;q<n1;q++)Q2[q]=Math.hypot(B[2*q]-r.at[0],B[2*q+1]-r.at[1])/mx;r.pl=mx;r.ax=Math.atan2(sy,sx)}
+   else{for(let q=0;q<n1;q++)Q2[q]=Qd[q];const sh=6;for(let q=0;q<n1;q++){if(r.k==="top")B[2*q+1]+=sh;else if(r.k==="tail")B[2*q]+=sh;else B[2*q+1]-=sh}}
+   const E=[];for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++){const a=j*(gx+1)+i;if(i<gx)E.push(a,a+1,Math.hypot(B[2*a+2]-B[2*a],B[2*a+3]-B[2*a+1]));if(j<gy){const b=a+gx+1;E.push(a,b,Math.hypot(B[2*b]-B[2*a],B[2*b+1]-B[2*a+1]))}}r.E=E}
+  r.Q2=Q2;r.qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,r.qb);gl.bufferData(gl.ARRAY_BUFFER,Q2,gl.STATIC_DRAW);
   r.B=B;r.P=new Float32Array(n1*2);r.n=I.length;r.len=Math.max(r.w,r.h)*r.s;
   r.vao=gl.createVertexArray();gl.bindVertexArray(r.vao);
   r.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,r.pb);gl.bufferData(gl.ARRAY_BUFFER,r.P,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
@@ -71,7 +90,23 @@ const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t
 function field(r,X,Y,S,vi){const SPc=X_,qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD=SPc.head,TIP=SPc.tip,LEN=HEAD-TIP,u=Math.max(0,Math.min(1,(HEAD-X)/LEN)),k=r.k,A=S.amp,ph=S.w-5.2*u;
  const env=Math.pow(u,2.3);let dy=A*LEN*.028*MP.stiff*Math.sin(ph)*env+S.bend*LEN*.06*u*u,dx=0;
  const t0=SPc.R.kuyruk.at[0]+10,tq=sm(t0,TIP,X);dx+=(t0-X)*.28*(MP.tq??1)*Math.min(1,A*1.4)*Math.pow(Math.sin(ph),2)*tq;dy+=A*LEN*.022*Math.sin(ph-1.0)*tq*tq;
- if(k==="tail"){const q=sm(t0,TIP+30,X);dy+=(A*10+3)*MP.tail*Math.sin(S.w*.9-1.7-(SPc.cy-Y)/80)*q*q;if(qd>=0){const c=r.at[1];dy+=(c-Y)*.2*(MP.tg??1)*(1-S.tsp)*qd*qd}}
+ if(k==="tail"){const q=sm(t0,TIP+30,X);dy+=(A*10+3)*MP.tail*Math.sin(S.w*.9-1.7-(SPc.cy-Y)/80)*q*q;if(qd>=0){const c=r.at[1];dy+=(c-Y)*.2*(MP.tg??1)*(1-S.tsp)*qd*qd}
+  // v2 kaşıklama: kuyruğun üst ve alt kenarı ortadan önce ve daha geniş salınır, arka kenar çanak gibi kıvrılır
+  if(MP.v2&&qd>=0){const yn=(Y-r.at[1])/(r.h*r.s*.5);dx+=-(5+12*A)*MP.tail*Math.sin(S.w*.9-.9)*yn*yn*qd*qd;dy+=(2+5*A)*MP.tail*Math.sin(S.w*.9-.4)*yn*Math.abs(yn)*qd*qd}}
+ if(MP.v2&&(k==="top"||k==="anal"||k==="pelv")&&qd>=0){
+  // v2 yüzgeç ışınları: her ışın dibinden döner (boyu uzamaz); dalga baştan kuyruğa doğru ışından ışına gecikerek ilerler;
+  // hızlandıkça ışınlar geriye yatar ve yüzgeç biraz katlanır
+  const o=qd*r.FH,er=1-S.fold,fk=MP.fk??1,sg=k==="top"?-1:1;
+  const th=(.15+.10*A)*MP.fin*(.35+.65*er)*Math.sin(S.w*.85-(SPc.head-X)/80-qd*.9)+S.fold*fk*.6+S.spd*.15;
+  const oo=o*(1-.2*S.fold*fk);dx+=-oo*Math.sin(th);dy+=sg*(oo*Math.cos(th)-o);return [dx,dy]}
+ if(MP.v2&&k==="pect"){
+  // v2 göğüs yüzgeci kürek çeker: itişte açık geriye süpürür, dönüşte kenarı öne gelecek şekilde daralarak (bıçaklama) geri gelir;
+  // ışınlar üst kenardan alta gecikmeyle hareket eder; hızlı yüzerken gövdeye yatar
+  const rx=X-r.at[0],ry=Y-r.at[1],d=Math.min(1,Math.hypot(rx,ry)/r.pl),ray=Math.sin(Math.atan2(ry,rx)-r.ax),open=1-S.fold;
+  const ph=S.f+(r.far?Math.PI*.85:0)-d*1.1-ray*.9,am=(S.spd<.2?.26:.16)*Math.min(1.3,MP.pectA)*open;
+  const th=am*Math.sin(ph)-S.fold*.55,c=Math.cos(th),s=Math.sin(th);let nx=rx*c-ry*s,ny=rx*s+ry*c;
+  const ac=Math.cos(r.ax+th),as=Math.sin(r.ax+th),pa=nx*ac+ny*as,pp=-nx*as+ny*ac,fe=1-.45*open*Math.max(0,-Math.cos(ph))-.4*S.fold;
+  nx=pa*ac-pp*fe*as;ny=pa*as+pp*fe*ac;return [dx+nx-rx,dy+ny-ry]}
  if((k==="top"||k==="anal"||k==="pelv")&&qd>=0){const o=qd*r.FH,FN=MP.fin,er=1-S.fold,wv=S.w*.85-qd*2.3-X/110,ra=(.35+.65*er)*FN;
   dx+=((-5-8*A)*Math.sin(wv)*ra-S.spd*18)*qd*qd;dy+=(k==="top"?-1:1)*(3+3*A)*ra*Math.sin(wv+.8)*qd*qd;
   const f=S.fold*(MP.fk??1);dx-=o*.62*f;dy+=(k==="top"?1:-1)*o*.5*f;if(S.flare>0)dy+=(k==="top"?-1:1)*o*.12*S.flare}
@@ -107,7 +142,7 @@ function update(s,f,MPp,now){let dt=s.last?Math.min(.05,(now-s.last)/1000):.016;
 // Böylece ekran kartı karede bir kez beklenir; her balık için ayrı ayrı beklemez.
 let FR=0;
 // L: [{f,key,w,ox,oy}] · K: çözünürlük çarpanı
-function pre(L,K){if(!init())return;FR++;let x=0,y=0,rowH=0,first=true;const MG=3;
+function pre(L,K){if(!init())return;FR++;try{LTV=window.AKVSU?Math.max(.3,1-AKVSU.st.dim*3):1}catch(e){LTV=1}let x=0,y=0,rowH=0,first=true;const MG=3;
  for(const it of L){const o=load(it.key);if(!o.ok)continue;const bb=o.bb,sc=it.w/bb.len;
   let k1=K;const need=Math.max(2*bb.Ex,2*bb.Ey)*sc*K;if(need>GLS/2)k1=K*GLS/2/need;
   const pw=Math.max(2,Math.ceil(2*bb.Ex*sc*k1)),ph=Math.max(2,Math.ceil(2*bb.Ey*sc*k1));
@@ -121,17 +156,22 @@ function pre(L,K){if(!init())return;FR++;let x=0,y=0,rowH=0,first=true;const MG=
 function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s=stOf(f);
  // şekil saniyede en fazla ~30 kez hesaplanır; aradaki karelerde aynı şekil yeni yerinde tekrar çizilir
  if(s.lo===o&&now-(s.lt||0)<30&&VB.get(f)){const m=VB.get(f);gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-bb.cx/bb.Ex,bb.cy/bb.Ey,1]));
-  for(const n of X.O){const r=X.R[n],v=m[n];if(!r.B||!v||v.r!==r)continue;gl.bindVertexArray(v.vao);gl.bindTexture(gl.TEXTURE_2D,r.tex);gl.uniform1f(DL,r.dim||1);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}return}
+  for(const n of X.O){const r=X.R[n],v=m[n];if(!r.B||!v||v.r!==r)continue;gl.bindVertexArray(v.vao);gl.bindTexture(gl.TEXTURE_2D,r.tex);uni(r);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}return}
  s.lo=o;s.lt=now;const dt=update(s,f,M,now);X_=X;MP=M;
  const C0=bb.cx,C1=bb.cy,pitch=f.ang||0,pc=Math.cos(pitch),ps=Math.sin(pitch),to=s.to,from=-to,e=s.e,turning=s.turning;
  const S={w:s.w,f:s.f,b:s.b,amp:s.amp,fold:s.fold,spd:s.spd,bend:s.bend,tsp:s.tsp,flare:s.gfl,cw:s.cw,gfl:s.gfl};
- const dirAt=Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
+ // v2 dönüş: baş önce döner, gövde ve kuyruk sırayla izler (C dönüşü); yön sıçramadan sürekli değişir, böylece kuyruk ve sırt yüzgeci dönüşte keskin bir çizgiye ezilmez
+ const yH=(X.R.govde.h||1000)*.5,dirAt=M.v2?(Xx,Yy)=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),yn=Yy==null?0:(Yy-X.cy)/yH,p=Math.max(0,Math.min(1,e*1.5-u*.4-.1*Math.min(1,yn*yn))),q=p*p*(3-2*p);return from*Math.cos(q*Math.PI)}:Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
  gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-C0/bb.Ex,C1/bb.Ey,1]));
  const eR=X.R.goz.w*X.R.goz.s,wx0=ox-C0*sc,wy0=oy-C1*sc;
  for(const n of X.O){const r=X.R[n],B=r.B,P=r.P;if(!B)continue;
-  if(r.k==="eye"||r.k==="pupil"){const ev=field(X.R.govde,r.at[0],r.at[1],S),ex=r.k==="pupil"?s.sac[0]*eR*.09:0,ey=r.k==="pupil"?s.sac[1]*eR*.07:0,sx=dirAt(r.at[0]);
+  if(r.k==="eye"||r.k==="pupil"){const ev=field(X.R.govde,r.at[0],r.at[1],S),ex=r.k==="pupil"?s.sac[0]*eR*.09:0,ey=r.k==="pupil"?s.sac[1]*eR*.07:0,sx=dirAt(r.at[0],r.at[1]);
    for(let k=0;k<B.length;k+=2){const Xx=B[k]+ev[0]+ex-C0,Yy=B[k+1]+ev[1]+ey-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}}
-  else for(let k=0;k<B.length;k+=2){let Xx=B[k],Yy=B[k+1];const sx=dirAt(Xx),v=field(r,Xx,Yy,S,k>>1);Xx+=v[0]-C0;Yy+=v[1]-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}
+  else if(r.v2){// v2 yüzgeç: önce şekil (balığın kendi düzleminde), sonra esneme sınırı, sonra dönüş/eğim, en son yaylı gecikme
+   const L=r.L||(r.L=new Float32Array(B.length));for(let k=0;k<B.length;k+=2){const v=field(r,B[k],B[k+1],S,k>>1);L[k]=B[k]+v[0];L[k+1]=B[k+1]+v[1]}
+   limit(r,L);for(let k=0;k<B.length;k+=2){const sx=dirAt(B[k],B[k+1]),Xx=L[k]-C0,Yy=L[k+1]-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}
+   spring(s,n,r,P,sc,wx0,wy0,dt)}
+  else for(let k=0;k<B.length;k+=2){let Xx=B[k],Yy=B[k+1];const sx=dirAt(Xx,Yy),v=field(r,Xx,Yy,S,k>>1);Xx+=v[0]-C0;Yy+=v[1]-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}
   if(M.kumas&&(r.k==="fan"||r.k==="pelv")&&r.Qd){// kumaş ataleti: uçlar balığın hareketini gecikmeyle izler
    const L=s.L||(s.L={});let A=L[n];if(!A||A.length!==P.length){A=L[n]=new Float32Array(P.length);for(let k=0;k<P.length;k+=2){A[k]=P[k]*sc+wx0;A[k+1]=P[k+1]*sc+wy0}}
    for(let k=0;k<P.length;k+=2){const q=r.Qd[k>>1],wx=P[k]*sc+wx0,wy=P[k+1]*sc+wy0;if(q<.02){A[k]=wx;A[k+1]=wy;continue}
@@ -139,9 +179,31 @@ function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s
     const ddx=lx-wx,ddy=ly-wy,dd=Math.hypot(ddx,ddy),mx=q*sc*260;if(dd>1e-6){const kk=mx*Math.tanh(dd/mx)/dd;lx=wx+ddx*kk;ly=wy+ddy*kk}
     A[k]=lx;A[k+1]=ly;P[k]=(lx-wx0)/sc;P[k+1]=(ly-wy0)/sc}}
   // her balık kendi köşe tamponunu kullanır (aynı türden iki balık aynı tamponu beklemesin)
-  const vb=vbOf(f,n,P.length);gl.bindVertexArray(vb.vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);gl.bindTexture(gl.TEXTURE_2D,r.tex);
-  if(vb.r!==r){vb.r=r;gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib)}
-  gl.uniform1f(DL,r.dim||1);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}}
+  const vb=vbOf(f,n,P.length);gl.bindVertexArray(vb.vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);
+  if(M.v2)shade(vb,r,B,dirAt,turning);gl.bindTexture(gl.TEXTURE_2D,r.tex);
+  if(vb.r!==r){vb.r=r;gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,r.qb);gl.enableVertexAttribArray(qL);gl.vertexAttribPointer(qL,1,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib)}
+  uni(r);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}}
+// v2 dönüş gölgesi: dönüşte yandan değil kenardan görünen kısım (yön ≈ 0) koyulaşır; kıvrım çizgisi keskin bir kesik değil, ışıktan uzaklaşan yuvarlak bir gövde gibi görünür
+function shade(vb,r,B,dirAt,turning){const n=B.length>>1;if(!vb.sb){vb.sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb.sb);gl.bufferData(gl.ARRAY_BUFFER,n*4,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(hL);gl.vertexAttribPointer(hL,1,gl.FLOAT,false,0,0);vb.sh=-1}
+ if(!turning&&vb.sh===0)return;const H=vb.H||(vb.H=new Float32Array(n));
+ if(turning){const one=r.k==="eye"||r.k==="pupil";for(let i=0;i<n;i++){const d=Math.abs(one?dirAt(r.at[0],r.at[1]):dirAt(B[2*i],B[2*i+1])),t=Math.min(1,d/.5);H[i]=.5+.5*t*t*(3-2*t)}}else H.fill(1);
+ vb.sh=turning?1:0;gl.bindBuffer(gl.ARRAY_BUFFER,vb.sb);gl.bufferSubData(gl.ARRAY_BUFFER,0,H)}
+// parçanın boyama ayarları (v2 yüzgeçlerinde kenar temizliği, ışık geçirgenliği, dipte yumuşak geçiş, uçta saydamlık)
+let LTV=1;
+function uni(r){gl.uniform1f(DL,r.dim||1);if(r.v2){gl.uniform1f(FML,1);gl.uniform2f(BFL,r.k==="pect"?.14:.07,r.k==="pect"?.1:.18);gl.uniform1f(LTL,LTV)}else gl.uniform1f(FML,0)}
+// v2 esneme sınırı: yüzgeç ağındaki hiçbir kenar durgun boyunun %80'inden kısa, %120'sinden uzun olamaz (dipteki noktalar sabit kalır, düzeltmeyi uçtakiler yapar)
+function limit(r,L){const E=r.E,Q=r.Q2;for(let it=0;it<2;it++)for(let e=0;e<E.length;e+=3){const a=E[e],b=E[e+1],R=E[e+2],ax=L[2*a],ay=L[2*a+1],dx=L[2*b]-ax,dy=L[2*b+1]-ay,l=Math.hypot(dx,dy)||1e-6,t=Math.max(R*.8,Math.min(R*1.2,l));
+ if(t===l)continue;const wa=Q[a]+.02,wb=Q[b]+.02,w=wa+wb,c=(l-t)/l;L[2*a]+=dx*c*wa/w;L[2*a+1]+=dy*c*wa/w;L[2*b]-=dx*c*wb/w;L[2*b+1]-=dy*c*wb/w}}
+// v2 yaylı gecikme: yüzgeç uçları balığın hareketini yay gibi geriden izler, dönüşte savrulup yerine oturur (dip sabit, etki uca doğru artar)
+function spring(s,n,r,P,sc,wx0,wy0,dt){const G=s.G||(s.G={});let g=G[n];const N=P.length,Q=r.Q2;
+ if(!g||g.A.length!==N){g=G[n]={A:new Float32Array(N),V:new Float32Array(N)};for(let k=0;k<N;k+=2){g.A[k]=P[k]*sc+wx0;g.A[k+1]=P[k+1]*sc+wy0}return}
+ const K=60,Cd=2*.32*Math.sqrt(K),mx=Math.max(2,(r.k==="pect"?r.pl:r.FH)*sc*.2),A=g.A,V=g.V;
+ for(let k=0;k<N;k+=2){const tx=P[k]*sc+wx0,ty=P[k+1]*sc+wy0;let ax=A[k],ay=A[k+1];
+  if(Math.abs(tx-ax)+Math.abs(ty-ay)>mx*8){A[k]=tx;A[k+1]=ty;V[k]=V[k+1]=0;continue}// ışınlanma (yeni tank, kenardan geçiş): sıfırla
+  V[k]+=(K*(tx-ax)-Cd*V[k])*dt;V[k+1]+=(K*(ty-ay)-Cd*V[k+1])*dt;ax+=V[k]*dt;ay+=V[k+1]*dt;
+  const ddx=ax-tx,ddy=ay-ty,dd=Math.hypot(ddx,ddy);if(dd>mx){const kk=mx*Math.tanh(dd/mx)/dd;ax=tx+ddx*kk;ay=ty+ddy*kk}
+  A[k]=ax;A[k+1]=ay;const w=Math.pow(Q[k>>1],1.3);P[k]=(tx+(ax-tx)*w-wx0)/sc;P[k+1]=(ty+(ay-ty)*w-wy0)/sc}}
 const VB=new WeakMap();
 function vbOf(f,n,len){let m=VB.get(f);if(!m){m={};VB.set(f,m)}let v=m[n];if(!v||v.len!==len){if(v){gl.deleteBuffer(v.pb);gl.deleteVertexArray(v.vao)}v=m[n]={len,r:null,vao:gl.createVertexArray()};gl.bindVertexArray(v.vao);v.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v.pb);gl.bufferData(gl.ARRAY_BUFFER,len*4,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0)}else gl.bindVertexArray(v.vao);return v}
 // ctx: oyunun tuvali, başlangıç noktası balığın ortasında. Bu karede toplu çizimde hazırlanmışsa kopyalar.
