@@ -161,7 +161,7 @@ function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s
  const C0=bb.cx,C1=bb.cy,pitch=f.ang||0,pc=Math.cos(pitch),ps=Math.sin(pitch),to=s.to,from=-to,e=s.e,turning=s.turning;
  const S={w:s.w,f:s.f,b:s.b,amp:s.amp,fold:s.fold,spd:s.spd,bend:s.bend,tsp:s.tsp,flare:s.gfl,cw:s.cw,gfl:s.gfl};
  // v2 dönüş: baş önce döner, gövde ve kuyruk sırayla izler (C dönüşü); yön sıçramadan sürekli değişir, böylece kuyruk ve sırt yüzgeci dönüşte keskin bir çizgiye ezilmez
- const yH=(X.R.govde.h||1000)*.5,dirAt=M.v2?(Xx,Yy)=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),yn=Yy==null?0:(Yy-X.cy)/yH,p=Math.max(0,Math.min(1,e*1.5-u*.4-.1*Math.min(1,yn*yn))),q=p*p*(3-2*p);return from*Math.cos(q*Math.PI)}:Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
+ const yH=(X.R.govde.h||1000)*(X.R.govde.s||1)*.5,dirAt=M.v2?(Xx,Yy)=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),yn=Yy==null?0:(Yy-X.cy)/yH,p=Math.max(0,Math.min(1,e*1.5-u*.4-.1*Math.min(1,yn*yn))),q=p*p*(3-2*p);return from*Math.cos(q*Math.PI)}:Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
  gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-C0/bb.Ex,C1/bb.Ey,1]));
  const eR=X.R.goz.w*X.R.goz.s,wx0=ox-C0*sc,wy0=oy-C1*sc;
  for(const n of X.O){const r=X.R[n],B=r.B,P=r.P;if(!B)continue;
