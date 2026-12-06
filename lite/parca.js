@@ -19,7 +19,7 @@ const BASE={
  // v2: yeni yüzgeç hareketi ve görünüşü (şimdilik sadece Napolyon'da deneniyor; bkz. "v2" geçen yerler)
  napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5,fk:.15,pq:.4},
  gold:{sp:.55,freq:.9,amp:.8,stiff:.7,tail:1.7,fin:1.8,pect:1.7,pectA:1.3}};
-const OVR={gold:{fk:.3,tg:.25,tail:1.1},ytang:{fk:.4},btang:{fk:.12},
+const OVR={gold:{fk:.3,tg:.25,tail:1.1},ytang:{fk:.4},btang:{fk:.4,fin:2.2,tail:2.2},
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
 const OVR_ALB={betta:{fanC:[700,627],gillC:[1120,682]}};
 function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="napo"||key==="o_napo_albino")return BASE.napo;
