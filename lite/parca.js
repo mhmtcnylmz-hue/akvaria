@@ -26,7 +26,7 @@ function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="
  const b=key.replace(/^o_/,"").replace(/_albino$/,""),B=BASE[b]||BASE.koi,m=Object.assign({},B,{pectA:Math.min(.75,(B.pectA||1)*.6)});
  Object.assign(m,OVR[b]||{});if(/_albino$/.test(key)&&OVR_ALB[b])Object.assign(m,OVR_ALB[b]);return m}
 // oyundaki tür → parça adı (Koi ve Napolyon denemede elle hazırlanan hâlleriyle)
-function keyOf(sid,mu){if(mu&&mu!=="albino")return null;const k=sid==="koi"?(mu?"koi_albino":"koi"):sid==="napo"?(mu?"o_napo_albino":"napo"):"o_"+sid+(mu?"_albino":"");return J&&J[k]?k:null}
+function keyOf(sid,mu){if(mu&&mu!=="albino"){const k="o_"+sid+"_"+mu;return J&&J[k]?k:null}const k=sid==="koi"?(mu?"koi_albino":"koi"):sid==="napo"?(mu?"o_napo_albino":"napo"):"o_"+sid+(mu?"_albino":"");return J&&J[k]?k:null}
 
 let J=null,gl=null,cv=null,pr=null,aL,uL,qL,hL,ML,DL,FML,BFL,LTL,dead=false;let GLS=1024,TS=.75;
 function init(){if(gl||dead)return!!gl;try{cv=document.createElement("canvas");cv.width=cv.height=GLS;gl=cv.getContext("webgl2",{premultipliedAlpha:true,antialias:false,alpha:true,preserveDrawingBuffer:false,powerPreference:"high-performance"});if(!gl){dead=true;return false}
