@@ -118,7 +118,7 @@ function field(r,X,Y,S,vi){const SPc=X_,qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD
   const rd=Math.sin(S.cw*.6-qd*2.4+th*.9)*6*q15+rr*qd*(S.gfl*.17-S.tsp*.09-S.spd*.07);dx+=nx*tg+rx/rr*rd;dy+=ny*tg+ry/rr*rd}
  if(MP.gillC&&S.gfl>0&&k==="body"){const g=Math.exp(-((X-MP.gillC[0])**2+(Y-MP.gillC[1])**2)/5000)*S.gfl;dy+=g*13;dx+=g*5}
  // alt çene: ağız köşesinden (r.at) döner; S.mo açıklık (radyan). Kapalıyken gövdedeki ağız içini örter
- if(k==="jaw"&&S.mo){const rx=X-r.at[0],ry=Y-r.at[1],c=Math.cos(S.mo),sn=Math.sin(S.mo);dx+=rx*c-ry*sn-rx;dy+=rx*sn+ry*c-ry;return [dx,dy]}
+ if(k==="jaw"&&S.mo){const hx=r.hinge?r.hinge[0]:r.at[0],hy=r.hinge?r.hinge[1]:r.at[1],rx=X-hx,ry=Y-hy,c=Math.cos(S.mo),sn=Math.sin(S.mo);dx+=rx*c-ry*sn-rx;dy+=rx*sn+ry*c-ry;return [dx,dy]}
  if(k==="body"){const gx=SPc.R.goz.at[0]-60,g=Math.exp(-((X-gx)**2)/2500)*Math.exp(-((Y-SPc.cy)**2)/12000);dy+=(Y-SPc.cy)*.03*Math.sin(S.b)*g}
  return [dx,dy]}
 
@@ -137,8 +137,8 @@ function update(s,f,MPp,now){let dt=s.last?Math.min(.05,(now-s.last)/1000):.016;
  if(MPp.betta){if(!s.nextFl)s.nextFl=now+9000+Math.random()*8000;if(now>s.nextFl&&sn<.25){s.gflHold=2.2;s.nextFl=now+16000+Math.random()*14000}
   if(s.gflHold>0){s.gflHold-=dt;s.gfl+=(1-s.gfl)*Math.min(1,dt*2.2);s.fold*=1-Math.min(1,dt*3)}else s.gfl=Math.max(0,s.gfl-dt*.9)}
  if(now>s.lookT){s.lookT=now+500+Math.random()*1600;s.look=[Math.random()*2-1,Math.random()*1.4-.7]}
- // ağız: dururken yavaşça açılıp kapanır (nefes); yem yerken (oyundaki f.gulp) büyük açılır
- s.br=(s.br||Math.random()*6)+dt*(1.3+.8*sn);const moT=f.gulp>0?.42*Math.sin(Math.PI*Math.max(0,Math.min(1,1-f.gulp/.24))):.09*Math.pow(.5+.5*Math.sin(s.br),3);s.mo=(s.mo||0)+(moT-(s.mo||0))*Math.min(1,dt*(f.gulp>0?22:6));
+ // ağız: dururken kapalı, arada bir çok hafif aralanır; yem yerken (oyundaki f.gulp) büyük açılır
+ s.br=(s.br||Math.random()*6)+dt*(1.3+.8*sn);const moT=f.gulp>0?.42*Math.sin(Math.PI*Math.max(0,Math.min(1,1-f.gulp/.24))):.05*Math.pow(Math.max(0,Math.sin(s.br*.5)),10);s.mo=(s.mo||0)+(moT-(s.mo||0))*Math.min(1,dt*(f.gulp>0?22:6));
  s.sac[0]+=(s.look[0]-s.sac[0])*Math.min(1,dt*18);s.sac[1]+=(s.look[1]-s.sac[1])*Math.min(1,dt*18);return dt}
 
 // Toplu çizim (telefonda akıcılık için): karenin başında bu tanktaki bütün parçalı balıklar tek bir büyük tuvale
