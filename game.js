@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=236";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=237";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1605,7 +1605,7 @@ const size=fsz(f),vf=mim&&im===im1?(MUTW[mu+"_"+s.id]||1):1,w=fishW(f),h=w*im.na
 const GX=mu==='glitch'?glitchSt(f,t,w):null;if(GX)glPx(f,t);if(GX&&GX.hide)return;
 depthStep(f,t);ctx.save();ctx.translate(f.x*W,f.y*H+Math.sin(t*1.4+f.phase)*(2+3*(1-sn))*(1-tpk));if(GX&&GX.tel)ctx.translate(GX.tel[0],GX.tel[1]);if(f.zd>.01){const ds=1-.3*f.zd;ctx.scale(ds,ds)}
 // Lite: parçalı (hareketli yüzgeçli) çizim; parçası olan tür ve mutasyonlarda (normal ve albino) tek resmin yerine geçer (lite/parca.js)
-if(LITE&&window.AKVP&&!GX&&!tpk&&!hybOf(f)&&!state.lowGfx&&!(state.admOff||{}).bend){const pk=AKVP.key(s.id,mu);if(pk&&AKVP.ready(pk)){const sg=(f.fs==null?f.dir||1:f.fs)>=0?1:-1,M=mu?MUTS[mu]:null,hc=M?{c:M.glow,b:M.blur,k:mu}:(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
+if(LITE&&window.AKVP&&!GX&&!tpk&&(!hybOf(f)||hi)&&!state.lowGfx&&!(state.admOff||{}).bend){const pk=AKVP.key(s.id,mu,hybOf(f));if(pk&&AKVP.ready(pk)){const sg=(f.fs==null?f.dir||1:f.fs)>=0?1:-1,M=mu?MUTS[mu]:null,hc=M?{c:M.glow,b:M.blur,k:mu}:(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
  if(hc&&hc.c&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*1.6*hw/190);if(H0){const k=w/hw;ctx.save();ctx.globalAlpha=.75+.25*Math.sin(t*2+f.phase);ctx.scale(sg,1);ctx.rotate(f.ang||0);ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);ctx.restore()}}
  if(AKVP.draw(ctx,f,pk)){ctx.scale(sg,1);ctx.rotate(f.ang||0);const MO=mouthOf(f),mt=ctx.getTransform(),ki=1/K,lx=-w/2+MO[0]*w,ly=-h/2+MO[1]*h,gx=lx-.3*w;f._mx=(mt.a*lx+mt.c*ly+mt.e)*ki;f._my=(mt.b*lx+mt.d*ly+mt.f)*ki;f._gx=(mt.a*gx+mt.c*ly+mt.e)*ki;f._gy=(mt.b*gx+mt.d*ly+mt.f)*ki;ctx.restore();return}}}
 const gk=f.gulp>0?Math.sin(Math.PI*(1-f.gulp/.24)):0;ctx.scale((hswUse(f)?(fs>=0?1:-1):fs>=0?Math.max(.4,fs):Math.min(-.4,fs))*(1+SWIM.stretch*.4*sn)*(1-.07*gk),(1+SWIM.turn*turn)*(1+.06*gk));
@@ -1629,7 +1629,7 @@ if(PHOT[f.type])phCollect(f,w,h,Yc2,t,im,mu,N,HSW1?fpt:null);if(DFX&&state.fish.
 ctx.restore()
 }
 // Lite: karenin başında bu tanktaki bütün parçalı balıklar tek seferde hazırlanır (lite/parca.js · pre), drawFish sonra oradan kopyalar
-function litePre(){AKVP.q(resIdx());const L=[];for(const f of state.fish){if(hybOf(f))continue;const mu=MUTS[f.mutation]&&f.mutation!=="normal"?f.mutation:null,pk=AKVP.key(f.type,mu);if(pk&&AKVP.ready(pk))L.push({f,key:pk,w:fishW(f),ox:f.x*W,oy:f.y*H})}if(L.length)AKVP.pre(L,K)}
+function litePre(){AKVP.q(resIdx());const L=[];for(const f of state.fish){const mu=MUTS[f.mutation]&&f.mutation!=="normal"?f.mutation:null,pk=AKVP.key(f.type,mu,hybOf(f));if(pk&&AKVP.ready(pk))L.push({f,key:pk,w:fishW(f),ox:f.x*W,oy:f.y*H})}if(L.length)AKVP.pre(L,K)}
 // ===== sürüm 125: Mızrak Balığı yelkeni ve Üç Ayaklı Balık duruşu
 // Yelken gövdeyle tek resim olarak birleştirilir (5 açıklık seviyesi), böylece gövde kıvrıldıkça yelken de onunla kıvrılır.
 // Yatarken yelkenin ışınları kuyruğa doğru eğilir. Resim üstte ve altta eşit boşlukla genişletilir, gövde ortada kalır.
