@@ -17,7 +17,7 @@ const BASE={
  guppy:{sp:1.4,freq:1.8,amp:.9,stiff:1,tail:1.7,fin:1.2,pect:1.6,pectA:1},
  betta:{sp:.55,freq:.8,amp:.7,stiff:.9,tail:1.9,fin:2.3,pect:2.2,pectA:1.2},
  // v2: yeni yüzgeç hareketi ve görünüşü (şimdilik sadece Napolyon'da deneniyor; bkz. "v2" geçen yerler)
- napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5,fk:.3},
+ napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5,fk:.15,pq:.4},
  gold:{sp:.55,freq:.9,amp:.8,stiff:.7,tail:1.7,fin:1.8,pect:1.7,pectA:1.3}};
 const OVR={gold:{fk:.3,tg:.25,tail:1.1},ytang:{fk:.4},btang:{fk:.12},
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
@@ -112,7 +112,7 @@ function field(r,X,Y,S,vi){const SPc=X_,qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD
   const f=S.fold*(MP.fk??1);dx-=o*.62*f;dy+=(k==="top"?1:-1)*o*.5*f;if(S.flare>0)dy+=(k==="top"?-1:1)*o*.12*S.flare}
  if(k==="pect"){const d=Math.max(0,Math.min(1,Math.hypot(X-r.at[0],Y-r.at[1])/r.len)),f=S.f+(r.far?Math.PI*.85:0)-d*1.4;
   const open=1-S.fold,o=.5+.5*Math.sin(f),fx=r.at[0]-X,fy=Y-r.at[1];
-  dx+=fx*(.18+.45*S.fold)+fx*.35*open*o;dy+=(-fy*(.45*S.fold+.2*open*o)+7*MP.pectA*open*Math.sin(f+.6))*d;dx*=MP.pectA>1?1+(MP.pectA-1)*.5:1}
+  dx+=fx*(.18+.45*S.fold)+fx*.35*open*o;dy+=(-fy*(.45*S.fold+.2*open*o)+7*MP.pectA*open*Math.sin(f+.6))*d;dx*=MP.pectA>1?1+(MP.pectA-1)*.5:1;if(MP.pq!=null)dx*=MP.pq}
  if(k==="fan"&&qd>=0&&MP.fanC){const ax=MP.fanC[0],ay=MP.fanC[1],rx=X-ax,ry=Y-ay,rr=Math.hypot(rx,ry)||1,th=Math.atan2(ry,rx),nx=-ry/rr,ny=rx/rr,q15=Math.pow(qd,1.5);
   const tg=Math.sin(S.cw-qd*3.2+th*1.7)*(9+12*A)*q15*MP.kum+Math.sin(S.cw*2.7+th*23+qd*4)*3.2*qd*qd*qd*(1-.7*S.gfl);
   const rd=Math.sin(S.cw*.6-qd*2.4+th*.9)*6*q15+rr*qd*(S.gfl*.17-S.tsp*.09-S.spd*.07);dx+=nx*tg+rx/rr*rd;dy+=ny*tg+ry/rr*rd}
