@@ -69,7 +69,7 @@ function load(key){const sk=key+"|"+TS;if(SP[sk])return SP[sk];const X=JSON.pars
   const Qd=new Float32Array(n1);for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++)Qd[j*(gx+1)+i]=r.k==="tail"?(gx-i)/gx:r.k==="top"?(gy-j)/gy:j/gy;
   if(r.qd&&r.qd.length===n1)for(let q=0;q<n1;q++)Qd[q]=r.qd[q];r.Qd=Qd;r.FH=(r.k==="tail"?r.w:r.h)*r.s;
   // v2: yüzgecin dibinden ucuna uzaklık (Q2; göğüs yüzgecinde bağlantı noktasından uzaklık), dipte gövdenin altına hafif bindirme, esneme sınırı için durgun kenar boyları
-  const v2=o.MP.v2&&r.k!=="body"&&r.k!=="eye"&&r.k!=="pupil",Q2=new Float32Array(n1);r.v2=!!v2;
+  const v2=o.MP.v2&&r.k!=="body"&&r.k!=="eye"&&r.k!=="pupil"&&r.k!=="jaw",Q2=new Float32Array(n1);r.v2=!!v2;
   if(v2){if(r.k==="pect"){let mx=1,sx=0,sy=0;for(let q=0;q<n1;q++){const d=Math.hypot(B[2*q]-r.at[0],B[2*q+1]-r.at[1]);mx=Math.max(mx,d);sx+=B[2*q]-r.at[0];sy+=B[2*q+1]-r.at[1]}
     for(let q=0;q<n1;q++)Q2[q]=Math.hypot(B[2*q]-r.at[0],B[2*q+1]-r.at[1])/mx;r.pl=mx;r.ax=Math.atan2(sy,sx)}
    else{for(let q=0;q<n1;q++)Q2[q]=Qd[q];const sh=6;for(let q=0;q<n1;q++){if(r.k==="top")B[2*q+1]+=sh;else if(r.k==="tail")B[2*q]+=sh;else B[2*q+1]-=sh}}
@@ -117,6 +117,8 @@ function field(r,X,Y,S,vi){const SPc=X_,qd=vi!=null&&r.Qd?r.Qd[vi]:-1;const HEAD
   const tg=Math.sin(S.cw-qd*3.2+th*1.7)*(9+12*A)*q15*MP.kum+Math.sin(S.cw*2.7+th*23+qd*4)*3.2*qd*qd*qd*(1-.7*S.gfl);
   const rd=Math.sin(S.cw*.6-qd*2.4+th*.9)*6*q15+rr*qd*(S.gfl*.17-S.tsp*.09-S.spd*.07);dx+=nx*tg+rx/rr*rd;dy+=ny*tg+ry/rr*rd}
  if(MP.gillC&&S.gfl>0&&k==="body"){const g=Math.exp(-((X-MP.gillC[0])**2+(Y-MP.gillC[1])**2)/5000)*S.gfl;dy+=g*13;dx+=g*5}
+ // alt çene: ağız köşesinden (r.at) döner; S.mo açıklık (radyan). Kapalıyken gövdedeki ağız içini örter
+ if(k==="jaw"&&S.mo){const rx=X-r.at[0],ry=Y-r.at[1],c=Math.cos(S.mo),sn=Math.sin(S.mo);dx+=rx*c-ry*sn-rx;dy+=rx*sn+ry*c-ry;return [dx,dy]}
  if(k==="body"){const gx=SPc.R.goz.at[0]-60,g=Math.exp(-((X-gx)**2)/2500)*Math.exp(-((Y-SPc.cy)**2)/12000);dy+=(Y-SPc.cy)*.03*Math.sin(S.b)*g}
  return [dx,dy]}
 
@@ -135,6 +137,8 @@ function update(s,f,MPp,now){let dt=s.last?Math.min(.05,(now-s.last)/1000):.016;
  if(MPp.betta){if(!s.nextFl)s.nextFl=now+9000+Math.random()*8000;if(now>s.nextFl&&sn<.25){s.gflHold=2.2;s.nextFl=now+16000+Math.random()*14000}
   if(s.gflHold>0){s.gflHold-=dt;s.gfl+=(1-s.gfl)*Math.min(1,dt*2.2);s.fold*=1-Math.min(1,dt*3)}else s.gfl=Math.max(0,s.gfl-dt*.9)}
  if(now>s.lookT){s.lookT=now+500+Math.random()*1600;s.look=[Math.random()*2-1,Math.random()*1.4-.7]}
+ // ağız: dururken yavaşça açılıp kapanır (nefes); yem yerken (oyundaki f.gulp) büyük açılır
+ s.br=(s.br||Math.random()*6)+dt*(1.3+.8*sn);const moT=f.gulp>0?.42*Math.sin(Math.PI*Math.max(0,Math.min(1,1-f.gulp/.24))):.09*Math.pow(.5+.5*Math.sin(s.br),3);s.mo=(s.mo||0)+(moT-(s.mo||0))*Math.min(1,dt*(f.gulp>0?22:6));
  s.sac[0]+=(s.look[0]-s.sac[0])*Math.min(1,dt*18);s.sac[1]+=(s.look[1]-s.sac[1])*Math.min(1,dt*18);return dt}
 
 // Toplu çizim (telefonda akıcılık için): karenin başında bu tanktaki bütün parçalı balıklar tek bir büyük tuvale
@@ -159,7 +163,7 @@ function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s
   for(const n of X.O){const r=X.R[n],v=m[n];if(!r.B||!v||v.r!==r)continue;gl.bindVertexArray(v.vao);gl.bindTexture(gl.TEXTURE_2D,r.tex);uni(r);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}return}
  s.lo=o;s.lt=now;const dt=update(s,f,M,now);X_=X;MP=M;
  const C0=bb.cx,C1=bb.cy,pitch=f.ang||0,pc=Math.cos(pitch),ps=Math.sin(pitch),to=s.to,from=-to,e=s.e,turning=s.turning;
- const S={w:s.w,f:s.f,b:s.b,amp:s.amp,fold:s.fold,spd:s.spd,bend:s.bend,tsp:s.tsp,flare:s.gfl,cw:s.cw,gfl:s.gfl};
+ const S={mo:s.mo||0,w:s.w,f:s.f,b:s.b,amp:s.amp,fold:s.fold,spd:s.spd,bend:s.bend,tsp:s.tsp,flare:s.gfl,cw:s.cw,gfl:s.gfl};
  // v2 dönüş: baş önce döner, gövde ve kuyruk sırayla izler (C dönüşü); yön sıçramadan sürekli değişir, böylece kuyruk ve sırt yüzgeci dönüşte keskin bir çizgiye ezilmez
  const yH=(X.R.govde.h||1000)*(X.R.govde.s||1)*.5,dirAt=M.v2?(Xx,Yy)=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),yn=Yy==null?0:(Yy-X.cy)/yH,p=Math.max(0,Math.min(1,e*1.5-u*.4-.1*Math.min(1,yn*yn))),q=p*p*(3-2*p);return from*Math.cos(q*Math.PI)}:Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
  gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-C0/bb.Ex,C1/bb.Ey,1]));
