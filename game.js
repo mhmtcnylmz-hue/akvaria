@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{const s=document.createElement("script");s.src="lite/parca.js?v=220";document.head.appendChild(s)}catch(e){}
+if(LITE)try{const s=document.createElement("script");s.src="lite/parca.js?v=221";document.head.appendChild(s)}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1595,7 +1595,7 @@ const size=fsz(f),vf=mim&&im===im1?(MUTW[mu+"_"+s.id]||1):1,w=fishW(f),h=w*im.na
 const GX=mu==='glitch'?glitchSt(f,t,w):null;if(GX)glPx(f,t);if(GX&&GX.hide)return;
 depthStep(f,t);ctx.save();ctx.translate(f.x*W,f.y*H+Math.sin(t*1.4+f.phase)*(2+3*(1-sn))*(1-tpk));if(GX&&GX.tel)ctx.translate(GX.tel[0],GX.tel[1]);if(f.zd>.01){const ds=1-.3*f.zd;ctx.scale(ds,ds)}
 // Lite: parçalı (hareketli yüzgeçli) çizim; parçası olan tür ve mutasyonlarda (normal ve albino) tek resmin yerine geçer (lite/parca.js)
-if(LITE&&window.AKVP&&!GX&&!tpk&&!hybOf(f)&&!state.lowGfx&&!(state.admOff||{}).bend){const pk=AKVP.key(s.id,mu);if(pk&&AKVP.ready(pk)){const sg=(f.fs==null?f.dir||1:f.fs)>=0?1:-1,M=mu?MUTS[mu]:null,hc=M?{c:M.glow,b:M.blur,k:mu}:(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
+if(LITE&&window.AKVP&&!GX&&!tpk&&!hybOf(f)&&!state.lowGfx&&!(state.admOff||{}).bend){const pk=AKVP.key(s.id,mu);if(pk&&AKVP.q)AKVP.q(resIdx());if(pk&&AKVP.ready(pk)){const sg=(f.fs==null?f.dir||1:f.fs)>=0?1:-1,M=mu?MUTS[mu]:null,hc=M?{c:M.glow,b:M.blur,k:mu}:(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
  if(hc&&hc.c&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*1.6*hw/190);if(H0){const k=w/hw;ctx.save();ctx.globalAlpha=.75+.25*Math.sin(t*2+f.phase);ctx.scale(sg,1);ctx.rotate(f.ang||0);ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);ctx.restore()}}
  if(AKVP.draw(ctx,f,pk,w,K,f.x*W,f.y*H)){ctx.scale(sg,1);ctx.rotate(f.ang||0);const MO=mouthOf(f),mt=ctx.getTransform(),ki=1/K,lx=-w/2+MO[0]*w,ly=-h/2+MO[1]*h,gx=lx-.3*w;f._mx=(mt.a*lx+mt.c*ly+mt.e)*ki;f._my=(mt.b*lx+mt.d*ly+mt.f)*ki;f._gx=(mt.a*gx+mt.c*ly+mt.e)*ki;f._gy=(mt.b*gx+mt.d*ly+mt.f)*ki;ctx.restore();return}}}
 const gk=f.gulp>0?Math.sin(Math.PI*(1-f.gulp/.24)):0;ctx.scale((hswUse(f)?(fs>=0?1:-1):fs>=0?Math.max(.4,fs):Math.min(-.4,fs))*(1+SWIM.stretch*.4*sn)*(1-.07*gk),(1+SWIM.turn*turn)*(1+.06*gk));
@@ -2869,6 +2869,9 @@ const RESO=[["Yüksek",1],["Orta",.75],["Düşük",.5]];
 function resIdx(){if(!(kUser>=1))return 0;const r=kUser/KMAX;return r>.9?0:r>.62?1:2}
 function resLabel(){const b=$("resBtn");if(b)b.textContent=(EN?"🔍 Resolution: ":"🔍 Çözünürlük: ")+(EN?["High","Medium","Low"][resIdx()]:RESO.at(resIdx())[0])}
 function resNext(){const i=(resIdx()+1)%RESO.length,f=RESO.at(i)[1];admSetK(Math.max(1,Math.round(KMAX*f*4)/4));if(KMAX<=1.01&&i>0)notify("Bu cihaz zaten en düşük çözünürlükte çalışıyor");resLabel();sfx("click")}
+// Lite: efekt kalitesi kendi kendine değişmez; oyuncu Ayarlar → Efektler ile seçer (Yüksek, Orta, Düşük), cihazda saklanır
+const FXO=[["Yüksek","High",1],["Orta","Medium",.7],["Düşük","Low",.4]];let fxoI=0;
+if(LITE)try{fxoI=Math.max(0,Math.min(2,+localStorage.getItem("akvFxq")||0));FXQ=FXO[fxoI][2];const rb=$("bgSoftBtn");if(rb&&!$("fxqBtn")){const b=document.createElement("button");b.id="fxqBtn";b.style.gridColumn="1/-1";rb.after(b);const lb=()=>{b.textContent=(EN?"✨ Effects: ":"✨ Efektler: ")+FXO[fxoI][EN?1:0]};lb();b.addEventListener("click",()=>{audio();fxoI=(fxoI+1)%3;FXQ=FXO[fxoI][2];try{localStorage.setItem("akvFxq",fxoI)}catch(e){}lb();sfx("click")})}}catch(e){}
 // sürüm 168: Zen modu — tek dokunuşla bütün menüler kaybolur, ekranda akvaryum ve müzik kalır
 let ZEN=false,zenT=0;
 function zenSet(on){ZEN=!!on;document.body.classList.toggle("zen",ZEN);let x=$("zenExit");if(ZEN){closeSheet();if(SELLM)sellModeSet(false);tapInfo=null;try{audio();startAmbience()}catch(e){}if(!x){x=document.createElement("button");x.id="zenExit";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><span>Zen\'den çık</span>';x.onclick=ev=>{ev.stopPropagation();zenSet(false)};document.body.appendChild(x)}zenHint()}else if(x)x.remove()}
