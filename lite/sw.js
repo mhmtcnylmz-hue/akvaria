@@ -1,5 +1,5 @@
 // Akvaria Lite çevrimdışı önbellek (kapsam: /lite/). Sürüm değişince eski Lite önbelleği silinir.
-const V = "akvaria-lite-v17";
+const V = "akvaria-lite-v18";
 // Resim ve ses dosyaları ana oyunla ortak önbellekte (içerik özetiyle adlandırılır, değişmez)
 const A = "akvaria-assets";
 const CORE = ["./", "./manifest.webmanifest", "../index.html"];
