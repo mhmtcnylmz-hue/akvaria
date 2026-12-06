@@ -27,8 +27,8 @@ function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="
 // oyundaki tür → parça adı (Koi ve Napolyon denemede elle hazırlanan hâlleriyle)
 function keyOf(sid,mu){if(mu&&mu!=="albino")return null;const k=sid==="koi"?(mu?"koi_albino":"koi"):sid==="napo"?(mu?"o_napo_albino":"napo"):"o_"+sid+(mu?"_albino":"");return J&&J[k]?k:null}
 
-let J=null,gl=null,cv=null,pr=null,aL,uL,ML,DL,dead=false;const GLS=1024;let TS=1;
-function init(){if(gl||dead)return!!gl;try{cv=document.createElement("canvas");cv.width=cv.height=GLS;gl=cv.getContext("webgl2",{premultipliedAlpha:true,antialias:true,alpha:true,preserveDrawingBuffer:true});if(!gl){dead=true;return false}
+let J=null,gl=null,cv=null,pr=null,aL,uL,ML,DL,dead=false;let GLS=1024,TS=.75;
+function init(){if(gl||dead)return!!gl;try{cv=document.createElement("canvas");cv.width=cv.height=GLS;gl=cv.getContext("webgl2",{premultipliedAlpha:true,antialias:false,alpha:true,preserveDrawingBuffer:false,powerPreference:"high-performance"});if(!gl){dead=true;return false}
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
  pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"#version 300 es\nin vec2 a;in vec2 u;uniform mat3 M;out vec2 v;void main(){vec3 p=M*vec3(a,1.);gl_Position=vec4(p.xy,0.,1.);v=u;}"));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"#version 300 es\nprecision mediump float;in vec2 v;uniform sampler2D T;uniform float D;out vec4 o;void main(){vec4 c=texture(T,v);c.rgb*=D;o=c;}"));
@@ -37,7 +37,7 @@ function init(){if(gl||dead)return!!gl;try{cv=document.createElement("canvas");c
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;gl=null});return true}catch(e){dead=true;gl=null;return false}}
 fetch("deneme/turler.json").then(r=>r.json()).then(x=>{J=x}).catch(()=>{});
 
-// parça resmi: ayarlardaki Çözünürlük seçeneğine göre (Yüksek: tam boy, Orta: %70, Düşük: %50) yüklenir (ağ koordinatları resmin asıl boyuna göre kalır)
+// parça resmi: ayarlardaki Çözünürlük seçeneğine göre (Yüksek %75, Orta %55, Düşük %40 boyutta) yüklenir; ekranda balık en fazla birkaç yüz piksel olduğundan fark görünmez (ağ koordinatları resmin asıl boyuna göre kalır)
 const TEX={};
 function tex(dir,name){const key=dir+"/"+name,tk=key+"|"+TS;if(TEX[tk])return TEX[tk];
  return TEX[tk]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const w=Math.max(2,Math.round(im.width*TS)),h=Math.max(2,Math.round(im.height*TS)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
@@ -46,7 +46,10 @@ function tex(dir,name){const key=dir+"/"+name,tk=key+"|"+TS;if(TEX[tk])return TE
   res({t,w:im.width,h:im.height})}catch(e){rej(e)}};im.onerror=rej;im.src="deneme/"+key+".webp"})}
 const SP={};// key → {X, MP, ok, bb}
 function load(key){const sk=key+"|"+TS;if(SP[sk])return SP[sk];const X=JSON.parse(JSON.stringify(J[key])),o=SP[sk]={X,MP:mpOf(key),ok:false};
- Promise.all(X.O.map(n=>{const r=X.R[n];return tex(X.dir,r.src||n).then(T=>{r.tex=T.t;r.w=T.w;r.h=T.h;
+ Promise.all(X.O.map(n=>{const r=X.R[n];
+  // ağ seyreltme: oyunda balık küçük göründüğü için deneme sayfasındaki sık ağın %60'ı yeterli (ışın ayarı olan yüzgeçler hariç)
+  if(!r.qd&&!r.cf&&r.k!=="eye"&&r.k!=="pupil")r.g=[Math.max(3,Math.round(r.g[0]*.6)),Math.max(3,Math.round(r.g[1]*.6))];
+  return tex(X.dir,r.src||n).then(T=>{r.tex=T.t;r.w=T.w;r.h=T.h;
   const [gx,gy]=r.g,n1=(gx+1)*(gy+1),B=new Float32Array(n1*2),U=new Float32Array(n1*2),c=Math.cos(r.r||0),s=Math.sin(r.r||0);let k=0;
   for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++){const px=i/gx*r.w;let py=j/gy*r.h;if(r.taper){const [x0,x1,f,cy]=r.taper,q=Math.max(0,Math.min(1,(px-x0)/(x1-x0))),e=q*q*(3-2*q);py=cy+(py-cy)*(1+(f-1)*e)}const lx=(px-r.p[0])*r.s,ly=(py-r.p[1])*r.s;B[k]=r.at[0]+lx*c-ly*s;B[k+1]=r.at[1]+lx*s+ly*c;
    if(r.cf){let oo,w;if(r.k==="tail"){oo=r.cf[j];w=1-(gx-i)/gx/.45}else if(r.k==="top"){oo=r.cf[i];w=1-(gy-j)/gy/.5}else{oo=r.cf[i];w=1-j/gy/.5}if(oo&&w>0){w=w*w*(3-2*w);B[k]+=oo[0]*w;B[k+1]+=oo[1]*w}}U[k]=i/gx;U[k+1]=j/gy;k+=2}
@@ -56,7 +59,7 @@ function load(key){const sk=key+"|"+TS;if(SP[sk])return SP[sk];const X=JSON.pars
   r.B=B;r.P=new Float32Array(n1*2);r.n=I.length;r.len=Math.max(r.w,r.h)*r.s;
   r.vao=gl.createVertexArray();gl.bindVertexArray(r.vao);
   r.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,r.pb);gl.bufferData(gl.ARRAY_BUFFER,r.P,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
-  const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,U,gl.STATIC_DRAW);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);
+  r.ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.bufferData(gl.ARRAY_BUFFER,U,gl.STATIC_DRAW);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);
   r.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.bindVertexArray(null)})}))
  .then(()=>{// balığın durgun hâlinin sınırları: oyundaki resmin kapladığı alana denk gelir (genişlik = balığın oyundaki eni)
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const n of X.O){const r=X.R[n];if(r.k==="eye"||r.k==="pupil")continue;const B=r.B;for(let k=0;k<B.length;k+=2){x0=Math.min(x0,B[k]);x1=Math.max(x1,B[k]);y0=Math.min(y0,B[k+1]);y1=Math.max(y1,B[k+1])}}
@@ -99,17 +102,30 @@ function update(s,f,MPp,now){let dt=s.last?Math.min(.05,(now-s.last)/1000):.016;
  if(now>s.lookT){s.lookT=now+500+Math.random()*1600;s.look=[Math.random()*2-1,Math.random()*1.4-.7]}
  s.sac[0]+=(s.look[0]-s.sac[0])*Math.min(1,dt*18);s.sac[1]+=(s.look[1]-s.sac[1])*Math.min(1,dt*18);return dt}
 
-// ctx: oyunun tuvali, başlangıç noktası balığın ortasında; w: balığın oyundaki eni; K: çözünürlük çarpanı; ox,oy: balığın tanktaki yeri (yüzgeç ataleti için)
-function draw(ctx,f,key,w,K,ox,oy){if(!init())return false;const o=load(key);if(!o.ok)return false;
- const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s=stOf(f),dt=update(s,f,M,now);X_=X;MP=M;
- const sc=w/bb.len,C0=bb.cx,C1=bb.cy,pitch=f.ang||0,pc=Math.cos(pitch),ps=Math.sin(pitch),to=s.to,from=-to,e=s.e,turning=s.turning;
+// Toplu çizim (telefonda akıcılık için): karenin başında bu tanktaki bütün parçalı balıklar tek bir büyük tuvale
+// yan yana çizilir (pre), sonra her balık sırası gelince oradan oyunun tuvaline kopyalanır (draw).
+// Böylece ekran kartı karede bir kez beklenir; her balık için ayrı ayrı beklemez.
+let FR=0;
+// L: [{f,key,w,ox,oy}] · K: çözünürlük çarpanı
+function pre(L,K){if(!init())return;FR++;let x=0,y=0,rowH=0,first=true;const MG=3;
+ for(const it of L){const o=load(it.key);if(!o.ok)continue;const bb=o.bb,sc=it.w/bb.len;
+  let k1=K;const need=Math.max(2*bb.Ex,2*bb.Ey)*sc*K;if(need>GLS/2)k1=K*GLS/2/need;
+  const pw=Math.max(2,Math.ceil(2*bb.Ex*sc*k1)),ph=Math.max(2,Math.ceil(2*bb.Ey*sc*k1));
+  // ara tuval 1024 pikselle başlar; balıklar sığmazsa bir sonraki karede 2048 olur
+  if(x+pw+2*MG>GLS){x=0;y+=rowH;rowH=0}if(y+ph+2*MG>GLS){if(GLS<2048){GLS=2048;cv.width=cv.height=GLS;FR++}break}
+  if(first){first=false;gl.viewport(0,0,GLS,GLS);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(pr)}
+  gl.viewport(x+MG,y+MG,pw,ph);render(it.f,o,sc,it.ox,it.oy);
+  const s=stOf(it.f);s.reg={fr:FR,sx:x+MG,sy:GLS-(y+MG)-ph,pw,ph,Ex:bb.Ex*sc,Ey:bb.Ey*sc,key:it.key};
+  x+=pw+2*MG;rowH=Math.max(rowH,ph+2*MG)}
+ gl.bindVertexArray(null)}
+function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s=stOf(f);
+ // şekil saniyede en fazla ~30 kez hesaplanır; aradaki karelerde aynı şekil yeni yerinde tekrar çizilir
+ if(s.lo===o&&now-(s.lt||0)<30&&VB.get(f)){const m=VB.get(f);gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-bb.cx/bb.Ex,bb.cy/bb.Ey,1]));
+  for(const n of X.O){const r=X.R[n],v=m[n];if(!r.B||!v||v.r!==r)continue;gl.bindVertexArray(v.vao);gl.bindTexture(gl.TEXTURE_2D,r.tex);gl.uniform1f(DL,r.dim||1);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}return}
+ s.lo=o;s.lt=now;const dt=update(s,f,M,now);X_=X;MP=M;
+ const C0=bb.cx,C1=bb.cy,pitch=f.ang||0,pc=Math.cos(pitch),ps=Math.sin(pitch),to=s.to,from=-to,e=s.e,turning=s.turning;
  const S={w:s.w,f:s.f,b:s.b,amp:s.amp,fold:s.fold,spd:s.spd,bend:s.bend,tsp:s.tsp,flare:s.gfl,cw:s.cw,gfl:s.gfl};
  const dirAt=Xx=>{if(!turning)return to;const u=Math.max(0,Math.min(1,(X.head-Xx)/(X.head-X.tip))),p=Math.max(0,Math.min(1,e*1.2-u*.2)),q=p*p*(3-2*p),d=from*Math.cos(q*Math.PI);return M.kumas?d:Math.abs(d)<.14?.14*Math.sign(d||to):d};
- // her balıktan önce tuvalin tamamı temizlenir ve balık kenardan 4 piksel içeri çizilir:
- // oyunun tuvaline aktarılırken kenar pikselleri önceki balıktan kalan izleri almaz (kare çizgi olmaz)
- let k1=K;const need=Math.max(2*bb.Ex,2*bb.Ey)*sc*K;if(need>GLS-8)k1=K*(GLS-8)/need;
- const pw=Math.max(2,Math.ceil(2*bb.Ex*sc*k1)),ph=Math.max(2,Math.ceil(2*bb.Ey*sc*k1)),MG=4;
- gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,GLS,GLS);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.viewport(MG,MG,pw,ph);gl.useProgram(pr);
  gl.uniformMatrix3fv(ML,false,new Float32Array([1/bb.Ex,0,0,0,-1/bb.Ey,0,-C0/bb.Ex,C1/bb.Ey,1]));
  const eR=X.R.goz.w*X.R.goz.s,wx0=ox-C0*sc,wy0=oy-C1*sc;
  for(const n of X.O){const r=X.R[n],B=r.B,P=r.P;if(!B)continue;
@@ -122,12 +138,17 @@ function draw(ctx,f,key,w,K,ox,oy){if(!init())return false;const o=load(key);if(
     const a=1-Math.exp(-dt*3.4/(Math.pow(q,1.3)*M.lagK));let lx=A[k]+(wx-A[k])*a,ly=A[k+1]+(wy-A[k+1])*a;
     const ddx=lx-wx,ddy=ly-wy,dd=Math.hypot(ddx,ddy),mx=q*sc*260;if(dd>1e-6){const kk=mx*Math.tanh(dd/mx)/dd;lx=wx+ddx*kk;ly=wy+ddy*kk}
     A[k]=lx;A[k+1]=ly;P[k]=(lx-wx0)/sc;P[k+1]=(ly-wy0)/sc}}
-  gl.bindVertexArray(r.vao);gl.bindBuffer(gl.ARRAY_BUFFER,r.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);gl.bindTexture(gl.TEXTURE_2D,r.tex);
-  gl.uniform1f(DL,r.dim||1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}
- gl.bindVertexArray(null);
- ctx.drawImage(cv,MG,GLS-MG-ph,pw,ph,-bb.Ex*sc,-bb.Ey*sc,2*bb.Ex*sc,2*bb.Ey*sc);return true}
+  // her balık kendi köşe tamponunu kullanır (aynı türden iki balık aynı tamponu beklemesin)
+  const vb=vbOf(f,n,P.length);gl.bindVertexArray(vb.vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);gl.bindTexture(gl.TEXTURE_2D,r.tex);
+  if(vb.r!==r){vb.r=r;gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib)}
+  gl.uniform1f(DL,r.dim||1);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}}
+const VB=new WeakMap();
+function vbOf(f,n,len){let m=VB.get(f);if(!m){m={};VB.set(f,m)}let v=m[n];if(!v||v.len!==len){if(v){gl.deleteBuffer(v.pb);gl.deleteVertexArray(v.vao)}v=m[n]={len,r:null,vao:gl.createVertexArray()};gl.bindVertexArray(v.vao);v.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v.pb);gl.bufferData(gl.ARRAY_BUFFER,len*4,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0)}else gl.bindVertexArray(v.vao);return v}
+// ctx: oyunun tuvali, başlangıç noktası balığın ortasında. Bu karede toplu çizimde hazırlanmışsa kopyalar.
+function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.key!==key)return false;
+ ctx.drawImage(cv,g.sx,g.sy,g.pw,g.ph,-g.Ex,-g.Ey,2*g.Ex,2*g.Ey);return true}
 
 // key: parçası olan tür/mutasyon için parça adı, yoksa null. ready: parçalar yüklendi mi (yüklenmemişse yüklemeye başlar)
 // q: ayarlardaki Çözünürlük seçeneği (0 Yüksek, 1 Orta, 2 Düşük)
-window.AKVP={q:i=>{TS=[1,.7,.5][i]||1},key:(sid,mu)=>J?keyOf(sid,mu):null,ready:key=>{if(!init())return false;const o=load(key);return o.ok},draw};
+window.AKVP={pre,q:i=>{TS=[.75,.55,.4][i]||.75},key:(sid,mu)=>J?keyOf(sid,mu):null,ready:key=>{if(!init())return false;const o=load(key);return o.ok},draw};
 })();
