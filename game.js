@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=257";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=258";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1129,13 +1129,15 @@ renderUI();return true}
 
 function fitCv(){try{const g=$("game"),gw=g.clientWidth,gh=g.clientHeight;if(!gw||!gh)return;const k=Math.max(gw/W,gh/H),cw=W*k,ch=H*k;g.style.setProperty("--cvw",cw.toFixed(1)+"px");g.style.setProperty("--cvh",ch.toFixed(1)+"px");g.style.setProperty("--cvx",((gw-cw)/2).toFixed(1)+"px");g.style.setProperty("--cvy",((gh-ch)/2).toFixed(1)+"px")}catch(e){}}
 try{fitCv();if(window.ResizeObserver)new ResizeObserver(fitCv).observe($("game"));addEventListener("resize",fitCv)}catch(e){}
-// sürüm 257: yılbaşı çerçevesi. Sadece 1 Aralık – 7 Ocak arası görünür; dikey ekranda dikey, yatayda yatay resim. border-image ile köşeler bozulmaz, kenarlar esner. s = kesim payları (üst, sağ, alt, sol; resim pikseli).
-const XFR={p:{src:"a/fd871c7dc7ac10c1.webp",w:941,h:1671,s:[260,240,360,240]},l:{src:"a/d5f0a1082bc5be8d.webp",w:1672,h:941,s:[175,270,250,270]}};
+// sürüm 258: yılbaşı süsleri. Sadece 1 Aralık – 7 Ocak arası görünür. Tek parça çerçeve yerine ayrı süsler köşelere konur (hiç esnetilmez, sağdakiler aynalanır).
+// XFR: [resim, köşe (tl/tr/bl/br/tc), genişlik = ekranın kısa kenarının oranı]
+const XFR=[["a/066a203d4535ae83.webp","tl",.32],["a/066a203d4535ae83.webp","tr",.32],["a/20a2b78c0e7a888e.webp","bl",.38],["a/20a2b78c0e7a888e.webp","br",.38],["a/a9d6e9b0be462f40.webp","tc",.3]];
 function xmasOn(){try{const q=/[?&]xmas=(\d)/.exec(location.search);if(q)return q[1]==="1";const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=7)}catch(e){return false}}
 function xmasFr(){try{const g=$("game");let e=$("xmasFr");if(!xmasOn()){if(e)e.remove();return}const gw=g.clientWidth,gh=g.clientHeight;if(!gw||!gh)return;
-if(!e){e=document.createElement("div");e.id="xmasFr";e.setAttribute("aria-hidden","true");e.style.cssText="position:absolute;inset:0;pointer-events:none;box-sizing:border-box;border-style:solid;border-color:transparent";$("tank").after(e)}
-const F=gh>gw?XFR.p:XFR.l,k=Math.min(gw/F.w,gh/F.h),key=F.src+k.toFixed(3);if(e.dataset.k===key)return;e.dataset.k=key;
-e.style.borderImage="url("+F.src+") "+F.s.join(" ")+" stretch";e.style.borderWidth=F.s.map(v=>(v*k).toFixed(1)+"px").join(" ")}catch(e){}}
+if(!e){e=document.createElement("div");e.id="xmasFr";e.setAttribute("aria-hidden","true");e.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden";
+e.innerHTML=XFR.map(([s,c])=>{const P={tl:"left:0;top:0",tr:"right:0;top:0;transform:scaleX(-1)",bl:"left:0;bottom:0",br:"right:0;bottom:0;transform:scaleX(-1)",tc:"left:50%;top:0;translate:-50% 0"}[c];return'<img src="'+s+'" alt="" draggable="false" style="position:absolute;height:auto;'+P+'">'}).join("");$("tank").after(e)}
+const u=Math.min(gw,gh),key=String(u);if(e.dataset.k===key)return;e.dataset.k=key;
+[...e.children].forEach((im,i)=>{im.style.width=(XFR[i][2]*u).toFixed(1)+"px"})}catch(e){}}
 try{xmasFr();if(window.ResizeObserver)new ResizeObserver(xmasFr).observe($("game"));addEventListener("resize",xmasFr);setInterval(xmasFr,36e5)}catch(e){}
 let oriT=0,oriLast=(typeof innerWidth==="number"&&innerHeight>innerWidth)?"port":"land";function oriWatch(){try{window.__setH&&__setH()}catch(e){}clearTimeout(oriT);oriT=setTimeout(()=>{const now=innerHeight>innerWidth?"port":"land";if(!PORT&&now==="land"){const a=Math.max(1.3,Math.min(2.4,innerWidth/innerHeight));if(Math.abs(a-GAR)>.3){try{save(true)}catch(e){}location.reload();return}}if(now===oriLast)return;oriLast=now;try{save(true)}catch(e){}if(ORI_PREF==="auto"&&now!==ORI){location.reload();return}if(now===ORI){try{window.scrollTo(0,0)}catch(e){}const vv=window.visualViewport;if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetTop)>1||Math.abs(vv.offsetLeft)>1))location.reload()}},450)}
 try{addEventListener("orientationchange",oriWatch);addEventListener("resize",oriWatch)}catch(e){}
@@ -2771,7 +2773,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
- {v:257,d:"8 Aralık 2026",t:["🎄 Tanka yılbaşı çerçevesi geldi: karlı çam dalları, yanıp sönen ışıklar ve süslerle (7 Ocak'a kadar)"]},
+ {v:257,d:"8 Aralık 2026",t:["🎄 Tanka yılbaşı süsleri geldi: karlı çam dalları, mercanlar ve yıldız (7 Ocak'a kadar)"]},
  {v:256,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz'un yüzgeçleri yerine oturdu: büyük sırt yüzgeci ve yıldızı artık görünüyor"]},
  {v:255,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz yenilendi: daha parlak renkler, yeni gözler ve süslü yüzgeçler"]},
  {v:254,d:"8 Aralık 2026",t:["🎄 Efsane etkinlik balığı Çam geldi: Işıltı ailesinin en nadiri, yanıp sönen ışıkları ve altın yıldızıyla"]},
