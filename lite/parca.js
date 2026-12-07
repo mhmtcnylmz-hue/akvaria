@@ -220,7 +220,8 @@ function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.k
 // Noktalar parçalı çizimde balığın esneyen ağından alınır (fxCap), oyunun tuvaline balıkla birlikte çizilir (fxDraw).
 const FXC={isilti:{src:"deneme/yeni/isilti6/fx.webp",G:[[450,115],[390,165],[300,225],[465,235]],K:[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],D:[30,250],S:[656,42],fg:[2,3,7],fk:[0,1,3],fd:[3,3,2]},
  kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55},
- buz:{src:"deneme/yeni/buz6/fx.webp",G:[[267,300],[547,110],[377,175],[562,315]],K:[[122,310],[422,365],[177,200],[317,420],[97,420],[467,250],[237,150]],D:[20,300],S:[650,95],fg:[0,2,7],fk:[4,5,3],fd:[6,3,7],ks:.8,ka:.7,ss:.55}};
+ buz:{src:"deneme/yeni/buz6/fx.webp",G:[[267,300],[547,110],[377,175],[562,315]],K:[[122,310],[422,365],[177,200],[317,420],[97,420],[467,250],[237,150]],D:[20,300],S:[650,95],fg:[0,2,7],fk:[4,5,3],fd:[6,3,7],ks:.8,ka:.7,ss:.55},
+ cam:{src:"deneme/yeni/cam6/fx.webp",G:[[517,255],[357,250],[117,300],[477,330]],K:[[137,210],[217,265],[347,345],[257,400],[407,405],[187,320],[307,150],[437,230]],D:[20,300],S:[655,100],fg:[4,5,2],fk:[6,6,3],fd:[3,7,3],ks:.9,ka:.8,ss:.6,rt:.6}};
 const pk=a=>a[Math.random()*a.length|0];
 function fxIdx(r,px,py){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(px/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(py/r.h*gy)));return (j*(gx+1)+i)*2}
 function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)return;const C=FXC[X.fx]||FXC.isilti;if(s.fxC!==C){s.fxC=C;s.fxA=null;s.fxL=null}
@@ -230,7 +231,7 @@ function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)
 function fxSpr(ctx,I,fr,x,y,sz,a,rot,ga){if(a<=0||sz<1)return;ctx.globalAlpha=Math.min(1,a)*ga;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(I,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);if(rot)ctx.rotate(-rot);ctx.translate(-x,-y)}
 function fxDraw(ctx,s,sc){const C=s.fxC,I=C&&C.im;if(!I||!I.complete||!I.naturalWidth)return;const KS=C.ks||1,KA=C.ka||1,SS=C.ss||1;
  const now=performance.now(),A=s.fxA,nG=C.G.length,nK=C.K.length,di=nG+nK,si=di+1,L=s.fxL||(s.fxL={p:[],nt:0,nd:0,nb:now+1500,lt:now}),dt=Math.min(.1,(now-L.lt)/1000);L.lt=now;
- if(now>L.nt){L.nt=now+260+Math.random()*420;const gem=Math.random()<.45,i=gem?Math.floor(Math.random()*nG):nG+Math.floor(Math.random()*nK);
+ if(now>L.nt){L.nt=now+(260+Math.random()*420)*(C.rt||1);const gem=Math.random()<.45,i=gem?Math.floor(Math.random()*nG):nG+Math.floor(Math.random()*nK);
   L.p.push({i,dx:(Math.random()-.5)*14,dy:(Math.random()-.5)*14,t:now,life:650+Math.random()*450,fr:pk(gem?C.fg:C.fk),s:(gem?170:200)+Math.random()*80,rot:(Math.random()-.5)*.6})}
  if(now>L.nd&&L.p.length<40){L.nd=now+120+Math.random()*160;const back=Math.sign(A[2*di]-A[0])||-1;
   L.p.push({x:A[2*di],y:A[2*di+1]+(Math.random()-.5)*90,vx:back*(30+Math.random()*50),vy:-10+Math.random()*20,t:now,life:900+Math.random()*700,fr:pk(C.fd),s:45+Math.random()*50,rot:Math.random()*3})}
