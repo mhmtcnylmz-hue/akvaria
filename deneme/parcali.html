@@ -279,13 +279,13 @@ function drawNest(now,dt){ux.setTransform(DPR,0,0,DPR,0,0);ux.clearRect(0,0,W,H)
 // ---------- Işıltı (yılbaşı balığı) parıltıları: gövdedeki kar taneleri ve yakutlarda yanıp sönen yıldızlar, sırttaki yıldızda ışıltı, arkasında altın tozu
 // türlere göre parıltı ayarı: resim, gövde noktaları (G: parlak taşlar, K: desenler), toz noktası, sırttaki yıldız (sirt yüzgecinde), kareler
 const FXC={isilti:{src:"yeni/isilti6/fx.webp",G:[[450,115],[390,165],[300,225],[465,235]],K:[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],D:[30,250],S:[656,42],fg:[2,3,7],fk:[0,1,3],fd:[3,3,2],fs:0,ff:1},
- kar:{src:"yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],fs:0,ff:1}};
+ kar:{src:"yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],fs:0,ff:1,ks:.6,ka:.5}};
 for(const k in FXC){FXC[k].im=new Image();FXC[k].im.src=FXC[k].src}
 function fxPt(r,bx,by){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(bx/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(by/r.h*gy))),k=(j*(gx+1)+i)*2;return[r.P[k],r.P[k+1]]}
 function fxImg(I,fr,x,y,sz,a,rot){if(a<=0)return;ux.save();ux.globalAlpha=Math.min(1,a);ux.translate(x,y);if(rot)ux.rotate(rot);ux.drawImage(I,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);ux.restore()}
 const pk=a=>a[Math.floor(Math.random()*a.length)];
 function drawFx(list,now,dt){ux.setTransform(DPR,0,0,DPR,0,0);ux.globalCompositeOperation="lighter";
- for(const fish of list){const C=FXC[fish.mp.fxk];if(!C||!C.im.complete||!C.im.naturalWidth)continue;const I=C.im,sp=fish.sp,F=fish.F,G=sp.R.govde,Si=sp.R.sirt;if(!G.P||!Si.P)continue;
+ for(const fish of list){const C=FXC[fish.mp.fxk];if(!C||!C.im.complete||!C.im.naturalWidth)continue;const I=C.im,KS=C.ks||1,KA=C.ka||1,sp=fish.sp,F=fish.F,G=sp.R.govde,Si=sp.R.sirt;if(!G.P||!Si.P)continue;
   const sc=lenPx(fish)/(sp.head-sp.tip),fx=F.x*W,fy=F.y*H+Math.sin(now/1100+F.b)*3,tx=fx-sc*sp.c[0],ty=fy-sc*sp.c[1],S=p=>[p[0]*sc+tx,p[1]*sc+ty];
   const L=fish.fx||(fish.fx={p:[],nt:0,nd:0,nb:now+1500});
   if(now>L.nt){L.nt=now+220+Math.random()*420;const gem=Math.random()<.45,q=pk(gem?C.G:C.K);
@@ -293,9 +293,9 @@ function drawFx(list,now,dt){ux.setTransform(DPR,0,0,DPR,0,0);ux.globalComposite
   if(now>L.nd){L.nd=now+90+Math.random()*120;const e=S(fxPt(G,C.D[0],C.D[1]+(Math.random()-.5)*90));L.p.push({x:e[0],y:e[1],vx:-(F.dir||1)*(8+Math.random()*16),vy:-6+Math.random()*12,t:now,life:900+Math.random()*700,fr:pk(C.fd),s:45+Math.random()*50,rot:Math.random()*3})}
   for(let i=L.p.length-1;i>=0;i--){const p=L.p[i],u=(now-p.t)/p.life;if(u>=1){L.p.splice(i,1);continue}
    let x,y;if(p.b){const q=S(fxPt(G,p.b[0],p.b[1]));x=q[0];y=q[1]}else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=4*dt;x=p.x;y=p.y}
-   const env=Math.sin(Math.PI*u),sz=p.s*sc*(.55+.6*env)*(p.b?1:1.4);fxImg(I,p.fr,x,y,sz,env*(p.b?1:.8),p.rot+u*.5)}
-  const st=S(fxPt(Si,C.S[0],C.S[1])),pul=.5+.5*Math.sin(now/420+F.b);fxImg(I,C.fs,st[0],st[1],(170+60*pul)*sc,.55+.35*pul,now/2400);
-  if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxImg(I,C.ff,st[0],st[1],(380+220*Math.sin(Math.PI*u))*sc,Math.sin(Math.PI*u),u*.8)}}
+   const env=Math.sin(Math.PI*u),sz=p.s*sc*(.55+.6*env)*(p.b?1:1.4);fxImg(I,p.fr,x,y,sz*KS,env*(p.b?1:.8)*KA,p.rot+u*.5)}
+  const st=S(fxPt(Si,C.S[0],C.S[1])),pul=.5+.5*Math.sin(now/420+F.b);fxImg(I,C.fs,st[0],st[1],(170+60*pul)*sc*KS,(.55+.35*pul)*KA,now/2400);
+  if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxImg(I,C.ff,st[0],st[1],(380+220*Math.sin(Math.PI*u))*sc*KS,Math.sin(Math.PI*u)*KA,u*.8)}}
  ux.globalCompositeOperation="source-over"}
 let last=0,fpsA=16;
 // ---------- mutasyon tankı
