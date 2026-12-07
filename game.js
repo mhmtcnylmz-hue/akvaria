@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=250";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=251";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -180,7 +180,7 @@ function fishW(f){return fishW0(f)*CRK}
 // diğerleri gerçek orana yakın büyür/küçülür (üs .85). En küçükler 40 birimin altına inmez (görünsünler diye);
 // (Japon Balığı: kayıtlı en büyüğü 48 cm ama olağanı 10–25 cm; Koi kadar görünmesin diye 30 cm alındı)
 // 150 birimden büyükler yumuşakça sınırlanır (en fazla ~240), böylece Koi, Aravana, Napolyon tanka sığar ama yine en büyükler olarak kalır.
-const LITE_CM={neon:4,danio:4,aphanius:5.6,guppy:6,betta:6.5,mandarin:7,goby:10,clown:11,garra:14,flame:15,anthias:15,cichlid:17,discus:20,ytang:20,copper:20,idol:23,sardine:27.5,incikefal:28,btang:31,angel:36,emp:40,boxfish:45,lion:46,gold:30,trigger:50,arowana:90,koi:90,karalabalik:98,napo:229,isilti:16};
+const LITE_CM={neon:4,danio:4,aphanius:5.6,guppy:6,betta:6.5,mandarin:7,goby:10,clown:11,garra:14,flame:15,anthias:15,cichlid:17,discus:20,ytang:20,copper:20,idol:23,sardine:27.5,incikefal:28,btang:31,angel:36,emp:40,boxfish:45,lion:46,gold:30,trigger:50,arowana:90,koi:90,karalabalik:98,napo:229,isilti:34};
 function liteW(t){const cm=LITE_CM[t]||((CMS[t]||[10])[0]);let v=Math.max(40,80*Math.pow(cm/11,.85));if(v>150)v=150+90*(1-Math.exp(-(v-150)/90));return v}
 function fishW0(f){const q=FWC.get(f);if(q&&q.a===f.age&&q.g===f.sizeGrowth&&q.m===f.mutation&&q.z===f.sizeTrait&&q.t===f.type)return q.w;const s=getSpecies(f.type),m=MUTS[f.mutation]&&f.mutation!=="normal"?f.mutation:"",c=CMS[f.type]||[10,1];
  if(LITE){const v=Math.min(W*.6,liteW(f.type)*(25+Math.min(1.15,f.age)*16)/41*(1+.33*(f.sizeGrowth||0))*SIZES[szOf(f)].m*(m&&MUTW[m+"_"+f.type]||1));FWC.set(f,{a:f.age,g:f.sizeGrowth,m:f.mutation,z:f.sizeTrait,t:f.type,w:v});return v}
