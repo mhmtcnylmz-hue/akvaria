@@ -22,8 +22,8 @@ const BASE={
  // Işıltı (yılbaşı etkinlik balığı): uzun ipek yüzgeçler yavaş ve geniş dalgalanır; fx: parıltılar
  isilti:{sp:.6,freq:.8,amp:.75,stiff:.6,tail:1.6,fin:1.7,pect:1.6,pectA:1.2}};
 const OVR={gold:{fk:.3,tg:.25,tail:1.1},isilti:{fk:.3,fx:1},ytang:{fk:.4,fin:2.2,tail:2.2},btang:{fk:.4,fin:2.2,tail:2.2},
- betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
-const OVR_ALB={betta:{fanC:[700,627],gillC:[1120,682]}};
+ betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[385,365]}};
+const OVR_ALB={};
 function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="napo"||key==="o_napo_albino")return BASE.napo;
  let b=key.replace(/^o_/,"").replace(/_albino$/,"");if(/^isilti_/.test(b))b="isilti";const B=BASE[b]||BASE.koi,m=Object.assign({},B,{pectA:Math.min(.75,(B.pectA||1)*.6)});
  Object.assign(m,OVR[b]||{});if(/_albino$/.test(key)&&OVR_ALB[b])Object.assign(m,OVR_ALB[b]);return m}
