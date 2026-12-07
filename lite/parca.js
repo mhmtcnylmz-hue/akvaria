@@ -18,8 +18,10 @@ const BASE={
  betta:{sp:.55,freq:.8,amp:.7,stiff:.9,tail:1.9,fin:2.3,pect:2.2,pectA:1.2},
  // v2: yeni yüzgeç hareketi ve görünüşü (şimdilik sadece Napolyon'da deneniyor; bkz. "v2" geçen yerler)
  napo:{sp:.7,freq:.75,amp:.6,stiff:.45,tail:.9,fin:.8,pect:1.5,pectA:1.5,fk:.15,pq:.4},
- gold:{sp:.55,freq:.9,amp:.8,stiff:.7,tail:1.7,fin:1.8,pect:1.7,pectA:1.3}};
-const OVR={gold:{fk:.3,tg:.25,tail:1.1},ytang:{fk:.4,fin:2.2,tail:2.2},btang:{fk:.4,fin:2.2,tail:2.2},
+ gold:{sp:.55,freq:.9,amp:.8,stiff:.7,tail:1.7,fin:1.8,pect:1.7,pectA:1.3},
+ // Işıltı (yılbaşı etkinlik balığı): uzun ipek yüzgeçler yavaş ve geniş dalgalanır; fx: parıltılar
+ isilti:{sp:.6,freq:.8,amp:.75,stiff:.6,tail:1.6,fin:1.7,pect:1.6,pectA:1.2}};
+const OVR={gold:{fk:.3,tg:.25,tail:1.1},isilti:{fk:.3,fx:1},ytang:{fk:.4,fin:2.2,tail:2.2},btang:{fk:.4,fin:2.2,tail:2.2},
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
 const OVR_ALB={betta:{fanC:[700,627],gillC:[1120,682]}};
 function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="napo"||key==="o_napo_albino")return BASE.napo;
@@ -187,7 +189,7 @@ function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s
   if(M.v2)shade(vb,r,B,dirAt,turning);gl.bindTexture(gl.TEXTURE_2D,r.tex);
   if(vb.r!==r){vb.r=r;gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.enableVertexAttribArray(uL);gl.vertexAttribPointer(uL,2,gl.FLOAT,false,0,0);
    gl.bindBuffer(gl.ARRAY_BUFFER,r.qb);gl.enableVertexAttribArray(qL);gl.vertexAttribPointer(qL,1,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ib)}
-  uni(r);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}}
+  uni(r);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,0)}if(M.fx)fxCap(s,X,C0,C1)}
 // v2 dönüş gölgesi: dönüşte yandan değil kenardan görünen kısım (yön ≈ 0) koyulaşır; kıvrım çizgisi keskin bir kesik değil, ışıktan uzaklaşan yuvarlak bir gövde gibi görünür
 function shade(vb,r,B,dirAt,turning){const n=B.length>>1;if(!vb.sb){vb.sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb.sb);gl.bufferData(gl.ARRAY_BUFFER,n*4,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(hL);gl.vertexAttribPointer(hL,1,gl.FLOAT,false,0,0);vb.sh=-1}
  if(!turning&&vb.sh===0)return;const H=vb.H||(vb.H=new Float32Array(n));
@@ -212,7 +214,31 @@ const VB=new WeakMap();
 function vbOf(f,n,len){let m=VB.get(f);if(!m){m={};VB.set(f,m)}let v=m[n];if(!v||v.len!==len){if(v){gl.deleteBuffer(v.pb);gl.deleteVertexArray(v.vao)}v=m[n]={len,r:null,vao:gl.createVertexArray()};gl.bindVertexArray(v.vao);v.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v.pb);gl.bufferData(gl.ARRAY_BUFFER,len*4,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0)}else gl.bindVertexArray(v.vao);return v}
 // ctx: oyunun tuvali, başlangıç noktası balığın ortasında. Bu karede toplu çizimde hazırlanmışsa kopyalar.
 function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.key!==key)return false;
- ctx.drawImage(cv,g.sx,g.sy,g.pw,g.ph,-g.Ex,-g.Ey,2*g.Ex,2*g.Ey);return true}
+ ctx.drawImage(cv,g.sx,g.sy,g.pw,g.ph,-g.Ex,-g.Ey,2*g.Ex,2*g.Ey);if(s.fxA){const o=SP[key+"|"+TS];if(o&&o.MP.fx&&o.bb)fxDraw(ctx,s,g.Ex/o.bb.Ex)}return true}
+// Parıltılar (profilinde fx olan türler, şimdilik Işıltı): gövdedeki yakut ve kar tanelerinde yanıp sönen yıldızlar,
+// sırttaki yıldızda sürekli ışıltı ve ara sıra büyük parlama, kuyruk dibinden geriye savrulan altın tozu.
+// Noktalar parçalı çizimde balığın esneyen ağından alınır (fxCap), oyunun tuvaline balıkla birlikte çizilir (fxDraw).
+const FXG=[[450,115],[390,165],[300,225],[465,235]],FXK=[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],FXD=[30,250],FXS=[656,42];
+const FXI=new Image();let fxLd=false;
+function fxIdx(r,px,py){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(px/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(py/r.h*gy)));return (j*(gx+1)+i)*2}
+function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)return;const A=FXG.concat(FXK,[FXD]),o=s.fxA||(s.fxA=new Float32Array(2*A.length+2));
+ for(let i=0;i<A.length;i++){const k=fxIdx(G,A[i][0],A[i][1]);o[2*i]=G.P[k]-C0;o[2*i+1]=G.P[k+1]-C1}
+ const k=fxIdx(Si,FXS[0],FXS[1]);o[2*A.length]=Si.P[k]-C0;o[2*A.length+1]=Si.P[k+1]-C1}
+function fxSpr(ctx,fr,x,y,sz,a,rot,ga){if(a<=0||sz<1)return;ctx.globalAlpha=Math.min(1,a)*ga;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(FXI,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);if(rot)ctx.rotate(-rot);ctx.translate(-x,-y)}
+function fxDraw(ctx,s,sc){if(!fxLd){fxLd=true;FXI.src="deneme/yeni/isilti6/fx.webp"}if(!FXI.complete||!FXI.naturalWidth)return;
+ const now=performance.now(),A=s.fxA,nG=FXG.length,nK=FXK.length,di=nG+nK,si=di+1,L=s.fxL||(s.fxL={p:[],nt:0,nd:0,nb:now+1500,lt:now}),dt=Math.min(.1,(now-L.lt)/1000);L.lt=now;
+ if(now>L.nt){L.nt=now+260+Math.random()*420;const gem=Math.random()<.45,i=gem?Math.floor(Math.random()*nG):nG+Math.floor(Math.random()*nK);
+  L.p.push({i,dx:(Math.random()-.5)*14,dy:(Math.random()-.5)*14,t:now,life:650+Math.random()*450,fr:gem?[2,3,7][Math.random()*3|0]:[0,1,3][Math.random()*3|0],s:(gem?170:200)+Math.random()*80,rot:(Math.random()-.5)*.6})}
+ if(now>L.nd&&L.p.length<40){L.nd=now+120+Math.random()*160;const back=Math.sign(A[2*di]-A[0])||-1;
+  L.p.push({x:A[2*di],y:A[2*di+1]+(Math.random()-.5)*90,vx:back*(30+Math.random()*50),vy:-10+Math.random()*20,t:now,life:900+Math.random()*700,fr:Math.random()<.7?3:2,s:45+Math.random()*50,rot:Math.random()*3})}
+ const ga=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation="lighter";
+ for(let n=L.p.length-1;n>=0;n--){const p=L.p[n],u=(now-p.t)/p.life;if(u>=1){L.p.splice(n,1);continue}let x,y;
+  if(p.i!=null){x=A[2*p.i]+p.dx;y=A[2*p.i+1]+p.dy}else{p.x+=p.vx*dt;p.y+=p.vy*dt;x=p.x;y=p.y}
+  const env=Math.sin(Math.PI*u);fxSpr(ctx,p.fr,x*sc,y*sc,p.s*sc*(.55+.6*env)*(p.i!=null?1:1.4),env*(p.i!=null?1:.8),p.rot+u*.5,ga)}
+ const pul=.5+.5*Math.sin(now/420);fxSpr(ctx,0,A[2*si]*sc,A[2*si+1]*sc,(170+60*pul)*sc,.55+.35*pul,now/2400,ga);
+ if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxSpr(ctx,1,A[2*si]*sc,A[2*si+1]*sc,(380+220*Math.sin(Math.PI*u))*sc,Math.sin(Math.PI*u),u*.8,ga)}
+ ctx.globalAlpha=ga;ctx.globalCompositeOperation=op}
+
 
 // key: parçası olan tür/mutasyon için parça adı, yoksa null. ready: parçalar yüklendi mi (yüklenmemişse yüklemeye başlar)
 // q: ayarlardaki Çözünürlük seçeneği (0 Yüksek, 1 Orta, 2 Düşük)

@@ -85,6 +85,37 @@ service cloud.firestore {
       allow delete: if signed();
     }
 
+    // Kampanya kodları (sürüm 250): yönetici açar, listeler ve siler. Oyuncu kodu bir kez alır:
+    // sayaç (n) tam bir artar, adet (max) ve bitiş (end) aşılamaz, aynı anda claims/<uid> belgesi oluşur.
+    function campOK(col, code) {
+      let c = /databases/$(database)/documents/$(col)/$(code)/claims/$(request.auth.uid);
+      return signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= resource.data.max
+        && (resource.data.end == null || request.time < resource.data.end)
+        && !exists(c) && existsAfter(c);
+    }
+    function claimOK(col, code, uid) {
+      let p = /databases/$(database)/documents/$(col)/$(code);
+      return me(uid)
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && exists(p)
+        && getAfter(p).data.n == get(p).data.n + 1;
+    }
+    match /campaigns/{code} {
+      allow get: if signed();
+      allow list, create, delete: if admin();
+      allow update: if admin() || campOK('campaigns', code);
+      match /claims/{uid} {
+        allow get: if me(uid) || admin();
+        allow list, delete: if admin();
+        allow create: if claimOK('campaigns', code, uid);
+        allow update: if false;
+      }
+    }
+
     // Özel mesaj: sadece gönderen ve alıcı okur (yönetici de denetim için okur)
     match /dms/{id} {
       allow create: if signed()
@@ -195,6 +226,17 @@ service cloud.firestore {
         && request.resource.data.fn is string && request.resource.data.fn.size() <= 32
         && request.resource.data.at == request.time;
       allow delete: if signed();
+    }
+    match /lite_campaigns/{code} {
+      allow get: if signed();
+      allow list, create, delete: if admin();
+      allow update: if admin() || campOK('lite_campaigns', code);
+      match /claims/{uid} {
+        allow get: if me(uid) || admin();
+        allow list, delete: if admin();
+        allow create: if claimOK('lite_campaigns', code, uid);
+        allow update: if false;
+      }
     }
     match /lite_dms/{id} {
       allow create: if signed()
