@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=259";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=260";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1131,7 +1131,7 @@ function fitCv(){try{const g=$("game"),gw=g.clientWidth,gh=g.clientHeight;if(!gw
 try{fitCv();if(window.ResizeObserver)new ResizeObserver(fitCv).observe($("game"));addEventListener("resize",fitCv)}catch(e){}
 // sürüm 258: yılbaşı süsleri. Sadece 1 Aralık – 7 Ocak arası görünür. Tek parça çerçeve yerine ayrı süsler köşelere konur (hiç esnetilmez, sağdakiler aynalanır).
 // XFR: [resim, köşe (tl/tr/bl/br/tc), genişlik = ekranın kısa kenarının oranı]
-const XFR=[["a/066a203d4535ae83.webp","tl",.32],["a/066a203d4535ae83.webp","tr",.32],["a/20a2b78c0e7a888e.webp","bl",.38],["a/20a2b78c0e7a888e.webp","br",.38],["a/a9d6e9b0be462f40.webp","tc",.3]];
+const XFR=[["a/20a2b78c0e7a888e.webp","bl",.38],["a/20a2b78c0e7a888e.webp","br",.38]];// sürüm 260: üst köşe süsleri ve yıldız düğmelerin altında kaldığı için kaldırıldı
 function xmasOn(){try{const q=/[?&]xmas=(\d)/.exec(location.search);if(q)return q[1]==="1";const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=7)}catch(e){return false}}
 function xmasFr(){try{const g=$("game");let e=$("xmasFr");if(!xmasOn()){if(e)e.remove();return}const gw=g.clientWidth,gh=g.clientHeight;if(!gw||!gh)return;
 if(!e){e=document.createElement("div");e.id="xmasFr";e.setAttribute("aria-hidden","true");e.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden";
@@ -1150,6 +1150,14 @@ const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);con
 for(const p of S.f){p.y+=p.v*dt;p.ph+=p.sw*dt;const px=p.x+Math.sin(p.ph)*p.am;if(p.y>h+10){Object.assign(p,xsnNew(w,h,true))}x.globalAlpha=p.a*(.8+.2*Math.sin(T*2+p.ph));x.drawImage(S.spr,px-p.r*2,p.y-p.r*2,p.r*4,p.r*4)}x.globalAlpha=1}
 function xmasSnow(){try{if(XSN.cv||!xmasOn())return;const c=document.createElement("canvas");c.id="xmasSnow";c.setAttribute("aria-hidden","true");c.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";($("xmasFr")||$("tank")).after(c);XSN.cv=c;XSN.spr=xsnSpr();requestAnimationFrame(xsnTick)}catch(e){}}
 try{xmasSnow();setInterval(xmasSnow,36e5)}catch(e){}
+// sürüm 260: yılbaşı simgeleri (aynı tarihler). Düğmedeki resim yenisiyle değişir, eskisi data-x0'da saklanır; tarih bitince geri konur. Sohbet düğmesinde emoji yerine resim konur.
+const XICO={coin:"a/8a795ce4fc530086.webp",gem:"a/fe66728790b4fcaa.webp",gear:"a/6d0f5a2de6c51802.webp",gift:"a/357a8eca8159fdf6.webp",quest:"a/dff74e45c845c6e1.webp",cup:"a/db17cee001a4066f.webp",chat:"a/45a901489500d684.webp",sun:"a/a16d368c4b1f6457.webp",moon:"a/33a5ae6220df6405.webp",cam:"a/754e597eb0832f7e.webp",feed:"a/51b6a11d66febd73.webp",clean:"a/86acccabf3ae6363.webp",home:"a/895b37230ac361bf.webp",shop:"a/236be9ac81277552.webp",fish:"a/ca357c46b225c010.webp",ach:"a/a6025af45691af86.webp"};
+const XICB=[["coinPill","coin"],["sellBtn","coin"],["gemPill","gem"],["set","gear"],["surprise","gift"],["questBtn","quest"],["cupBtn","cup"],["camBtn","cam"],["feed","feed"],["clean","clean"],["homeBtn","home"],["dshop","shop"],["fishes","fish"],["achBtn","ach"]];
+function xmasIcons(){try{const on=xmasOn();for(const [id,k] of XICB){const b=$(id),im=b&&b.querySelector("img");if(!im)continue;xicSet(im,on?XICO[k]:null)}
+const nb=$("nightBtn");if(nb){const s=nb.querySelector(".i-sun"),m=nb.querySelector(".i-moon");s&&xicSet(s,on?XICO.sun:null);m&&xicSet(m,on?XICO.moon:null)}
+const cb=$("chatBtn");if(cb){const em=cb.querySelector(".emo");let im=cb.querySelector("img.xic");if(on&&em&&!im){im=document.createElement("img");im.className="xic";im.alt="";im.src=XICO.chat;cb.insertBefore(im,em);em.style.display="none"}else if(!on&&im){im.remove();if(em)em.style.display=""}}}catch(e){}}
+function xicSet(im,src){if(src){if(!im.dataset.x0)im.dataset.x0=im.getAttribute("src");if(im.getAttribute("src")!==src)im.setAttribute("src",src)}else if(im.dataset.x0){im.setAttribute("src",im.dataset.x0);delete im.dataset.x0}}
+try{xmasIcons();setInterval(xmasIcons,3000)}catch(e){}
 try{xmasFr();if(window.ResizeObserver)new ResizeObserver(xmasFr).observe($("game"));addEventListener("resize",xmasFr);setInterval(xmasFr,36e5)}catch(e){}
 let oriT=0,oriLast=(typeof innerWidth==="number"&&innerHeight>innerWidth)?"port":"land";function oriWatch(){try{window.__setH&&__setH()}catch(e){}clearTimeout(oriT);oriT=setTimeout(()=>{const now=innerHeight>innerWidth?"port":"land";if(!PORT&&now==="land"){const a=Math.max(1.3,Math.min(2.4,innerWidth/innerHeight));if(Math.abs(a-GAR)>.3){try{save(true)}catch(e){}location.reload();return}}if(now===oriLast)return;oriLast=now;try{save(true)}catch(e){}if(ORI_PREF==="auto"&&now!==ORI){location.reload();return}if(now===ORI){try{window.scrollTo(0,0)}catch(e){}const vv=window.visualViewport;if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetTop)>1||Math.abs(vv.offsetLeft)>1))location.reload()}},450)}
 try{addEventListener("orientationchange",oriWatch);addEventListener("resize",oriWatch)}catch(e){}
@@ -2785,6 +2793,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:260,d:"8 Aralık 2026",t:["🎅 Düğmeler yılbaşı kılığına girdi: karlı, Noel Baba şapkalı simgeler (7 Ocak'a kadar)"]},
  {v:259,d:"8 Aralık 2026",t:["❄️ Tankta kar yağıyor! 7 Ocak'a kadar (Grafik Düşük'te kapalı)"]},
  {v:257,d:"8 Aralık 2026",t:["🎄 Tanka yılbaşı süsleri geldi: karlı çam dalları, mercanlar ve yıldız (7 Ocak'a kadar)"]},
  {v:256,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz'un yüzgeçleri yerine oturdu: büyük sırt yüzgeci ve yıldızı artık görünüyor"]},
