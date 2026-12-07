@@ -219,7 +219,8 @@ function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.k
 // G parlak taşlar, K desenler (gövde resminde), D toz noktası, S sırttaki yıldız (sırt yüzgecinde); fg/fk/fd kareler, ks boy, ka görünürlük, ss sırt yıldızının boyu.
 // Noktalar parçalı çizimde balığın esneyen ağından alınır (fxCap), oyunun tuvaline balıkla birlikte çizilir (fxDraw).
 const FXC={isilti:{src:"deneme/yeni/isilti6/fx.webp",G:[[450,115],[390,165],[300,225],[465,235]],K:[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],D:[30,250],S:[656,42],fg:[2,3,7],fk:[0,1,3],fd:[3,3,2]},
- kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55}};
+ kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55},
+ buz:{src:"deneme/yeni/buz6/fx.webp",G:[[267,300],[547,110],[377,175],[562,315]],K:[[122,310],[422,365],[177,200],[317,420],[97,420],[467,250],[237,150]],D:[20,300],S:[650,95],fg:[0,2,7],fk:[4,5,3],fd:[6,3,7],ks:.8,ka:.7,ss:.55}};
 const pk=a=>a[Math.random()*a.length|0];
 function fxIdx(r,px,py){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(px/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(py/r.h*gy)));return (j*(gx+1)+i)*2}
 function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)return;const C=FXC[X.fx]||FXC.isilti;if(s.fxC!==C){s.fxC=C;s.fxA=null;s.fxL=null}
