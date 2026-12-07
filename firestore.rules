@@ -72,12 +72,12 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Şifreli hediye (sürüm 249): belge adı 4 haneli şifredir. Listelenemez, sadece şifreyi bilen okur;
+    // Şifreli hediye (sürüm 249): belge adı 6 haneli şifredir. Listelenemez, sadece şifreyi bilen okur;
     // gönderen kendi adına oluşturur (var olan şifrenin üstüne yazılamaz), şifreyi bilen alıp siler.
     match /giftcodes/{code} {
       allow get: if signed();
       allow list, update: if false;
-      allow create: if signed() && code.matches('^[0-9]{4}$')
+      allow create: if signed() && code.matches('^[0-9]{6}$')
         && request.resource.data.keys().hasOnly(['from', 'fn', 'f', 'at'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.fn is string && request.resource.data.fn.size() <= 32
@@ -189,7 +189,7 @@ service cloud.firestore {
     match /lite_giftcodes/{code} {
       allow get: if signed();
       allow list, update: if false;
-      allow create: if signed() && code.matches('^[0-9]{4}$')
+      allow create: if signed() && code.matches('^[0-9]{6}$')
         && request.resource.data.keys().hasOnly(['from', 'fn', 'f', 'at'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.fn is string && request.resource.data.fn.size() <= 32
