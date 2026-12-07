@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=261";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=262";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -90,6 +90,8 @@ const GONE_SP=[{id:"motoro",name:"Benekli Tatlı Su Vatozu",price:800,value:480,
 {id:"lancet",name:"Uzun Burunlu Mızrak Balığı",price:5000,value:3000,speed:38,grow:14,scale:1,lv:48,deep:1,wmax:240,sl:14,img:"a/9c5c7eeb25fb5669.webp"}];
 // Lite: Kadim Nehir, Tropik Lagün ve Abis türleri mağazadan ve koleksiyondan çıkar (eski türler gibi sadece tanınır)
 if(LITE)for(let i=species.length;i--;){const s=species[i];if(s.river||s.deep||s.ab)GONE_SP.push(species.splice(i,1)[0])}
+// sürüm 262: Lite'tan 6 tür kaldırıldı (başka türlere çok benzedikleri için). Elinde olanların balıkları kalır, mağazada/kitapta/rastgele havuzlarda artık yoklar.
+const LITE_RM=["sardine","emp","danio","copper","cichlid","flame"];if(LITE)for(let i=species.length;i--;)if(LITE_RM.includes(species[i].id))GONE_SP.push(species.splice(i,1)[0]);
 // sürüm 250: etkinlik türleri (mağazada, kitapta ve rastgele havuzlarda yok; sadece kampanya kodu / hediye ile gelir, satılamaz, koleksiyon tankında yaşar)
 const EVSP=[{id:"isilti",name:"Işıltı",price:2500,value:1500,speed:24,grow:.2,scale:1,ev:1,img:"a/79f66395c3ee97ae.webp",mn:{albino:"Kar",transparent:"Buz",melanistic:"Çam"}}];
 // etkinlik türünün mutasyonlu hâlinin kendi adı (Işıltı + albino = Kar)
@@ -2793,6 +2795,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:262,d:"8 Aralık 2026",t:["🐟 Birbirine çok benzeyen 6 tür mağazadan kalktı: Sardalya, Mavi Melek, Zebra Danio, Bakır Kelebek, Gökkuşağı Çiklit, Alev Meleği. Elindekiler seninle kalır"]},
  {v:261,d:"8 Aralık 2026",t:["🎄 Kar, Buz ve Çam'ın resimleri artık yüzgeçleriyle tam görünüyor; Çam'ın yüzgeçleri yerine oturdu"]},
  {v:260,d:"8 Aralık 2026",t:["🎅 Düğmeler yılbaşı kılığına girdi: karlı, Noel Baba şapkalı simgeler (7 Ocak'a kadar)"]},
  {v:259,d:"8 Aralık 2026",t:["❄️ Tankta kar yağıyor! 7 Ocak'a kadar (Grafik Düşük'te kapalı)"]},
