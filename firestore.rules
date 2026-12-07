@@ -72,6 +72,19 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Şifreli hediye (sürüm 249): belge adı 4 haneli şifredir. Listelenemez, sadece şifreyi bilen okur;
+    // gönderen kendi adına oluşturur (var olan şifrenin üstüne yazılamaz), şifreyi bilen alıp siler.
+    match /giftcodes/{code} {
+      allow get: if signed();
+      allow list, update: if false;
+      allow create: if signed() && code.matches('^[0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['from', 'fn', 'f', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.fn is string && request.resource.data.fn.size() <= 32
+        && request.resource.data.at == request.time;
+      allow delete: if signed();
+    }
+
     // Özel mesaj: sadece gönderen ve alıcı okur (yönetici de denetim için okur)
     match /dms/{id} {
       allow create: if signed()
@@ -172,6 +185,16 @@ service cloud.firestore {
       allow read, delete: if signed()
         && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
       allow update: if false;
+    }
+    match /lite_giftcodes/{code} {
+      allow get: if signed();
+      allow list, update: if false;
+      allow create: if signed() && code.matches('^[0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['from', 'fn', 'f', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.fn is string && request.resource.data.fn.size() <= 32
+        && request.resource.data.at == request.time;
+      allow delete: if signed();
     }
     match /lite_dms/{id} {
       allow create: if signed()
