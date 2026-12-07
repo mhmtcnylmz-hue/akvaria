@@ -664,7 +664,14 @@ body.admclean #game #topbar,body.admclean #game #cntpill,body.admclean #game #na
 #game .chatf,#game .nickrow div{display:flex;gap:8px;margin-top:8px}
 #game .chatf input,#game .nickrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:var(--foam)}
 #game .nickrow{margin-bottom:10px}#game .nickrow label{font-size:13px;font-weight:800;color:var(--mist)}
-#game .gfish{display:flex;gap:10px;align-items:center;margin-bottom:10px}#game .gfish .fi{width:64px;height:48px}
+#game .gfish{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.gcin{display:flex;flex-direction:column;gap:4px;padding:12px;margin:0 0 10px;border-radius:16px;background:linear-gradient(180deg,rgba(60,150,220,.35),rgba(10,40,80,.45));border:1px solid rgba(150,220,255,.3)}
+.gcin small{opacity:.8}.gcrow2{display:flex;gap:8px;margin-top:6px}
+.gcrow2 input{flex:1;min-width:0;font:800 22px/1 Nunito,system-ui,sans-serif;letter-spacing:.5em;text-align:center;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+.gcrow2 input::placeholder{color:rgba(255,255,255,.45)}.gcrow2 button{min-width:72px}.gcmsg{min-height:1.2em;font-weight:700}
+.gcbig{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;margin:0 0 12px;border-radius:18px;text-align:center;background:linear-gradient(180deg,rgba(90,230,150,.28),rgba(20,90,70,.4));border:1px solid rgba(190,255,215,.45)}
+.gcbig b{font:800 40px/1.1 'Baloo 2',Nunito,sans-serif;letter-spacing:.12em}.gcbig small{opacity:.85}
+.gcrow{grid-template-columns:44px 1fr auto}.gcrow .gfi{width:44px;height:44px;display:grid;place-items:center}.gcrow .gfi .fi{width:92%;height:92%}.gcrow strong{letter-spacing:.15em}.gcok{font-weight:800;color:#7df0b0}#game .gfish .fi{width:64px;height:48px}
 #game .nrow img.fav{object-fit:contain;background:rgba(255,255,255,.08)}
 
 /* sürüm 191: Balıklarım kartları tek satır (dokununca ayrıntı) */
