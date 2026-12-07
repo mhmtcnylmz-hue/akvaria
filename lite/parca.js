@@ -25,7 +25,7 @@ const OVR={gold:{fk:.3,tg:.25,tail:1.1},isilti:{fk:.3,fx:1},ytang:{fk:.4,fin:2.2
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[1120,545]}};
 const OVR_ALB={betta:{fanC:[700,627],gillC:[1120,682]}};
 function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="napo"||key==="o_napo_albino")return BASE.napo;
- const b=key.replace(/^o_/,"").replace(/_albino$/,""),B=BASE[b]||BASE.koi,m=Object.assign({},B,{pectA:Math.min(.75,(B.pectA||1)*.6)});
+ let b=key.replace(/^o_/,"").replace(/_albino$/,"");if(/^isilti_/.test(b))b="isilti";const B=BASE[b]||BASE.koi,m=Object.assign({},B,{pectA:Math.min(.75,(B.pectA||1)*.6)});
  Object.assign(m,OVR[b]||{});if(/_albino$/.test(key)&&OVR_ALB[b])Object.assign(m,OVR_ALB[b]);return m}
 // oyundaki tür → parça adı (Koi ve Napolyon denemede elle hazırlanan hâlleriyle)
 function keyOf(sid,mu,h){if(h){const k="o_"+sid+"_"+mu+"_"+h;return J&&J[k]?k:null}if(mu&&mu!=="albino"){const k="o_"+sid+"_"+mu;return J&&J[k]?k:null}const k=sid==="koi"?(mu?"koi_albino":"koi"):sid==="napo"?(mu?"o_napo_albino":"napo"):"o_"+sid+(mu?"_albino":"");return J&&J[k]?k:null}
@@ -215,28 +215,30 @@ function vbOf(f,n,len){let m=VB.get(f);if(!m){m={};VB.set(f,m)}let v=m[n];if(!v|
 // ctx: oyunun tuvali, başlangıç noktası balığın ortasında. Bu karede toplu çizimde hazırlanmışsa kopyalar.
 function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.key!==key)return false;
  ctx.drawImage(cv,g.sx,g.sy,g.pw,g.ph,-g.Ex,-g.Ey,2*g.Ex,2*g.Ey);if(s.fxA){const o=SP[key+"|"+TS];if(o&&o.MP.fx&&o.bb)fxDraw(ctx,s,g.Ex/o.bb.Ex)}return true}
-// Parıltılar (profilinde fx olan türler, şimdilik Işıltı): gövdedeki yakut ve kar tanelerinde yanıp sönen yıldızlar,
-// sırttaki yıldızda sürekli ışıltı ve ara sıra büyük parlama, kuyruk dibinden geriye savrulan altın tozu.
+// Parıltılar (profilinde fx olan türler: Işıltı ve albino hâli Kar). Ayar türün parça kaydındaki "fx" adından (yoksa isilti):
+// G parlak taşlar, K desenler (gövde resminde), D toz noktası, S sırttaki yıldız (sırt yüzgecinde); fg/fk/fd kareler, ks boy, ka görünürlük, ss sırt yıldızının boyu.
 // Noktalar parçalı çizimde balığın esneyen ağından alınır (fxCap), oyunun tuvaline balıkla birlikte çizilir (fxDraw).
-const FXG=[[450,115],[390,165],[300,225],[465,235]],FXK=[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],FXD=[30,250],FXS=[656,42];
-const FXI=new Image();let fxLd=false;
+const FXC={isilti:{src:"deneme/yeni/isilti6/fx.webp",G:[[450,115],[390,165],[300,225],[465,235]],K:[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],D:[30,250],S:[656,42],fg:[2,3,7],fk:[0,1,3],fd:[3,3,2]},
+ kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,430],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55}};
+const pk=a=>a[Math.random()*a.length|0];
 function fxIdx(r,px,py){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(px/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(py/r.h*gy)));return (j*(gx+1)+i)*2}
-function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)return;const A=FXG.concat(FXK,[FXD]),o=s.fxA||(s.fxA=new Float32Array(2*A.length+2));
+function fxCap(s,X,C0,C1){const G=X.R.govde,Si=X.R.sirt;if(!G||!G.P||!Si||!Si.P)return;const C=FXC[X.fx]||FXC.isilti;if(s.fxC!==C){s.fxC=C;s.fxA=null;s.fxL=null}
+ if(!C.im){C.im=new Image();C.im.src=C.src}const A=C.G.concat(C.K,[C.D]),o=s.fxA||(s.fxA=new Float32Array(2*A.length+2));
  for(let i=0;i<A.length;i++){const k=fxIdx(G,A[i][0],A[i][1]);o[2*i]=G.P[k]-C0;o[2*i+1]=G.P[k+1]-C1}
- const k=fxIdx(Si,FXS[0],FXS[1]);o[2*A.length]=Si.P[k]-C0;o[2*A.length+1]=Si.P[k+1]-C1}
-function fxSpr(ctx,fr,x,y,sz,a,rot,ga){if(a<=0||sz<1)return;ctx.globalAlpha=Math.min(1,a)*ga;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(FXI,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);if(rot)ctx.rotate(-rot);ctx.translate(-x,-y)}
-function fxDraw(ctx,s,sc){if(!fxLd){fxLd=true;FXI.src="deneme/yeni/isilti6/fx.webp"}if(!FXI.complete||!FXI.naturalWidth)return;
- const now=performance.now(),A=s.fxA,nG=FXG.length,nK=FXK.length,di=nG+nK,si=di+1,L=s.fxL||(s.fxL={p:[],nt:0,nd:0,nb:now+1500,lt:now}),dt=Math.min(.1,(now-L.lt)/1000);L.lt=now;
+ const k=fxIdx(Si,C.S[0],C.S[1]);o[2*A.length]=Si.P[k]-C0;o[2*A.length+1]=Si.P[k+1]-C1}
+function fxSpr(ctx,I,fr,x,y,sz,a,rot,ga){if(a<=0||sz<1)return;ctx.globalAlpha=Math.min(1,a)*ga;ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(I,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);if(rot)ctx.rotate(-rot);ctx.translate(-x,-y)}
+function fxDraw(ctx,s,sc){const C=s.fxC,I=C&&C.im;if(!I||!I.complete||!I.naturalWidth)return;const KS=C.ks||1,KA=C.ka||1,SS=C.ss||1;
+ const now=performance.now(),A=s.fxA,nG=C.G.length,nK=C.K.length,di=nG+nK,si=di+1,L=s.fxL||(s.fxL={p:[],nt:0,nd:0,nb:now+1500,lt:now}),dt=Math.min(.1,(now-L.lt)/1000);L.lt=now;
  if(now>L.nt){L.nt=now+260+Math.random()*420;const gem=Math.random()<.45,i=gem?Math.floor(Math.random()*nG):nG+Math.floor(Math.random()*nK);
-  L.p.push({i,dx:(Math.random()-.5)*14,dy:(Math.random()-.5)*14,t:now,life:650+Math.random()*450,fr:gem?[2,3,7][Math.random()*3|0]:[0,1,3][Math.random()*3|0],s:(gem?170:200)+Math.random()*80,rot:(Math.random()-.5)*.6})}
+  L.p.push({i,dx:(Math.random()-.5)*14,dy:(Math.random()-.5)*14,t:now,life:650+Math.random()*450,fr:pk(gem?C.fg:C.fk),s:(gem?170:200)+Math.random()*80,rot:(Math.random()-.5)*.6})}
  if(now>L.nd&&L.p.length<40){L.nd=now+120+Math.random()*160;const back=Math.sign(A[2*di]-A[0])||-1;
-  L.p.push({x:A[2*di],y:A[2*di+1]+(Math.random()-.5)*90,vx:back*(30+Math.random()*50),vy:-10+Math.random()*20,t:now,life:900+Math.random()*700,fr:Math.random()<.7?3:2,s:45+Math.random()*50,rot:Math.random()*3})}
+  L.p.push({x:A[2*di],y:A[2*di+1]+(Math.random()-.5)*90,vx:back*(30+Math.random()*50),vy:-10+Math.random()*20,t:now,life:900+Math.random()*700,fr:pk(C.fd),s:45+Math.random()*50,rot:Math.random()*3})}
  const ga=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation="lighter";
  for(let n=L.p.length-1;n>=0;n--){const p=L.p[n],u=(now-p.t)/p.life;if(u>=1){L.p.splice(n,1);continue}let x,y;
   if(p.i!=null){x=A[2*p.i]+p.dx;y=A[2*p.i+1]+p.dy}else{p.x+=p.vx*dt;p.y+=p.vy*dt;x=p.x;y=p.y}
-  const env=Math.sin(Math.PI*u);fxSpr(ctx,p.fr,x*sc,y*sc,p.s*sc*(.55+.6*env)*(p.i!=null?1:1.4),env*(p.i!=null?1:.8),p.rot+u*.5,ga)}
- const pul=.5+.5*Math.sin(now/420);fxSpr(ctx,0,A[2*si]*sc,A[2*si+1]*sc,(170+60*pul)*sc,.55+.35*pul,now/2400,ga);
- if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxSpr(ctx,1,A[2*si]*sc,A[2*si+1]*sc,(380+220*Math.sin(Math.PI*u))*sc,Math.sin(Math.PI*u),u*.8,ga)}
+  const env=Math.sin(Math.PI*u);fxSpr(ctx,I,p.fr,x*sc,y*sc,p.s*sc*KS*(.55+.6*env)*(p.i!=null?1:1.4),env*KA*(p.i!=null?1:.8),p.rot+u*.5,ga)}
+ const pul=.5+.5*Math.sin(now/420);fxSpr(ctx,I,0,A[2*si]*sc,A[2*si+1]*sc,(170+60*pul)*sc*KS*SS,(.55+.35*pul)*KA,now/2400,ga);
+ if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxSpr(ctx,I,1,A[2*si]*sc,A[2*si+1]*sc,(380+220*Math.sin(Math.PI*u))*sc*KS*SS,Math.sin(Math.PI*u)*KA,u*.8,ga)}
  ctx.globalAlpha=ga;ctx.globalCompositeOperation=op}
 
 
