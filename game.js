@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=254";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=255";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -214,7 +214,7 @@ Object.assign(MUT_IMG.albino,{"sardine":"a/28ef864c7d66f872.webp","goby":"a/efd6
 MUT_IMG.biolum={"abhatch":"a/c3fe0780d3b3dc74.webp","ablantern":"a/b6a548518e5937c3.webp","blobfish":"a/ae27d938db122fab.webp","barreleye":"a/de94e5b466572c5b.webp","warsaw":"a/b39ebd5b2dfb79a2.webp","football":"a/ef059d4df5ea00ee.webp","fangtooth":"a/79d1597cd9267594.webp","opah":"a/e8a3e1d21c5dea32.webp"};
 Object.assign(MUT_IMG.albino,{"abhatch":"a/2adb323f284b66da.webp","ablantern":"a/f29663c951644e5a.webp","barreleye":"a/172a3b99e0ea753d.webp","blobfish":"a/a58963947c20b2df.webp","fangtooth":"a/d6e00ed0bd60ed7f.webp","football":"a/89edb658fed36bfd.webp","opah":"a/5a5e8bd68fba7bca.webp","warsaw":"a/77f34748aa46fc13.webp"});Object.assign(MUT_IMG.transparent,{"abhatch":"a/969ee0d7c811abe9.webp","ablantern":"a/74efbe76f743607a.webp","barreleye":"a/0677cf4c00ceae2d.webp","blobfish":"a/38aae7ca5b6d09f6.webp","fangtooth":"a/c6677b598beb12ae.webp","football":"a/c76637edf31d2c44.webp","opah":"a/c7262b16c7736baf.webp","warsaw":"a/aa58dd4640b5f369.webp"});Object.assign(MUT_IMG.melanistic,{"abhatch":"a/18b96316a24a13de.webp","ablantern":"a/ee7e24b67d27cfcd.webp","barreleye":"a/37d38783f504c07c.webp","blobfish":"a/c4c55d3965c821bd.webp","fangtooth":"a/75daaf59794947d4.webp","football":"a/e20dbaee836e2e6f.webp","opah":"a/86050da4aa443ba9.webp","warsaw":"a/5078e7fc1fe15180.webp"});Object.assign(MUT_IMG.gold,{"abhatch":"a/275795868f58e000.webp","ablantern":"a/3d0670b04ea909e6.webp","barreleye":"a/9bf7f10c0ce34bbb.webp","blobfish":"a/1ba68b06cc47b59e.webp","fangtooth":"a/c40485927d6f67e6.webp","football":"a/bbeb10ca527f9a10.webp","opah":"a/bcc55e0dd936cd21.webp","warsaw":"a/1b8f6361b9d891b0.webp"});Object.assign(MUT_IMG.glitch,{"abhatch":"a/0f231360dea2ff7e.webp","ablantern":"a/afe2f4f1115605e0.webp","barreleye":"a/9ef1a11d7fe6920b.webp","blobfish":"a/78ee7db08a9135db.webp","fangtooth":"a/45146f6620cf002e.webp","football":"a/92f1fd97ea3a27cc.webp","opah":"a/a96bdbac6e3f2b2c.webp","warsaw":"a/4fabdef764f2c4fe.webp"});
 // sürüm 252: Işıltı'nın albino hâli Kar (kış balığı); adı EVMN'den gelir
-MUT_IMG.albino.isilti="a/e32cc60691909782.webp";MUT_IMG.transparent.isilti="a/08fe649c819d72c2.webp";// sürüm 253: transparan hâli Buz
+MUT_IMG.albino.isilti="a/dc65f356908907da.webp";MUT_IMG.transparent.isilti="a/4f50a267a9e1c305.webp";// sürüm 253: transparan hâli Buz
 MUT_IMG.melanistic.isilti="a/eb93883e8e6abbe9.webp";// sürüm 254: melanistik hâli Çam (ailenin en nadiri, "Efsane")
 function mutOK(t){return !!MUT_IMG.albino[t]}
 function noMut(f){if(f&&!mutOK(f.type)){f.mutation="normal";f.gene=null;delete f.hyb}if(f&&f.mutation==="biolum"){if(!MUT_IMG.biolum[f.type])f.mutation="normal";f.gene=null;delete f.hyb}return f}
@@ -2763,6 +2763,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:255,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz yenilendi: daha parlak renkler, yeni gözler ve süslü yüzgeçler"]},
  {v:254,d:"8 Aralık 2026",t:["🎄 Efsane etkinlik balığı Çam geldi: Işıltı ailesinin en nadiri, yanıp sönen ışıkları ve altın yıldızıyla"]},
  {v:253,d:"8 Aralık 2026",t:["🧊 Işıltı'nın buzdan hâli Buz geldi: buz kristalleriyle parıldayan, sınırlı sayıda bir etkinlik balığı"]},
  {v:252,d:"8 Aralık 2026",t:["❄️ Işıltı'nın kış hâli Kar geldi: kar taneleriyle parıldayan, sınırlı sayıda bir etkinlik balığı"]},
