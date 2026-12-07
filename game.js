@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=258";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=259";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1138,6 +1138,18 @@ if(!e){e=document.createElement("div");e.id="xmasFr";e.setAttribute("aria-hidden
 e.innerHTML=XFR.map(([s,c])=>{const P={tl:"left:0;top:0",tr:"right:0;top:0;transform:scaleX(-1)",bl:"left:0;bottom:0",br:"right:0;bottom:0;transform:scaleX(-1)",tc:"left:50%;top:0;translate:-50% 0"}[c];return'<img src="'+s+'" alt="" draggable="false" style="position:absolute;height:auto;'+P+'">'}).join("");$("tank").after(e)}
 const u=Math.min(gw,gh),key=String(u);if(e.dataset.k===key)return;e.dataset.k=key;
 [...e.children].forEach((im,i)=>{im.style.width=(XFR[i][2]*u).toFixed(1)+"px"})}catch(e){}}
+// sürüm 259: yılbaşı kar yağışı (xmasOn ile aynı tarihler). Ayrı bir canvas, düğmelerin altında; Grafik Düşük'te, Efektler kapalıyken ya da sayfa gizliyken durur.
+const XSN={cv:null,f:[],t:0,spr:null};
+function xsnSpr(){const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d"),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.45,"rgba(255,255,255,.95)");g.addColorStop(.7,"rgba(235,245,255,.35)");g.addColorStop(1,"rgba(220,240,255,0)");x.fillStyle=g;x.fillRect(0,0,32,32);return c}
+function xsnNew(w,h,top){const z=Math.random(),big=z>.93;return{x:Math.random()*w,y:top?-10-Math.random()*40:Math.random()*h,r:big?5+Math.random()*3:2+z*3,v:(big?60:22)+z*45,a:big?.75:.75+z*.25,ph:Math.random()*6.3,sw:.4+Math.random()*1.2,am:6+Math.random()*16}}
+function xsnTick(now){requestAnimationFrame(xsnTick);const S=XSN,cv=S.cv;if(!cv)return;const off=!xmasOn()||document.hidden||(typeof state!=="undefined"&&state&&state.lowGfx)||window.AKV_FXO===2;
+if(off){if(cv.style.display!=="none"){cv.style.display="none";S.f=[]}S.t=0;return}if(now-S.t<30)return;const dt=S.t?Math.min(.1,(now-S.t)/1000):0;S.t=now;cv.style.display="";
+const g=$("game"),w=g.clientWidth,h=g.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);S.f=[]}
+const n=Math.min(150,Math.round(w*h/4500));while(S.f.length<n)S.f.push(xsnNew(w,h,S.f.length>=n*.9&&S.t));if(S.f.length>n)S.f.length=n;
+const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const T=now/1000;
+for(const p of S.f){p.y+=p.v*dt;p.ph+=p.sw*dt;const px=p.x+Math.sin(p.ph)*p.am;if(p.y>h+10){Object.assign(p,xsnNew(w,h,true))}x.globalAlpha=p.a*(.8+.2*Math.sin(T*2+p.ph));x.drawImage(S.spr,px-p.r*2,p.y-p.r*2,p.r*4,p.r*4)}x.globalAlpha=1}
+function xmasSnow(){try{if(XSN.cv||!xmasOn())return;const c=document.createElement("canvas");c.id="xmasSnow";c.setAttribute("aria-hidden","true");c.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";($("xmasFr")||$("tank")).after(c);XSN.cv=c;XSN.spr=xsnSpr();requestAnimationFrame(xsnTick)}catch(e){}}
+try{xmasSnow();setInterval(xmasSnow,36e5)}catch(e){}
 try{xmasFr();if(window.ResizeObserver)new ResizeObserver(xmasFr).observe($("game"));addEventListener("resize",xmasFr);setInterval(xmasFr,36e5)}catch(e){}
 let oriT=0,oriLast=(typeof innerWidth==="number"&&innerHeight>innerWidth)?"port":"land";function oriWatch(){try{window.__setH&&__setH()}catch(e){}clearTimeout(oriT);oriT=setTimeout(()=>{const now=innerHeight>innerWidth?"port":"land";if(!PORT&&now==="land"){const a=Math.max(1.3,Math.min(2.4,innerWidth/innerHeight));if(Math.abs(a-GAR)>.3){try{save(true)}catch(e){}location.reload();return}}if(now===oriLast)return;oriLast=now;try{save(true)}catch(e){}if(ORI_PREF==="auto"&&now!==ORI){location.reload();return}if(now===ORI){try{window.scrollTo(0,0)}catch(e){}const vv=window.visualViewport;if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetTop)>1||Math.abs(vv.offsetLeft)>1))location.reload()}},450)}
 try{addEventListener("orientationchange",oriWatch);addEventListener("resize",oriWatch)}catch(e){}
@@ -2773,6 +2785,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:259,d:"8 Aralık 2026",t:["❄️ Tankta kar yağıyor! 7 Ocak'a kadar (Grafik Düşük'te kapalı)"]},
  {v:257,d:"8 Aralık 2026",t:["🎄 Tanka yılbaşı süsleri geldi: karlı çam dalları, mercanlar ve yıldız (7 Ocak'a kadar)"]},
  {v:256,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz'un yüzgeçleri yerine oturdu: büyük sırt yüzgeci ve yıldızı artık görünüyor"]},
  {v:255,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz yenilendi: daha parlak renkler, yeni gözler ve süslü yüzgeçler"]},
