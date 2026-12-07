@@ -279,7 +279,7 @@ function drawNest(now,dt){ux.setTransform(DPR,0,0,DPR,0,0);ux.clearRect(0,0,W,H)
 // ---------- Işıltı (yılbaşı balığı) parıltıları: gövdedeki kar taneleri ve yakutlarda yanıp sönen yıldızlar, sırttaki yıldızda ışıltı, arkasında altın tozu
 const FXI=new Image();FXI.src="yeni/isilti6/fx.webp";
 // gövde resmindeki noktalar (kesimden sonraki gövde koordinatı): yakutlar ve kar taneleri
-const FXG=[[455,105],[390,160],[303,215],[468,232]],FXK=[[353,95],[245,155],[127,215],[203,290],[393,270],[310,345],[513,350]];
+const FXG=[[450,115],[390,165],[300,225],[465,235]],FXK=[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]];
 function fxPt(r,bx,by){const gx=r.g[0],gy=r.g[1],i=Math.max(0,Math.min(gx,Math.round(bx/r.w*gx))),j=Math.max(0,Math.min(gy,Math.round(by/r.h*gy))),k=(j*(gx+1)+i)*2;return[r.P[k],r.P[k+1]]}
 function fxImg(fr,x,y,sz,a,rot){if(a<=0)return;ux.save();ux.globalAlpha=Math.min(1,a);ux.translate(x,y);if(rot)ux.rotate(rot);ux.drawImage(FXI,fr*128,0,128,128,-sz/2,-sz/2,sz,sz);ux.restore()}
 function drawFx(list,now,dt){if(!FXI.complete||!FXI.naturalWidth)return;ux.setTransform(DPR,0,0,DPR,0,0);ux.globalCompositeOperation="lighter";
@@ -292,7 +292,7 @@ function drawFx(list,now,dt){if(!FXI.complete||!FXI.naturalWidth)return;ux.setTr
   for(let i=L.p.length-1;i>=0;i--){const p=L.p[i],u=(now-p.t)/p.life;if(u>=1){L.p.splice(i,1);continue}
    let x,y;if(p.b){const q=S(fxPt(G,p.b[0],p.b[1]));x=q[0];y=q[1]}else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=4*dt;x=p.x;y=p.y}
    const env=Math.sin(Math.PI*u),sz=p.s*sc*(.55+.6*env)*(p.b?1:1.4);fxImg(p.fr,x,y,sz,env*(p.b?1:.8),p.rot+u*.5)}
-  const st=S(fxPt(Si,660,45)),pul=.5+.5*Math.sin(now/420+F.b);fxImg(0,st[0],st[1],(170+60*pul)*sc,.55+.35*pul,now/2400);
+  const st=S(fxPt(Si,656,42)),pul=.5+.5*Math.sin(now/420+F.b);fxImg(0,st[0],st[1],(170+60*pul)*sc,.55+.35*pul,now/2400);
   if(now>L.nb){const u=(now-L.nb)/700;if(u>=1)L.nb=now+1800+Math.random()*2200;else fxImg(1,st[0],st[1],(380+220*Math.sin(Math.PI*u))*sc,Math.sin(Math.PI*u),u*.8)}}
  ux.globalCompositeOperation="source-over"}
 let last=0,fpsA=16;
