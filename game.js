@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=255";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=256";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -2763,6 +2763,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:256,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz'un yüzgeçleri yerine oturdu: büyük sırt yüzgeci ve yıldızı artık görünüyor"]},
  {v:255,d:"8 Aralık 2026",t:["❄️ Kar ve 🧊 Buz yenilendi: daha parlak renkler, yeni gözler ve süslü yüzgeçler"]},
  {v:254,d:"8 Aralık 2026",t:["🎄 Efsane etkinlik balığı Çam geldi: Işıltı ailesinin en nadiri, yanıp sönen ışıkları ve altın yıldızıyla"]},
  {v:253,d:"8 Aralık 2026",t:["🧊 Işıltı'nın buzdan hâli Buz geldi: buz kristalleriyle parıldayan, sınırlı sayıda bir etkinlik balığı"]},

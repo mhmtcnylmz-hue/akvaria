@@ -219,7 +219,7 @@ function draw(ctx,f,key){const s=ST.get(f),g=s&&s.reg;if(!gl||!g||g.fr!==FR||g.k
 // G parlak taşlar, K desenler (gövde resminde), D toz noktası, S sırttaki yıldız (sırt yüzgecinde); fg/fk/fd kareler, ks boy, ka görünürlük, ss sırt yıldızının boyu.
 // Noktalar parçalı çizimde balığın esneyen ağından alınır (fxCap), oyunun tuvaline balıkla birlikte çizilir (fxDraw).
 const FXC={isilti:{src:"deneme/yeni/isilti6/fx.webp",G:[[450,115],[390,165],[300,225],[465,235]],K:[[355,100],[245,155],[120,220],[195,285],[385,265],[310,345],[500,350]],D:[30,250],S:[656,42],fg:[2,3,7],fk:[0,1,3],fd:[3,3,2]},
- kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,390],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[630,100],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55},
+ kar:{src:"deneme/yeni/kar6/fx.webp",G:[[262,300],[567,120],[372,210],[572,335]],K:[[137,320],[217,410],[352,390],[422,370],[497,425],[300,190],[200,260]],D:[20,305],S:[740,50],fg:[0,2,7],fk:[4,5,3],fd:[6,6,3],ks:.8,ka:.7,ss:.55},
  buz:{src:"deneme/yeni/buz6/fx.webp",G:[[267,300],[547,110],[377,175],[562,315]],K:[[122,310],[422,365],[177,200],[317,385],[97,300],[467,250],[237,150]],D:[20,300],S:[760,50],fg:[0,2,7],fk:[4,5,3],fd:[6,3,7],ks:.8,ka:.7,ss:.55},
  cam:{src:"deneme/yeni/cam6/fx.webp",G:[[517,255],[357,250],[117,300],[477,330]],K:[[137,210],[217,265],[347,345],[257,400],[407,405],[187,320],[307,150],[437,230]],D:[20,300],S:[655,100],fg:[4,5,2],fk:[6,6,3],fd:[3,7,3],ks:.9,ka:.8,ss:.6,rt:.6}};
 const pk=a=>a[Math.random()*a.length|0];
