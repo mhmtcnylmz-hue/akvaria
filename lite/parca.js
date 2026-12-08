@@ -24,6 +24,7 @@ const BASE={
 const OVR={gold:{fk:.3,tg:.25,tail:1.1},isilti:{fk:.3,fx:1},ytang:{fk:.4,fin:2.2,tail:2.2},btang:{fk:.4,fin:2.2,tail:2.2},
  betta:{betta:1,kumas:1,kum:1,kw:2.4,lagK:1,fanC:[700,490],tq:.15,bw:.45,sp:.75,freq:.6,amp:.3,stiff:.6,pect:3.4,pectA:1.1,fk:0,tg:0,tail:.4,gillC:[385,365]}};
 const OVR_ALB={};
+const PUPK=1.2;// sürüm 274: gözbebekleri %20 büyük
 function mpOf(key){if(key==="koi"||key==="koi_albino")return BASE.koi;if(key==="napo"||key==="o_napo_albino")return BASE.napo;
  let b=key.replace(/^o_/,"").replace(/_albino$/,"");if(/^isilti_/.test(b))b="isilti";const B=BASE[b]||BASE.koi,m=Object.assign({},B,{pectA:Math.min(.75,(B.pectA||1)*.6)});
  Object.assign(m,OVR[b]||{});if(/_albino$/.test(key)&&OVR_ALB[b])Object.assign(m,OVR_ALB[b]);return m}
@@ -172,7 +173,7 @@ function render(f,o,sc,ox,oy){const X=o.X,M=o.MP,bb=o.bb,now=performance.now(),s
  const eR=X.R.goz.w*X.R.goz.s,wx0=ox-C0*sc,wy0=oy-C1*sc;
  for(const n of X.O){const r=X.R[n],B=r.B,P=r.P;if(!B)continue;
   if(r.k==="eye"||r.k==="pupil"){const ev=field(X.R.govde,r.at[0],r.at[1],S),ex=r.k==="pupil"?s.sac[0]*eR*.09:0,ey=r.k==="pupil"?s.sac[1]*eR*.07:0,sx=dirAt(r.at[0],r.at[1]);
-   for(let k=0;k<B.length;k+=2){const Xx=B[k]+ev[0]+ex-C0,Yy=B[k+1]+ev[1]+ey-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}}
+   const pk=r.k==="pupil"?PUPK:1;for(let k=0;k<B.length;k+=2){const Xx=r.at[0]+(B[k]-r.at[0])*pk+ev[0]+ex-C0,Yy=r.at[1]+(B[k+1]-r.at[1])*pk+ev[1]+ey-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}}
   else if(r.v2){// v2 yüzgeç: önce şekil (balığın kendi düzleminde), sonra esneme sınırı, sonra dönüş/eğim, en son yaylı gecikme
    const L=r.L||(r.L=new Float32Array(B.length));for(let k=0;k<B.length;k+=2){const v=field(r,B[k],B[k+1],S,k>>1);L[k]=B[k]+v[0];L[k+1]=B[k+1]+v[1]}
    limit(r,L);for(let k=0;k<B.length;k+=2){const sx=dirAt(B[k],B[k+1]),Xx=L[k]-C0,Yy=L[k+1]-C1;P[k]=C0+(Xx*pc-Yy*ps)*sx;P[k+1]=C1+Xx*ps+Yy*pc}
