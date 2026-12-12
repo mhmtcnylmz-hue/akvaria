@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=280";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=281";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1482,7 +1482,8 @@ if(dirtC.style)dirtC.style.display="";if(dirtC.dom===0)ctx.drawImage(dirtC,0,0,W
 const n=Math.floor(d*70),al=.2+d*.35;for(let g=0;g<3;g++){ctx.fillStyle="rgba("+(90+g*14)+","+(84+g*8)+",30,"+al+")";ctx.beginPath();for(let i=g;i<n;i+=3){const z=(1+i%5)*(.6+d*.8),x=((i*137.5)%W+Math.sin(t*.3+i)*30+t*(3+i%4*2))%W,y=((i*263.7)%H+Math.sin(t*.5+i*1.7)*25+t*(2+i%3))%H;ctx.moveTo(x+z,y);ctx.arc(x,y,z,0,7)}ctx.fill()}
 }
 function drawStatus(t){
-ctx.textAlign="center";ctx.font="18px serif";state.fish.forEach(f=>{const x=f.x*W,y=f.y*H-48;const k=f.sick?"🤒":f.hunger<25?"🍽️":f.st&&STATUS[f.st]?STATUS[f.st][0]:"";if(k){const im=eimg(k);if(im){const h=24,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-h*.8,w,h)}else ctx.fillText(k,x,y)}else if(f.st&&STATUS[f.st])ctx.fillText(STATUS[f.st][0],x,y)});
+ctx.textAlign="center";ctx.font="18px serif";let nSt=0;state.fish.forEach(f=>{const x=f.x*W,y=f.y*H-48;const urg=f.sick||f.hunger<25;if(!urg&&f.st&&STATUS[f.st]){if(LITE&&++nSt>2)return}// sürüm 281: korku/kavga simgesi aynı anda en fazla 2 (hasta/aç simgeleri hep görünür)
+const k=f.sick?"🤒":f.hunger<25?"🍽️":f.st&&STATUS[f.st]?STATUS[f.st][0]:"";if(k){const im=eimg(k);if(im){const h=24,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-h*.8,w,h)}else ctx.fillText(k,x,y)}else if(f.st&&STATUS[f.st])ctx.fillText(STATUS[f.st][0],x,y)});
 drawDirt(t)
 }
 function numK(n){n=+n||0;const a=Math.abs(n),f=(v,u)=>(v>=100?Math.floor(v):Math.floor(v*10)/10).toLocaleString(LOC,{maximumFractionDigits:1})+u;if(a<1e5)return Math.floor(n).toLocaleString(LOC);if(a<1e6)return f(n/1e3,EN?"K":"B");if(a<1e9)return f(n/1e6,EN?"M":"Mn");return f(n/1e9,EN?"B":"Mr")}
@@ -2827,6 +2828,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:281,d:"12 Aralık 2026",t:["🪼 Parlayan denizanası yenilendi: yarı saydam, ince dalgalanan dokungaçlar, kasılınca yukarı itilip yavaşça süzülüyor, gündüz de parlıyor, etrafındaki ışık halkası dokunmanı hatırlatıyor","😰 Korku ve kavga simgeleri aynı anda en fazla 2 tane görünüyor (hasta ve aç simgeleri hep görünür)"]},
  {v:280,d:"12 Aralık 2026",t:["🌊 Yeni sade arka planlar: tatlı ve tuzlu su tankının ortası artık açık su, balıkların çok daha net görünüyor","🌿 Tank sade başlıyor, Tank Canlılığı ilerledikçe yosunlar, bitkiler ve mercanlarla doluyor","🪨 Özel dekorlar biraz küçüldü, zemin daha ferah","🖼️ Eski detaylı arka planı istersen Ayarlar → Grafik'ten geri açabilirsin"]},
  {v:279,d:"12 Aralık 2026",t:["🎨 Tank Canlılığı yeniden çizildi: dalgalanan gerçek yosunlar, tatlı suda Anubis, eğrelti ve yosun topları, tuzlu suda mercan yelpazeleri ve anemon","🌸 7. aşamada yosunların ucunda çiçekler ve polipler açar","🪼 Parlayan denizanası artık dokungaçları dalgalanan, şemsiyesi kasılıp açılan yeni hâliyle geliyor (mavi ve pembe)","🌱 Canlılık için yeni simge"]},
  {v:278,d:"9 Aralık 2026",t:["✨ Nadir ziyaretçi: tankından ara sıra parlayan bir denizanası süzülerek geçer, dokunup yakala! Altın, zümrüt ve canlılık verir","🏆 3 yeni başarım: Denizanası avcısı, Yeşeren tank, Canlı ekosistem"]},
