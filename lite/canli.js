@@ -23,14 +23,14 @@ function scene(w){if(C[w])return C[w];const r=rng(w==="salt"?913:417),P=PAL[w],S
  for(let i=0;i<26;i++)S.shoal.push({dx:(r()-.5)*.16,dy:(r()-.5)*.07,ph:r()*TAU});
  return C[w]=S}
 // yosunun omurgası: tabandan yukarı, her boğumda biraz daha eğilen bir çizgi
-function spine(x,W,H,s,t,seg){const hh=s.h*H;let px=x*W,py=H*.985,a=0;const pts=[[px,py,0]];
+function spine(x,W,H,s,t,seg){const hh=s.h*H*(W<H?.66:1);let px=x*W,py=H*.985,a=0;const pts=[[px,py,0]];
  for(let i=1;i<=seg;i++){const u=i/seg;a=Math.sin(t*s.sp+s.ph+u*2.2)*.32*u;px+=Math.sin(a)*hh/seg;py-=Math.cos(a)*hh/seg;pts.push([px,py,a])}return pts}
 // resmi omurga boyunca dilim dilim çizer (kıvrılan yosun)
 function bendImg(ctx,im,pts,ww,fl){const N=pts.length-1,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sh=ih/N;
  for(let k=0;k<N;k++){const p=pts[k],q=pts[k+1],len=Math.hypot(q[0]-p[0],q[1]-p[1]),an=Math.atan2(q[0]-p[0],p[1]-q[1]);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(an);if(fl)ctx.scale(-1,1);ctx.drawImage(im,0,ih-(k+1)*sh,iw,sh+.5,-ww/2,-len-.8,ww,len+1.6);ctx.restore()}}
 function drawWeeds(ctx,arr,W,H,t,P,w,n,low,bloom){const seg=low?5:9;
  for(const s of arr){const pts=spine(s.x,W,H,s,t,seg),im=img((w==="salt"?"ws":"wf")+s.im);
-  if(im){const ww=s.h*H*im.naturalWidth/im.naturalHeight*(w==="salt"?.85:1.1);bendImg(ctx,im,pts,ww,s.fl);if(n>.05){const d=dark(im);if(d){const a=ctx.globalAlpha;ctx.globalAlpha=a*n;bendImg(ctx,d,pts,ww,s.fl);ctx.globalAlpha=a}}
+  if(im){const ww=s.h*H*(W<H?.66:1)*im.naturalWidth/im.naturalHeight*(w==="salt"?.85:1.1);bendImg(ctx,im,pts,ww,s.fl);if(n>.05){const d=dark(im);if(d){const a=ctx.globalAlpha;ctx.globalAlpha=a*n;bendImg(ctx,d,pts,ww,s.fl);ctx.globalAlpha=a}}
    if(bloom&&s.bl>=0){const b=img("bl"+(s.bl+(w==="salt"?4:0)));if(b){const tp=pts[pts.length-1],pu=.9+.1*Math.sin(t*1.3+s.ph),bw=Math.max(12,ww*1.25)*pu,bh=bw*b.naturalHeight/b.naturalWidth;ctx.save();ctx.translate(tp[0],tp[1]);ctx.rotate(tp[2]);ctx.drawImage(b,-bw/2,-bh*.8,bw,bh);if(n>.05){const d=dark(b);if(d){ctx.globalAlpha*=n*.85;ctx.drawImage(d,-bw/2,-bh*.8,bw,bh)}}ctx.restore()}}
    continue}
   // resim yoksa: kodla çizilen kurdele
@@ -50,7 +50,7 @@ function draw(ctx,W,H,t,o){const st=o.st|0;if(st<1||!W||!H)return;const w=o.w===
  if(st>=5&&day>.05){ctx.globalCompositeOperation="lighter";for(let i=0;i<4;i++){const x0=W*(.18+i*.21)+Math.sin(t*.07+i*1.9)*W*.05,wd=W*(.05+.03*Math.sin(t*.11+i)),a=.13*day*(.6+.4*Math.sin(t*.23+i*2.3));const g=ctx.createLinearGradient(0,0,0,H*.9);g.addColorStop(0,"rgba(255,250,220,"+a+")");g.addColorStop(1,"rgba(255,250,220,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+wd,0);ctx.lineTo(x0+wd*2.4+W*.12,H*.9);ctx.lineTo(x0+W*.12,H*.9);ctx.closePath();ctx.fill()}ctx.globalCompositeOperation="source-over"}
  // 4: zeminde bitki demetleri (tatlı su) / mercan yelpazeleri ve anemon (tuzlu su); tabandan hafifçe salınır
  if(st>=4){for(const f of S.fans){const im=img((w==="salt"?"fs":"pf")+f.im),sk=Math.sin(t*.5+f.ph)*.035;ctx.save();ctx.translate(f.x*W,H*.925);ctx.transform(1,0,sk,1,0,0);
-  if(im){const hh=f.h*H,ww=hh*im.naturalWidth/im.naturalHeight;if(f.fl)ctx.scale(-1,1);ctx.globalAlpha=.95;ctx.drawImage(im,-ww/2,-hh,ww,hh);if(n>.05){const d=dark(im);if(d){ctx.globalAlpha=.95*n;ctx.drawImage(d,-ww/2,-hh,ww,hh)}}}
+  if(im){const hh=f.h*H*(W<H?.78:1),ww=hh*im.naturalWidth/im.naturalHeight;if(f.fl)ctx.scale(-1,1);ctx.globalAlpha=.95;ctx.drawImage(im,-ww/2,-hh,ww,hh);if(n>.05){const d=dark(im);if(d){ctx.globalAlpha=.95*n;ctx.drawImage(d,-ww/2,-hh,ww,hh)}}}
   else{const sz=Math.round(Math.min(256,H*.22)),hh=f.h*H*1.2;ctx.globalAlpha=.8*(1-.45*n);ctx.drawImage(fanImg(f,P,w,sz),-hh/2,-hh,hh,hh)}ctx.restore()}ctx.globalAlpha=1}
  // 2 ve 4: yosun kümeleri (sol, sonra sağ); 7: uçlarında çiçek/polip
  ctx.globalAlpha=.97;if(st>=2)drawWeeds(ctx,S.L,W,H,t,P,w,n,low,st>=7);if(st>=4)drawWeeds(ctx,S.R,W,H,t,P,w,n,low,st>=7);ctx.globalAlpha=1;
