@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=284";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=285";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1789,13 +1789,14 @@ const GX=mu==='glitch'?glitchSt(f,t,w):null;if(GX)glPx(f,t);if(GX&&GX.hide)retur
 depthStep(f,t);ctx.save();ctx.translate(f.x*W,f.y*H+Math.sin(t*1.4+f.phase)*(2+3*(1-sn))*(1-tpk));if(GX&&GX.tel)ctx.translate(GX.tel[0],GX.tel[1]);if(f.zd>.01){const ds=1-.3*f.zd;ctx.scale(ds,ds)}
 // Lite: parçalı (hareketli yüzgeçli) çizim; parçası olan tür ve mutasyonlarda (normal ve albino) tek resmin yerine geçer (lite/parca.js)
 if(LITE&&window.AKVP&&!GX&&!tpk&&(!hybOf(f)||hi)&&!state.lowGfx&&!(state.admOff||{}).bend){const pk=AKVP.key(s.id,mu,hybOf(f));if(pk&&AKVP.ready(pk)){const sg=(f.fs==null?f.dir||1:f.fs)>=0?1:-1,M=mu?MUTS[mu]:null,hc=M?{c:M.glow,b:M.blur,k:mu}:(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
- if(hc&&hc.c&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*1.6*hw/190);if(H0){const k=w/hw;ctx.save();ctx.globalAlpha=.75+.25*Math.sin(t*2+f.phase);ctx.scale(sg,1);ctx.rotate(f.ang||0);ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);ctx.restore()}}
+ // sürüm 285: Lite'ta mutasyon halesi ince ve soluk (eskiden büyük yüzgeçli balıkların arkasında disk gibi, transparan balıkta sis gibi görünüyordu)
+ if(hc&&hc.c&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,"L"+hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*.75*hw/190);if(H0){const k=w/hw;ctx.save();ctx.globalAlpha=(.3+.1*Math.sin(t*2+f.phase))*(mu==="transparent"?.5:1);ctx.scale(sg,1);ctx.rotate(f.ang||0);ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);ctx.restore()}}
  if(AKVP.draw(ctx,f,pk)){ctx.scale(sg,1);ctx.rotate(f.ang||0);const MO=mouthOf(f),mt=ctx.getTransform(),ki=1/K,lx=-w/2+MO[0]*w,ly=-h/2+MO[1]*h,gx=lx-.3*w;f._mx=(mt.a*lx+mt.c*ly+mt.e)*ki;f._my=(mt.b*lx+mt.d*ly+mt.f)*ki;f._gx=(mt.a*gx+mt.c*ly+mt.e)*ki;f._gy=(mt.b*gx+mt.d*ly+mt.f)*ki;ctx.restore();return}}}
 const gk=f.gulp>0?Math.sin(Math.PI*(1-f.gulp/.24)):0;ctx.scale((hswUse(f)?(fs>=0?1:-1):fs>=0?Math.max(.4,fs):Math.min(-.4,fs))*(1+SWIM.stretch*.4*sn)*(1-.07*gk),(1+SWIM.turn*turn)*(1+.06*gk));
 ctx.rotate((f.ang||0)+Math.sin(tp+1.9)*(SWIM.roll*.35+SWIM.roll*sn)*(SWP[f.type]||SWP.clown)[3]);
 // sürüm 124: derin okyanus balıklarına eklenen mavi hale kaldırıldı; parlak (Nadir) balıklar her tankta eskisi gibi altın haleyle görünür
 const M=mu?MUTS[mu]:null,hc=state.lowGfx||mu==="glitch"?null:M?(hybOf(f)?{c:MUTS[f.hyb].glow,b:M.blur,k:"h"+mu+f.hyb}:{c:M.glow,b:M.blur,k:mu}):(f.rarity==="Nadir"?{c:"#ffe46b",b:14,k:"rare"}:null);
-if(hc&&tpk<.5&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*1.6*hw/190);if(H0){const k=w/hw,pu=(.75+.25*Math.sin(t*2+f.phase))*(mu==="transparent"?.45:1);ctx.globalAlpha=pu;const hz=hswUse(f);if(hz){ctx.save();ctx.scale(Math.max(.4,Math.abs(fs)),1)}ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);if(hz)ctx.restore();ctx.globalAlpha=1}}
+if(hc&&tpk<.5&&LQ<2){const hs=lodImg(im,w*K*.6),hw=hs.naturalWidth||hs.width,H0=halo(hs,(LITE?"L":"")+hc.k+"_"+s.id+"_"+hw,hc.c,hc.b*(LITE?.75:1.6)*hw/190);if(H0){const k=w/hw,pu=(LITE?.3+.1*Math.sin(t*2+f.phase):.75+.25*Math.sin(t*2+f.phase))*(mu==="transparent"?LITE?.5:.45:1);ctx.globalAlpha=pu;const hz=hswUse(f);if(hz){ctx.save();ctx.scale(Math.max(.4,Math.abs(fs)),1)}ctx.drawImage(H0.cv,-w/2-H0.pad*k,-h/2-H0.pad*k,H0.cv.width*k,H0.cv.height*k);if(hz)ctx.restore();ctx.globalAlpha=1}}
 const GL=mu==="glitch",src0=lodImg(im,w*K*(1-.5*(f.zd||0))),LT=litOn(),src=GL?src0:eyeTex(f,im,DFX?deepTex(src0):LT?litTex(src0):src0,w),N=s.sl?(state.lowGfx?10:s.sl):state.lowGfx?(w<90?4:5):(w<70?6:w<110?8:10),iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,sw=iw/N,dw=w/N,P=SWP[f.type]||SWP.clown,amp=Math.min(w*(SWIM.rest+SWIM.amp*sn)*P[0]*Math.pow(90/w,.15),h*(.34+.1*sn)),ov=1.2;
 const Ycf=fx=>{const u=1-fx;return Math.sin(tp-u*SWIM.wave*P[4])*amp*Math.pow(u,P[2])};
 const HSW1=hswUse(f),VEF=HSW1&&!GX&&mu!=="glitch"&&veOn()&&VE().handles(f.type),drawS=(img,ox,oy,ww,live)=>HSW1?((VEF&&veFish(f,img,ox,oy,ww||w,h,src))||hswDraw(f,img,ox,oy,ww||w,h,src)):bendDraw(f,img,ox,oy,ww||w,h,N,tp,amp,P,live),Yc2=HSW1?fx=>hswLocal(f,fx,.5,w,h)[1]:Ycf,fpt=(fx,fy)=>HSW1?hswLocal(f,fx,fy,w,h):[-w/2+fx*w,-h/2+fy*h+Ycf(fx)];
@@ -2840,6 +2841,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:285,d:"13 Aralık 2026",t:["✨ Mutasyonlu balıkların arkasındaki parlama inceldi ve soluklaştı: büyük yüzgeçli balıkların arkasında disk, transparan balıkların çevresinde sis gibi görünmüyor"]},
  {v:284,d:"13 Aralık 2026",t:["🐟 Sade arka planlarda daha iyi görünsünler diye bütün balıklar %15 büyüdü"]},
  {v:283,d:"13 Aralık 2026",t:["🌅 Gerçek gün ışığı: tank güneşin o anki yüksekliğine göre yavaş yavaş kararıp aydınlanıyor, mevsime göre de değişiyor (kışın erken, yazın geç kararır)","🧡 Akşamüstü yüzeyden turuncu, sabah pembe bir ışık süzülüyor; tam karanlık güneş battıktan sonra geliyor"]},
  {v:282,d:"13 Aralık 2026",t:["🐠 Sürü balıkları artık tek bir yumak olmuyor: aynı türden balıklar birbirine çarpmadan, aralıklı gruplar hâlinde yüzüyor"]},
