@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=281";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=282";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -2321,7 +2321,7 @@ const deep=(food&&food.ph==="floor")||f.act==="forage",by1e=deep?Math.max(by1,FL
 // komşular: ayrılma + (uygun türlerde) sürü uyumu/merkezleme
 let cand=fs;if(G){cand=[];const cx=(x/170)|0,cy=(y/170)|0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=G.get(cx+i+(cy+j)*10);if(a)for(const o of a)cand.push(o)}}
 let sx=0,sy=0,cx2=0,cy2=0,mvx=0,mvy=0,c=0;
-for(const o of cand){if(o===f)continue;const ox=o.x*W-x,oy=o.y*H-y,d=Math.hypot(ox,oy);if(d>170||d<.01)continue;const de=Math.hypot(ox,oy*1.6),R=Math.min(170,(fw+fishW(o))*(food?.3:.42)+4);if(de<R){const k=(1-de/R)*(food?Math.min(2,Math.max(.5,fishW(o)/fw)):1);sx-=ox/d*k;sy-=oy/d*k*1.3}
+for(const o of cand){if(o===f)continue;const ox=o.x*W-x,oy=o.y*H-y,d=Math.hypot(ox,oy);if(d>170||d<.01)continue;const sm=!food&&p[4]&&o.type===f.type,de=Math.hypot(ox,oy*1.6),R=Math.min(170,(fw+fishW(o))*(food?.3:sm?.62:.42)+4);if(de<R){const k=(1-de/R)*(food?Math.min(2,Math.max(.5,fishW(o)/fw)):sm?1.9:1);/* sürüm 282: sürü balıkları birbirinden daha uzak durur (yumak olmasınlar) */sx-=ox/d*k;sy-=oy/d*k*1.3}
 if(p[4]&&o.type===f.type){cx2+=ox;cy2+=oy;mvx+=o.vx;mvy+=o.vy;c++}}
 if(f.type==="betta"||f.type==="gold"||SMALL.includes(f.type)){let bd=1e9,bx=0,by=0;for(const o of fs){if(o===f)continue;const ox=o.x*W-x,oy=o.y*H-y,d=Math.hypot(ox,oy)||1;
 if(f.type==="betta"&&o.type==="betta"&&d<300&&d>sz*2.2){ax+=ox/d*A*.7;ay+=oy/d*A*.5}
@@ -2330,7 +2330,7 @@ else if(f.type==="gold"&&SMALL.includes(o.type)&&d<220&&d<bd){bd=d;bx=ox/d;by=oy
 if(bd<1e9&&!food){ax+=bx*A*.35;ay+=by*A*.25}}
 let dvx=dx/dist*want-f.vx,dvy=dy/dist*want*(food||deep||f.act==="air"?1:.6)+(food&&food.ph==="sink"?food.vy:0)-f.vy;const dl=Math.hypot(dvx,dvy)||1,m=Math.min(dl*3,A*bm*(bm>1?1.4:1))*(c&&!food?.6:1);ax+=dvx/dl*m;ay+=dvy/dl*m;
 const sk=f.act==="air"?.3:1;ax+=sx*A*(sl?3.4:1.6)*sk;ay+=sy*A*(sl?3.4:1.6)*sk;
-if(c){ax+=cx2/c/170*A*.95+(mvx/c-f.vx)*1.15;ay+=cy2/c/170*A*.75+(mvy/c-f.vy)*1.1}
+if(c){const ck=c>4?4/c:1;ax+=cx2/c/170*A*.55*ck+(mvx/c-f.vx)*1.15;ay+=cy2/c/170*A*.42*ck+(mvy/c-f.vy)*1.1}
 // duvarlar ve dekorlar
 const M=60;if(x<bx0+M)ax+=(bx0+M-x)/M*A*1.2;else if(x>bx1-M)ax-=(x-bx1+M)/M*A*1.2;if(y<by0e+M)ay+=(by0e+M-y)/M*A*1.2*(by0e<by0?.3:1);else if(y>by1e-M)ay-=(y-by1e+M)/M*A*1.2;
 for(const o of obs){const ox=x-o[0],oy=y-o[1],d=Math.hypot(ox,oy)||1,R=o[2]+sz*.9;if(d<R){const k=1-d/R;ax+=ox/d*k*A*2.2;ay+=oy/d*k*A*2.2-k*A*.5}}
@@ -2828,6 +2828,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:282,d:"13 Aralık 2026",t:["🐠 Sürü balıkları artık tek bir yumak olmuyor: aynı türden balıklar birbirine çarpmadan, aralıklı gruplar hâlinde yüzüyor"]},
  {v:281,d:"12 Aralık 2026",t:["🪼 Parlayan denizanası yenilendi: yarı saydam, ince dalgalanan dokungaçlar, kasılınca yukarı itilip yavaşça süzülüyor, gündüz de parlıyor, etrafındaki ışık halkası dokunmanı hatırlatıyor","😰 Korku ve kavga simgeleri aynı anda en fazla 2 tane görünüyor (hasta ve aç simgeleri hep görünür)"]},
  {v:280,d:"12 Aralık 2026",t:["🌊 Yeni sade arka planlar: tatlı ve tuzlu su tankının ortası artık açık su, balıkların çok daha net görünüyor","🌿 Tank sade başlıyor, Tank Canlılığı ilerledikçe yosunlar, bitkiler ve mercanlarla doluyor","🪨 Özel dekorlar biraz küçüldü, zemin daha ferah","🖼️ Eski detaylı arka planı istersen Ayarlar → Grafik'ten geri açabilirsin"]},
  {v:279,d:"12 Aralık 2026",t:["🎨 Tank Canlılığı yeniden çizildi: dalgalanan gerçek yosunlar, tatlı suda Anubis, eğrelti ve yosun topları, tuzlu suda mercan yelpazeleri ve anemon","🌸 7. aşamada yosunların ucunda çiçekler ve polipler açar","🪼 Parlayan denizanası artık dokungaçları dalgalanan, şemsiyesi kasılıp açılan yeni hâliyle geliyor (mavi ve pembe)","🌱 Canlılık için yeni simge"]},
