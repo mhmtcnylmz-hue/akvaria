@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=289";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=290";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -2844,7 +2844,8 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
- {v:289,d:"13 Aralık 2026",t:["🌿 Zemin bitkileri artık dekorların önünde: dekorlar bitkilerin üstüne binmiyor","🌍 İngilizce sürümde kalan Türkçe yazılar çevrildi"]},
+ {v:290,d:"13 Aralık 2026",t:["🔒 Gizlilik Politikası sayfası eklendi: Ayarlar'dan ve açılış ekranından açılır"]},
+ {v:289,d:"13 Aralık 2026",t:["🌿 Zemin bitkileri dekorların arasındaki boşluklara yerleşiyor: dekorlar bitkilerin üstüne binmiyor","🌍 İngilizce sürümde kalan Türkçe yazılar çevrildi"]},
  {v:288,d:"13 Aralık 2026",t:["🎬 Açılış ekranındaki balıklar bulanık ve soluk, arka planın parçası gibi"]},
  {v:287,d:"13 Aralık 2026",t:["🎬 Yeni açılış ekranı: arkada gerçek tank (saate göre gündüz ya da gece), yüzen balıklar, yükleme çubuğunda yüzen palyaço balığı","💡 İpuçları güncellendi: Tank Canlılığı, denizanası, ilaç, gün ışığı, siparişler ve daha fazlası"]},
  {v:286,d:"13 Aralık 2026",t:["💊 İlaç artık balığı hemen toparlıyor (sağlık en az %80) ve 30 dakika hastalanmasını önlüyor","❤️ Sağlık 4 kat hızlı doluyor (%40'tan %100'e yaklaşık 10 dakika)","🏠 Sen oyunda yokken balıklar yeni hastalık kapmıyor; döndüğünde su kirliyse temizlemeye vaktin oluyor","🪙 Sağlığın satış fiyatına etkisi azaldı"]},
@@ -2897,7 +2898,8 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
-289:["🌿 Floor plants now stand in front of decorations, so decorations no longer sit on top of them","🌍 Leftover Turkish text in the English version was translated"],
+290:["🔒 Added a Privacy Policy page: open it from Settings or the loading screen"],
+289:["🌿 Floor plants now settle in the gaps between decorations, so decorations no longer sit on top of them","🌍 Leftover Turkish text in the English version was translated"],
 288:["🎬 The fish on the loading screen are now soft and blurry, like part of the background"],
 287:["🎬 New loading screen: a real tank in the back (day or night by the clock), swimming fish, a clownfish riding the loading bar","💡 Updated tips: Tank Vitality, jellyfish, medicine, daylight, orders and more"],
 286:["💊 Medicine now heals fish right away (at least 80% health) and protects them from sickness for 30 minutes","❤️ Health refills 4× faster (40% to 100% in about 10 minutes)","🏠 Fish no longer catch new sickness while you are away; if the water is dirty when you return, you have time to clean it","🪙 Health affects the sell price less"],
