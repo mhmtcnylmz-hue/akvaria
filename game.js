@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=293";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=294";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -1371,7 +1371,7 @@ function dkFx(it,b,t,nf,dp,i){const g=it.gc,col="rgba("+g[0]+","+g[1]+","+g[2]+"
 // ---------- dekorasyon menüsü
 function dkTanks(){return DKTANKS}
 function renderDk(){const box=$("dkBox");if(!box)return;if(!DKV.tank||!dkOK(DKV.tank))DKV.tank=dkOK(state.tank)?state.tank:"fresh";const k=DKV.tank,T=TANKS[k],own=hasTank(k),E=dkEff(k),A=dkAct(k),now=Date.now();let h="";
- h+='<div class="dk-tabs">'+DKTANKS.map(t=>{const o=hasTank(t),n=dkAct(t).length,lg=dkAct(t).some(d=>DKI[d.id].t==="l");return'<button class="dk-tab'+(t===k?" on":"")+'" data-dkt="'+t+'"><span>'+tankIco(TANKS[t])+'</span><b>'+TANKS[t].name+(lg?" 👑":"")+'</b><small>'+(o?n+"/"+DKSLOT:"🔒 Sv "+(TANKS[t].lv||1))+"</small></button>"}).join("")+"</div>";
+ h+='<div class="dk-tabs">'+DKTANKS.filter(t=>!LITE||t==="fresh"||t==="salt").map(t=>{/* sürüm 294: Lite'ta sadece tatlı ve tuzlu su */const o=hasTank(t),n=dkAct(t).length,lg=dkAct(t).some(d=>DKI[d.id].t==="l");return'<button class="dk-tab'+(t===k?" on":"")+'" data-dkt="'+t+'"><span>'+tankIco(TANKS[t])+'</span><b>'+TANKS[t].name+(lg?" 👑":"")+'</b><small>'+(o?n+"/"+DKSLOT:"🔒 Sv "+(TANKS[t].lv||1))+"</small></button>"}).join("")+"</div>";
  if(!own)h+='<p class="note dk-lock">🔒 '+(EN?"The "+T.name+" tank isn't unlocked yet. You can browse its decorations, but unlock the tank to buy them.":T.name+" tankı henüz açık değil. Dekorlarına göz atabilirsin, almak için önce tankı aç.")+"</p>";
  else{h+='<div class="dk-eff"><div class="dk-effh"><b>Bu tanktaki etkiler</b><small>tavanlar ekonomiyi korur</small></div>';const keys=Object.keys(DKE).filter(e=>e==="inc"||(e==="mut"?E.raw.mut>1:E.raw[e]>0));
   h+=keys.map(e=>{const D=DKE[e],v=e==="mut"?E.mut:E[e],raw=E.raw[e],cap=D[2],fr=e==="mut"?(v-1)/(cap-1):v/cap,full=e==="mut"?raw>=cap:raw>=cap-1e-9;return'<div class="dk-bar'+(full?" full":"")+'"><span>'+D[0]+" "+D[1]+'</span><i><em style="width:'+Math.round(Math.min(1,fr)*100)+'%"></em></i><b>'+(e==="mut"?"×"+String(+v.toFixed(2)).replace(".",","):e==="rare"?"+"+String(+(v*100).toFixed(1)).replace(".",","):(D[3]==="-"?"-":"+")+"%"+Math.round(v*100))+'<small> / '+(e==="mut"?"×"+String(cap).replace(".",","):e==="rare"?"+3":"%"+Math.round(cap*100))+"</small></b></div>"}).join("");
@@ -2483,7 +2483,7 @@ function upgradeCap(){const c=capInfo();if(!c){notify("Koleksiyon tankının kap
 const THEMES=[{id:"none",n:"Doğal",p:0,f:""},{id:"tropic",n:"Tropik",p:300,f:"saturate(1.65) brightness(1.06) contrast(1.05)"},{id:"deep",n:"Derin mavi",p:600,f:"hue-rotate(28deg) brightness(.78) saturate(1.35)"},{id:"emerald",n:"Zümrüt",p:900,f:"hue-rotate(-42deg) saturate(1.35)"},{id:"sunset",n:"Gün batımı",p:1500,f:"sepia(.55) hue-rotate(-28deg) saturate(1.7) brightness(1.02)"},{id:"pearl",n:"İnci",p:0,g:15,f:"saturate(.7) brightness(1.12) contrast(1.05) hue-rotate(-8deg)"},{id:"biolum",n:"Biyolüminesan",p:0,g:30,f:"hue-rotate(60deg) saturate(1.6) brightness(.82) contrast(1.15)"}];
 let curTF=null,bgOffC=false;
 function themeF(){const t=THEMES.find(x=>x.id===state.theme);return t?t.f:""}
-function renderThemes(){const e=$("themes");if(!e)return;const own=state.themes||[];e.innerHTML=THEMES.map(t=>{const has=(t.p===0&&!t.g)||own.includes(t.id),cur=(state.theme||"none")===t.id;return '<div class="thm'+(cur?" cur":"")+'"><i style="filter:'+(t.f||"none")+'"></i><b>'+t.n+'</b>'+(cur?'<small>Kullanılıyor</small>':has?'<button class="sm" data-theme="'+t.id+'">Uygula</button>':(t.g?'<button class="sm gbtn" data-theme="'+t.id+'"'+(state.gems<t.g?" disabled":"")+'>'+t.g+' 💎</button>':'<button class="sm" data-theme="'+t.id+'"'+(state.coins<t.p?" disabled":"")+'>'+t.p+' 🪙</button>'))+'</div>'}).join("")}
+function renderThemes(){const e=$("themes");if(!e)return;const own=state.themes||[];e.innerHTML=THEMES.filter(t=>!(LITE&&t.id==="biolum"&&state.theme!=="biolum")).map(t=>{const has=(t.p===0&&!t.g)||own.includes(t.id),cur=(state.theme||"none")===t.id;return '<div class="thm'+(cur?" cur":"")+'"><i style="filter:'+(t.f||"none")+'"></i><b>'+t.n+'</b>'+(cur?'<small>Kullanılıyor</small>':has?'<button class="sm" data-theme="'+t.id+'">Uygula</button>':(t.g?'<button class="sm gbtn" data-theme="'+t.id+'"'+(state.gems<t.g?" disabled":"")+'>'+t.g+' 💎</button>':'<button class="sm" data-theme="'+t.id+'"'+(state.coins<t.p?" disabled":"")+'>'+t.p+' 🪙</button>'))+'</div>'}).join("")}
 function pickTheme(id){const t=THEMES.find(x=>x.id===id);if(!t)return;if(!state.themes)state.themes=[];if(t.g&&!state.themes.includes(id)){if(state.gems<t.g){sfx("error");notify("Yeterli zümrüt yok 💎");return}state.gems-=t.g;state.themes.push(id);sfx("unlock");notify("🎨 "+t.n+" teması alındı!")}if(t.p>0&&!state.themes.includes(id)){if(state.coins<t.p){sfx("error");return}state.coins-=t.p;state.themes.push(id);sfx("unlock");notify("🎨 "+t.n+" teması alındı!")}state.theme=id;renderUI();save(true)}
 function bookAll(id){return MUTL.filter(m=>state.mutsFound.includes(m+"_"+id)).length}
 function bookN(id){return["albino","transparent","melanistic"].filter(m=>state.mutsFound.includes(m+"_"+id)).length}
@@ -2867,6 +2867,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:294,d:"13 Aralık 2026",t:["🎨 Dekor mağazası düzenlendi: Lite'ta olmayan tankların sekmeleri kaldırıldı"]},
  {v:292,d:"13 Aralık 2026",t:["🌍 İngilizce sürümde görev ve başarım ödül düğmeleri artık \"Claim\" yazıyor"]},
  {v:291,d:"13 Aralık 2026",t:["📱 Dik ekranda balıklar ekrana göre küçüldü: tank daha ferah"]},
  {v:290,d:"13 Aralık 2026",t:["🔒 Gizlilik Politikası sayfası eklendi: Ayarlar'dan ve açılış ekranından açılır"]},
@@ -2923,6 +2924,7 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
+294:["🎨 Decoration shop cleaned up: tabs for tanks that aren't in Lite were removed"],
 292:["🌍 Quest and achievement reward buttons now say \"Claim\" instead of \"Buy\""],
 291:["📱 In portrait mode fish are now smaller to fit the narrower tank, so it feels roomier"],
 290:["🔒 Added a Privacy Policy page: open it from Settings or the loading screen"],
