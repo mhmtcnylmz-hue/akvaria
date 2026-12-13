@@ -48,8 +48,8 @@ function draw(ctx,W,H,t,o){const st=o.st|0;if(st<1||!W||!H)return;const w=o.w===
  if(st>=8&&!low){const per=46,ph=(t%per)/per;if(ph<.45){const u=ph/.45,cx=-.15*W+u*1.3*W,cy=H*(.3+.06*Math.sin(t*.2));ctx.fillStyle=n>.5?"rgba(150,220,255,.25)":"rgba(10,40,60,.26)";const s=Math.max(3,W/260);for(const f of S.shoal){const x=cx+f.dx*W+Math.sin(t*2+f.ph)*3,y=cy+f.dy*H+Math.cos(t*1.6+f.ph)*2;ctx.beginPath();ctx.ellipse(x,y,s*1.6,s*.6,0,0,TAU);ctx.moveTo(x-s*1.4,y);ctx.lineTo(x-s*2.5,y-s*.7);ctx.lineTo(x-s*2.5,y+s*.7);ctx.fill()}}}
  // 5: ışık huzmeleri (gündüz)
  if(st>=5&&day>.05){ctx.globalCompositeOperation="lighter";for(let i=0;i<4;i++){const x0=W*(.18+i*.21)+Math.sin(t*.07+i*1.9)*W*.05,wd=W*(.05+.03*Math.sin(t*.11+i)),a=.13*day*(.6+.4*Math.sin(t*.23+i*2.3));const g=ctx.createLinearGradient(0,0,0,H*.9);g.addColorStop(0,"rgba(255,250,220,"+a+")");g.addColorStop(1,"rgba(255,250,220,0)");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+wd,0);ctx.lineTo(x0+wd*2.4+W*.12,H*.9);ctx.lineTo(x0+W*.12,H*.9);ctx.closePath();ctx.fill()}ctx.globalCompositeOperation="source-over"}
- // 4: zeminde bitki demetleri (tatlı su) / mercan yelpazeleri ve anemon (tuzlu su); tabandan hafifçe salınır
- if(st>=4){for(const f of S.fans){const im=img((w==="salt"?"fs":"pf")+f.im),sk=Math.sin(t*.5+f.ph)*.035;ctx.save();ctx.translate(f.x*W,H*.925);ctx.transform(1,0,sk,1,0,0);
+ // 4: zeminde bitki demetleri: sürüm 289'dan beri dekorların önünde ayrı çizilir (fans)
+ if(st>=4&&!o.nf){for(const f of S.fans){const im=img((w==="salt"?"fs":"pf")+f.im),sk=Math.sin(t*.5+f.ph)*.035;ctx.save();ctx.translate(f.x*W,H*.925);ctx.transform(1,0,sk,1,0,0);
   if(im){const hh=f.h*H*(W<H?.78:1),ww=hh*im.naturalWidth/im.naturalHeight;if(f.fl)ctx.scale(-1,1);ctx.globalAlpha=.95;ctx.drawImage(im,-ww/2,-hh,ww,hh);if(n>.05){const d=dark(im);if(d){ctx.globalAlpha=.95*n;ctx.drawImage(d,-ww/2,-hh,ww,hh)}}}
   else{const sz=Math.round(Math.min(256,H*.22)),hh=f.h*H*1.2;ctx.globalAlpha=.8*(1-.45*n);ctx.drawImage(fanImg(f,P,w,sz),-hh/2,-hh,hh,hh)}ctx.restore()}ctx.globalAlpha=1}
  // 2 ve 4: yosun kümeleri (sol, sonra sağ); 7: uçlarında çiçek/polip
@@ -61,6 +61,14 @@ function draw(ctx,W,H,t,o){const st=o.st|0;if(st<1||!W||!H)return;const w=o.w===
  // 6: parlayan plankton (gece belirgin)
  if(st>=6){ctx.globalCompositeOperation="lighter";const a0=.35+.65*n;for(const p of S.pl){const x=(p.x+.03*Math.sin(t*p.v+p.ph))*W,y=(p.y+.02*Math.cos(t*p.v*1.3+p.ph))*H,pu=.5+.5*Math.sin(t*1.7+p.ph*3),r=p.s*Math.max(2,W/360)*(1+pu);ctx.globalAlpha=a0*(.35+.65*pu);const g=ctx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,P.glow);g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(x-r*3,y-r*3,r*6,r*6)}ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over"}
  ctx.restore()}
+// sürüm 289: zemin bitkileri dekorların önünde (dekorlar bitkilerin üstüne binmesin); oyun bunu dekorlardan hemen sonra çağırır
+// o.occ: dekorların kapladığı yatay aralıklar (px). Bitki önce kendi yerinde, olmazsa en yakın boşlukta durur; boşluk yoksa o bitki çizilmez.
+function fans(ctx,W,H,t,o){const st=o.st|0;if(st<4||!W||!H)return;const w=o.w==="salt"?"salt":"fresh",P=PAL[w],S=scene(w),n=Math.max(0,Math.min(1,o.n||0)),occ=(o.occ||[]).slice(),hit=(a,b)=>occ.some(r=>a<r[1]&&b>r[0]);ctx.save();
+ for(const f of S.fans){const im=img((w==="salt"?"fs":"pf")+f.im),sk=Math.sin(t*.5+f.ph)*.035;
+  let fx=f.x*W;if(occ.length){const hh0=f.h*H*(W<H?.78:1),ww0=im?hh0*im.naturalWidth/im.naturalHeight:hh0,hw=ww0*.38;let ok=null;for(let k=0;k<=24&&ok==null;k++)for(const sg of k?[1,-1]:[1]){const x=fx+sg*k*W*.01;if(x-hw<W*.01||x+hw>W*.99)continue;if(!hit(x-hw,x+hw)){ok=x;break}}if(ok==null)continue;fx=ok;occ.push([fx-hw*.7,fx+hw*.7])}
+  ctx.save();ctx.translate(fx,H*.925);ctx.transform(1,0,sk,1,0,0);
+  if(im){const hh=f.h*H*(W<H?.78:1),ww=hh*im.naturalWidth/im.naturalHeight;if(f.fl)ctx.scale(-1,1);ctx.globalAlpha=.95;ctx.drawImage(im,-ww/2,-hh,ww,hh);if(n>.05){const d=dark(im);if(d){ctx.globalAlpha=.95*n;ctx.drawImage(d,-ww/2,-hh,ww,hh)}}}
+  else{const sz=Math.round(Math.min(256,H*.22)),hh=f.h*H*1.2;ctx.globalAlpha=.8*(1-.45*n);ctx.drawImage(fanImg(f,P,w,sz),-hh/2,-hh,hh,hh)}ctx.restore()}ctx.restore()}
 let burst=null;function celebrate(){burst={t0:performance.now()}}
 // nadir ziyaretçi: parlayan denizanası; ekranı 26 sn'de yavaşça geçer, dokununca kaybolur (ödülü oyun verir)
 let V=null,pop=null;
@@ -89,5 +97,5 @@ function drawV(ctx,W,H){const v=vPos(W,H);if(v){const t=performance.now()/1000,R
  ctx.restore()}
  if(pop){const a=(performance.now()-pop.t0)/1000;if(a>1.2)pop=null;else{ctx.save();ctx.globalCompositeOperation="lighter";for(let i=0;i<18;i++){const an=i/18*TAU,d=a*90;ctx.globalAlpha=1-a/1.2;ctx.fillStyle=i%2?pop.c:"#fff6c0";ctx.beginPath();ctx.arc(pop.x+Math.cos(an)*d,pop.y+Math.sin(an)*d,3,0,TAU);ctx.fill()}ctx.restore()}}}
 function fx(ctx,W,H){try{drawV(ctx,W,H)}catch(e){}if(!burst)return;const a=(performance.now()-burst.t0)/1000;if(a>2.4){burst=null;return}ctx.save();ctx.globalCompositeOperation="lighter";const r=rng(77);for(let i=0;i<60;i++){const x=r()*W,sp=.25+r()*.5,y=H-(a*sp*H),s=1.5+r()*3;ctx.globalAlpha=Math.max(0,1-a/2.4)*(.5+.5*Math.sin(a*8+i));ctx.fillStyle=i%3?"#bfffe0":"#fff3b0";ctx.beginPath();ctx.arc(x+Math.sin(a*3+i)*8,y,s,0,TAU);ctx.fill()}ctx.restore()}
-window.AKVCAN={draw,celebrate,fx,spawnV,hitV,vp:()=>V};
+window.AKVCAN={draw,fans,celebrate,fx,spawnV,hitV,vp:()=>V};
 })();
