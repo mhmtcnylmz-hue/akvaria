@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=285";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=286";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -878,7 +878,7 @@ function lvGems(l){return l%5===0?5:2}
 function addXP(n,raw){if(state.level>=MAXLV){state.level=MAXLV;state.xp=Math.min(state.xp,xpNeed(MAXLV)-1);return}const g=n*(raw?1:xpLvK())*(pk("ruins")?1.1:1)*(1+dkEff(state.tank).xp)*critXPK()*LX("xpX");state.xp+=Math.round(raw?g:g*xpDayK(g));const l0=state.level;while(state.level<MAXLV&&state.xp>=xpNeed(state.level)){state.xp-=xpNeed(state.level);state.level++;state.coins+=lvCoins(state.level);state.gems+=lvGems(state.level)}if(state.level>=MAXLV)state.xp=Math.min(state.xp,xpNeed(MAXLV)-1);if(state.level>l0){showLevelUp(state.level,lvSum(l0,state.level),gemSum(l0,state.level));checkAch()}renderUI();save(true)}
 function ageFactor(f){return Math.min(.92,.31+f.age*.75)}
 function mkt(id){return state.market[id]||1}
-function saleValue(f){return Math.round(getSpecies(f.type).price*ageFactor(f)*mkt(f.type)*(.3+.7*f.health/100)*(f.rarity==="Nadir"?3:1)*(f.gift?1:mutMult(f))*(1+(f.sizeGrowth||0))*SIZES[szOf(f)].v*(ev("harvest")?1.15:1)*deepEvK(f)*(1+dkEff(dkTankOf(f)).sell)*LX("sellX"))}
+function saleValue(f){return Math.round(getSpecies(f.type).price*ageFactor(f)*mkt(f.type)*(LITE?.6+.4*f.health/100:.3+.7*f.health/100)*(f.rarity==="Nadir"?3:1)*(f.gift?1:mutMult(f))*(1+(f.sizeGrowth||0))*SIZES[szOf(f)].v*(ev("harvest")?1.15:1)*deepEvK(f)*(1+dkEff(dkTankOf(f)).sell)*LX("sellX"))}
 const MATURE=.95;
 function growHours(s){return s.grow||1+s.price/60}
 function incomeRate(s){return s.price*.045/3600}
@@ -894,8 +894,9 @@ const wrong=!isColl(state.tank)&&WATER[f.type]!==tw(state.tank),fight=f.type==="
 f.st=wrong?"water":fight?"fight":scared?"scared":"";
 if(hz){f.hunger=Math.max(0,f.hunger-st*.0093*LX("hungerX")*((TRAIT[f.type]||TR0).hungry||1)*(1-(state.equipment.feeder||0)*.18)*(pk("bonsai")?.9:1)*(1-DE.hun));
 if(f.hunger<=0)f.health-=st*.0139;
-if(!f.sick&&state.dirt>60&&Math.random()<(1-Math.exp(-st*(state.dirt-60)/144000))*(1-DE.sick)){f.sick=true;res.sick++}
-if(f.sick)f.health-=st*.0093*(pk("cave")?.75:1)*(1-DE.sick);else if(f.hunger>30&&state.dirt<60&&!wrong&&!fight)f.health=Math.min(100,f.health+st*.028);
+// sürüm 286 (Lite): oyuncu yokken yeni hastalık başlamaz (döndüğünde suyu temizlemeye vakti olur); ilaç verilen balık 30 dk hastalanmaz; iyileşme 4 kat hızlı
+if(!f.sick&&!(LITE&&(OFFLINE||f.cureT>Date.now()))&&state.dirt>60&&Math.random()<(1-Math.exp(-st*(state.dirt-60)/144000))*(1-DE.sick)){f.sick=true;res.sick++}
+if(f.sick)f.health-=st*.0093*(pk("cave")?.75:1)*(1-DE.sick);else if(f.hunger>30&&state.dirt<60&&!wrong&&!fight)f.health=Math.min(100,f.health+st*(LITE?.11:.028));
 if(wrong)f.health-=st*.0035;if(fight)f.health-=st*.0029;
 if(OFFLINE&&f.health<25){f.health=25;res.weak=(res.weak||0)+1}if(f.health<=0){res.dead.push(f.name||s.name);fr.splice(i,1);continue}}
 if(!f.sick&&f.hunger>20&&!wrong){const dg=(s.deep&&ev("abyss")?1.3:1)*LX("growX"),rate=MATURE/(growHours(s)*3600)*(scared?.5:1)*dg*(1+DE.grow);f.lifeHours=(f.lifeHours||0)+st/3600;if(f.age<1)f.age=Math.min(1,f.age+st*rate);else{const G=growHours(s)*3600/MATURE*(scared?2:1)/dg/(1+DE.grow),y=(f.sizeGrowth||0)/YS;if(y<2)f.sizeGrowth=Math.min(.75,YS*(y+st/((y<1?2:3)*G)))}if(f.age>=MATURE)earned+=st*incomeRate(s)*(1+DE.inc)*LX("incX")*canK()}
@@ -1409,7 +1410,7 @@ function pendCap(){let cap=0;for(const k of [state.tank].concat(Object.keys(stat
 
 const DECOR0=["🐚","🪸","⚓","🦪","🦀","🪨","sf"],DECOR=DECOR0.concat(["r1","r2","r3","r4","r5","r6","r7","d1","d2","d3","d4","d5","d6","d7"]);
 function clean(){if(isColl(state.tank)){notify("Koleksiyon tankı kirlenmez 🏺");return}if(state.dirt<3){notify("Tank zaten tertemiz ✨");return}const free=state.coins<10;if(!free)state.coins-=10;state.dirt=0;Q("clean");if(tw(state.tank)==="deep")Q("dclean");if(curWater()==="river")Q("rclean");if(!free)addXP(2);pop(rand(0,W),H-20,12);sfx("clean");notify(free?"Altının azdı, bu temizlik bizden 🧽":"Tank temizlendi 🧽");renderUI();save(true)}
-function cure(){const n=state.fish.filter(f=>f.sick).length;if(!n){notify("Hasta balık yok 👍");return}if(state.coins<30){notify("İlaç için 30 🪙 gerekli");return}state.coins-=30;state.fish.forEach(f=>{if(f.sick){f.sick=false;f.health=Math.max(f.health,40)}});sfx("cure");notify(n+" balık iyileşti 💊");renderUI();save(true)}
+function cure(){const n=state.fish.filter(f=>f.sick).length;if(!n){notify("Hasta balık yok 👍");return}if(state.coins<30){notify("İlaç için 30 🪙 gerekli");return}state.coins-=30;state.fish.forEach(f=>{if(f.sick){f.sick=false;f.health=Math.max(f.health,LITE?80:40);if(LITE)f.cureT=Date.now()+18e5}});sfx("cure");notify(LITE?n+" balık iyileşti 💊 30 dk hastalanmazlar"+(state.dirt>60?" · suyu da temizle 🧽":""):n+" balık iyileşti 💊");renderUI();save(true)}
 function openChest(){
 if(!state.chest)return;chestAnim={x:state.chest.x,until:Date.now()+1100};state.chest=null;const DEc=dkEff(state.tank);state.chestAt=Date.now()+36e5*(pk("wreck")?.9:1)/(1+DEc.chest)*(ev("winter")?.6:1)*(ev("summer")?.75:1);Q("chest");const cm=(ev("winter")?1.5:1)*(DEc.sp.chest2?2:1);
 const r=Math.random();let msg;
@@ -2841,6 +2842,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:286,d:"13 Aralık 2026",t:["💊 İlaç artık balığı hemen toparlıyor (sağlık en az %80) ve 30 dakika hastalanmasını önlüyor","❤️ Sağlık 4 kat hızlı doluyor (%40'tan %100'e yaklaşık 10 dakika)","🏠 Sen oyunda yokken balıklar yeni hastalık kapmıyor; döndüğünde su kirliyse temizlemeye vaktin oluyor","🪙 Sağlığın satış fiyatına etkisi azaldı"]},
  {v:285,d:"13 Aralık 2026",t:["✨ Mutasyonlu balıkların arkasındaki parlama inceldi ve soluklaştı: büyük yüzgeçli balıkların arkasında disk, transparan balıkların çevresinde sis gibi görünmüyor"]},
  {v:284,d:"13 Aralık 2026",t:["🐟 Sade arka planlarda daha iyi görünsünler diye bütün balıklar %15 büyüdü"]},
  {v:283,d:"13 Aralık 2026",t:["🌅 Gerçek gün ışığı: tank güneşin o anki yüksekliğine göre yavaş yavaş kararıp aydınlanıyor, mevsime göre de değişiyor (kışın erken, yazın geç kararır)","🧡 Akşamüstü yüzeyden turuncu, sabah pembe bir ışık süzülüyor; tam karanlık güneş battıktan sonra geliyor"]},
