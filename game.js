@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=291";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=292";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -600,7 +600,7 @@ function giftCodesUI(box){const L=Array.isArray(state.giftCodes)?state.giftCodes
 function s2Done(row,bt){const t=document.createElement("span");t.className="gcok";t.textContent="✓ Alındı";bt.replaceWith(t)}
 // Şifre girme kutusu (Komşular ekranının başında)
 function giftCodeEntry(box){const w=document.createElement("div");w.className="gcin";w.innerHTML='<b>🎟️ Hediye şifresi ya da kampanya kodu</b><small>Bir arkadaşının verdiği 6 haneli şifreyi ya da Akvaria sayfalarında paylaşılan kampanya kodunu buraya yaz.</small>';const r=document.createElement("div");r.className="gcrow2";const inp=document.createElement("input");inp.type="text";inp.maxLength=16;inp.placeholder="Şifre ya da kod";inp.autocomplete="off";inp.autocapitalize="characters";inp.spellcheck=false;inp.setAttribute("aria-label","Hediye şifresi ya da kampanya kodu");
- const bt=document.createElement("button");bt.textContent="Al";const msg=document.createElement("small");msg.className="gcmsg";inp.oninput=()=>{inp.value=campCode(inp.value).slice(0,16);msg.textContent=""};
+ const bt=document.createElement("button");bt.textContent=EN?"Redeem":"Al";const msg=document.createElement("small");msg.className="gcmsg";inp.oninput=()=>{inp.value=campCode(inp.value).slice(0,16);msg.textContent=""};
  const go=async()=>{if(bt.disabled)return;bt.disabled=true;msg.textContent="Bakılıyor…";try{const v=campCode(inp.value);if(/^\d{6}$/.test(v)){const f=await giftCodeClaim(v);msg.textContent="✓ "+(f.name||getSpecies(f.type).name)+" tankına geldi"}else msg.textContent=await campClaim(v);inp.value=""}catch(e){sfx("error");msg.textContent=gcErr(e)}bt.disabled=false};bt.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
  r.append(inp,bt);w.append(r,msg);box.append(w);giftCodesUI(box)}
 // sürüm 250: kampanya kodları. Yönetici paneli bir kod açar (campaigns/<KOD>: ödül balığı ve mutasyonu ya da altın/zümrüt, adet, bitiş tarihi);
@@ -838,9 +838,9 @@ function renderQuests(){const D=state.daily,act=activeEvents(),nx=nextEvent();re
 $("events").innerHTML=(act.length?act.map(e=>`<div class="evt on"><strong>${e.n}</strong><small>${e.d} · şu an aktif</small></div>`).join(""):'<div class="evt"><small>Şu an aktif etkinlik yok.</small></div>')+(nx?`<div class="evt"><strong>${nx.e.n}</strong><small>${nx.e.d} · ${nx.days} gün sonra</small></div>`:"")+(deepSeen()?'<div class="evt"><strong>🏝️ Lagün takvimi</strong><small>🏝️ Lagün Festivali her çarşamba · 🌊 Lagün Göçü her ayın 1–7\'si · 🐟 Trevally Ayı 10–24 Kasım</small></div>':"");
 {const cb=$("canBox");if(cb){cb.hidden=!LITE;if(LITE)cb.innerHTML=canHTML()}}
 $("streak").textContent="🔥 "+(state.streak.count||0)+" günlük seri · her gün girişte +"+8*Math.min(7,Math.max(1,(state.streak.count||0)+1))+" 🪙";
-$("quests").innerHTML=D.ids.map(id=>{const q=QUESTS.find(x=>x.id===id),p=D.prog[id]||0,done=p>=q.n,cl=D.claimed.includes(id);return `<div class="fish-card qrow"><div class="qicon">${cl?"✅":done?"🎁":"📋"}</div><div><strong>${q.t}</strong><small>${Math.min(p,q.n)} / ${q.n} · ödül ${q.r} 🪙 + 20 XP</small><div class="progress"><span style="width:${Math.min(100,p/q.n*100)}%"></span></div></div>${cl?'<span class="pill">Alındı</span>':`<button data-quest="${id}" ${done?"":"disabled"}>Al</button>`}</div>`}).join("")+`<p class="note">Üç görevi de bitirince +40 🪙 · +2 💎 bonus. Görevler her gün yenilenir.</p>`}
+$("quests").innerHTML=D.ids.map(id=>{const q=QUESTS.find(x=>x.id===id),p=D.prog[id]||0,done=p>=q.n,cl=D.claimed.includes(id);return `<div class="fish-card qrow"><div class="qicon">${cl?"✅":done?"🎁":"📋"}</div><div><strong>${q.t}</strong><small>${Math.min(p,q.n)} / ${q.n} · ödül ${q.r} 🪙 + 20 XP</small><div class="progress"><span style="width:${Math.min(100,p/q.n*100)}%"></span></div></div>${cl?'<span class="pill">Alındı</span>':`<button data-quest="${id}" ${done?"":"disabled"}>${EN?"Claim":"Al"}</button>`}</div>`}).join("")+`<p class="note">Üç görevi de bitirince +40 🪙 · +2 💎 bonus. Görevler her gün yenilenir.</p>`}
 function renderAch(){const n=Object.keys(state.ach).length;$("achCount").textContent=n+" / "+ACH.length+" başarım";
-$("achList").innerHTML=ACH.map(a=>{const s=state.ach[a.id];return `<div class="fish-card qrow ${s?"":"locked"}"><div class="qicon">${s?"🏆":"🔒"}</div><div><strong>${a.n}</strong><small>${a.d}${a.p&&!s?" · "+a.p():""} · ${a.gift?(LITE?"ödül: 🎁 Hediye Melanistik balık":"ödül: 🎁 Hediye Glitch balığı"):a.r+" 🪙"}</small></div>${s==="done"?`<button data-ach="${a.id}">Al</button>`:s?'<span class="pill">Alındı</span>':""}</div>`}).join("")}
+$("achList").innerHTML=ACH.map(a=>{const s=state.ach[a.id];return `<div class="fish-card qrow ${s?"":"locked"}"><div class="qicon">${s?"🏆":"🔒"}</div><div><strong>${a.n}</strong><small>${a.d}${a.p&&!s?" · "+a.p():""} · ${a.gift?(LITE?"ödül: 🎁 Hediye Melanistik balık":"ödül: 🎁 Hediye Glitch balığı"):a.r+" 🪙"}</small></div>${s==="done"?`<button data-ach="${a.id}">${EN?"Claim":"Al"}</button>`:s?'<span class="pill">Alındı</span>':""}</div>`}).join("")}
 function renderMap(){const t=k=>{const arr=tankArr(k),T=TANKS[k],act=state.tank===k;if(!arr&&T.coll&&state.level<T.lv)return"";if(!arr)return `<div class="fish-card qrow locked"><div class="qicon">${tankIco(T)}</div><div><strong>${T.name} tankı</strong><small>${T.cost?"Seviye "+T.lv+" · "+T.cost.toLocaleString(LOC)+" 🪙":"Ücretsiz"} · ${T.info}</small></div><button data-unlock="${k}" ${state.level<T.lv||state.coins<T.cost?"disabled":""}>Aç</button></div>`;
 if(T.coll)return `<div class="fish-card qrow ${act?"cur":""}"><div class="qicon">${tankIco(T)}</div><div><strong>${T.name}${act?" · buradasın":""}</strong><small>${arr.length} balık · koleksiyon, bakım gerekmez</small></div>${act?"":`<button data-go="${k}">Geç</button>`}</div>`;
 const dirt=tankDirt(k),sick=arr.filter(f=>f.sick).length,wrong=isColl(k)?0:arr.filter(f=>WATER[f.type]!==tw(k)).length;
@@ -2844,6 +2844,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:292,d:"13 Aralık 2026",t:["🌍 İngilizce sürümde görev ve başarım ödül düğmeleri artık \"Claim\" yazıyor"]},
  {v:291,d:"13 Aralık 2026",t:["📱 Dik ekranda balıklar ekrana göre küçüldü: tank daha ferah"]},
  {v:290,d:"13 Aralık 2026",t:["🔒 Gizlilik Politikası sayfası eklendi: Ayarlar'dan ve açılış ekranından açılır"]},
  {v:289,d:"13 Aralık 2026",t:["🌿 Zemin bitkileri dekorların arasındaki boşluklara yerleşiyor: dekorlar bitkilerin üstüne binmiyor","🌍 İngilizce sürümde kalan Türkçe yazılar çevrildi"]},
@@ -2899,6 +2900,7 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
+292:["🌍 Quest and achievement reward buttons now say \"Claim\" instead of \"Buy\""],
 291:["📱 In portrait mode fish are now smaller to fit the narrower tank, so it feels roomier"],
 290:["🔒 Added a Privacy Policy page: open it from Settings or the loading screen"],
 289:["🌿 Floor plants now settle in the gaps between decorations, so decorations no longer sit on top of them","🌍 Leftover Turkish text in the English version was translated"],
