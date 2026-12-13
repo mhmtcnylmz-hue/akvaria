@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=286";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=287";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -2842,6 +2842,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:287,d:"13 Aralık 2026",t:["🎬 Yeni açılış ekranı: arkada gerçek tank (saate göre gündüz ya da gece), yüzen balıklar, yükleme çubuğunda yüzen palyaço balığı","💡 İpuçları güncellendi: Tank Canlılığı, denizanası, ilaç, gün ışığı, siparişler ve daha fazlası"]},
  {v:286,d:"13 Aralık 2026",t:["💊 İlaç artık balığı hemen toparlıyor (sağlık en az %80) ve 30 dakika hastalanmasını önlüyor","❤️ Sağlık 4 kat hızlı doluyor (%40'tan %100'e yaklaşık 10 dakika)","🏠 Sen oyunda yokken balıklar yeni hastalık kapmıyor; döndüğünde su kirliyse temizlemeye vaktin oluyor","🪙 Sağlığın satış fiyatına etkisi azaldı"]},
  {v:285,d:"13 Aralık 2026",t:["✨ Mutasyonlu balıkların arkasındaki parlama inceldi ve soluklaştı: büyük yüzgeçli balıkların arkasında disk, transparan balıkların çevresinde sis gibi görünmüyor"]},
  {v:284,d:"13 Aralık 2026",t:["🐟 Sade arka planlarda daha iyi görünsünler diye bütün balıklar %15 büyüdü"]},
