@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=299";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["ikon","parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=300";if(f==="ikon")s.onload=()=>{try{liteIcons()}catch(e){}};document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -243,6 +243,19 @@ function hybPair(a,b){return HYB_T.indexOf(a)>=HYB_T.indexOf(b)?[a,b]:[b,a]}
 function hybName(f){const h=hybOf(f);return h?MUTS[mutOf(f)].name+" × "+MUTS[h].name:""}
 function mutMult(f){const m=MUTS[mutOf(f)]||MUTS.normal,h=hybOf(f);if(!h)return m.mult;const a=m.mult,b=MUTS[h].mult;return Math.round((Math.max(a,b)*1.5+Math.min(a,b))*10)/10}
 const HYBI={};
+// sürüm 300: Lite'ta eski tek resimler yerine parçalardan üretilmiş durgun resimler (oyna/ic). Resim yüklenince değiştirilir; böylece market, listeler, açılış ve
+// parçalar henüz yüklenmemişken tankta görünen yedek çizim de yeni görünüşte olur (eskiden önce eski çizim görünüp sonra yenisine geçiyordu)
+function liteIcons(){if(!LITE||!window.AKVIC)return;const K=new Set(window.AKVIC),rs=document.documentElement.style;
+ const kOf=(sid,m,h)=>h?"o_"+sid+"_"+m+"_"+h:m&&m!=="albino"?"o_"+sid+"_"+m:sid==="koi"?(m?"koi_albino":"koi"):sid==="napo"?(m?"o_napo_albino":"napo"):"o_"+sid+(m?"_albino":"");
+ const put=(k,done)=>{if(!K.has(k))return;const im=new Image();im.onload=()=>{try{done(im)}catch(e){}};im.src="oyna/ic/"+k+".webp"};
+ const MS=["albino","transparent","melanistic"];
+ for(const sp of species.concat(GONE_SP,EVSP)){const sid=sp.id;
+  put(kOf(sid),im=>{fishImgs[sid]=im;rs.setProperty("--f-"+sid,'url("'+im.src+'")')});
+  for(const m of MS)put(kOf(sid,m),im=>{mutImgs[m+"_"+sid]=im;rs.setProperty("--m-"+m+"-"+sid,'url("'+im.src+'")');for(const k in HYBI)if(k.endsWith("_"+sid)&&!HYP.has(k))delete HYBI[k]})}
+ // melezler: sadece oyuncuda olanlar önden yüklenir (diğerleri gerektiğinde yeni mutasyon resimlerinden birleştirilir)
+ const own=[];try{own.push(...(state.fish||[]),...(state.inv||[]));for(const t in (state.stash||{}))own.push(...((state.stash[t]||{}).fish||[]))}catch(e){}
+ const seen=new Set();for(const f of own){const h=hybOf(f),m=mutOf(f);if(!h)continue;const hk=m+"_"+h+"_"+f.type;if(seen.has(hk))continue;seen.add(hk);delete HYBI[hk];put(kOf(f.type,m,h),im=>{HYP.add(hk);HYBI[hk]=im})}}
+const HYP=new Set();// parçalardan üretilmiş melez resimleri (birleştirme önbelleği temizlenirken korunur)
 function hybImg(f,sid){const h=hybOf(f),m=mutOf(f);if(!h)return null;const k=m+"_"+h+"_"+sid;let o=HYBI[k];if(o!==undefined)return o&&o.complete&&o.naturalWidth?o:null;const A=mutImgs[m+"_"+sid],B=mutImgs[h+"_"+sid];if(!A||!B||!A.complete||!B.complete||!A.naturalWidth||!B.naturalWidth)return null;
  o=null;try{const w=A.naturalWidth,hh=A.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=hh;const x=c.getContext("2d");x.drawImage(A,0,0);
   const t=document.createElement("canvas");t.width=w;t.height=hh;const y=t.getContext("2d");y.drawImage(B,0,0,w,hh);y.globalCompositeOperation="destination-in";const g=y.createLinearGradient(0,0,w,0);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.38,"rgba(0,0,0,1)");g.addColorStop(.62,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,0)");y.fillStyle=g;y.fillRect(0,0,w,hh);
@@ -2875,6 +2888,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:300,d:"14 Aralık 2026",t:["🐠 Markette, listelerde ve açılış ekranında balıkların eski çizimleri kalktı, hepsi yeni görünüşte","✨ Oyun açılırken balıklar artık önce eski hâliyle görünmüyor; aynı balığın eski ve yeni hâli yan yana çıkmıyor"]},
  {v:299,d:"14 Aralık 2026",t:["🏠 Yeni adres: oyun artık akvariagame.com/oyna adresinde, adı da sadece Akvaria","🌐 akvariagame.com'da oyunun tanıtım sitesi açıldı","📱 Ana ekrana eklediysen yeni adresten bir kez daha eklemeni öneririz; kaydın aynen duruyor"]},
  {v:297,d:"14 Aralık 2026",t:["📊 Oyunu geliştirmek için anonim kullanım istatistikleri eklendi: Ayarlar'dan kapatabilirsin"]},
  {v:295,d:"14 Aralık 2026",t:["🆕 Yenilikler listesi sadeleşti: sadece bu oyunun kendi notları gösteriliyor"]},
@@ -2935,6 +2949,7 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
+300:["🐠 The old fish drawings are gone from the shop, lists and loading screen; every fish now has its new look","✨ Fish no longer appear in their old look while the game is loading, and the old and new look of the same fish no longer show up side by side"],
 299:["🏠 New address: the game now lives at akvariagame.com/oyna, and its name is simply Akvaria","🌐 The game's website is now open at akvariagame.com","📱 If you added the game to your home screen, we recommend adding it again from the new address; your save stays the same"],
 297:["📊 Anonymous usage statistics were added to help improve the game: you can turn them off in Settings"],
 295:["🆕 The What's new list is simpler: it only shows this game's own notes"],
