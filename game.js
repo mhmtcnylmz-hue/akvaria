@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=296";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=297";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -365,7 +365,7 @@ const FB_CFG={apiKey:"AIzaSyBQVGw8Lu0JSoqrxcz_j1ShHbBiPUcZVE8",authDomain:"akvar
 let FB=null;
 // sürüm 296: kullanım istatistikleri (Google Analytics 4, gtag.js). FB_MID (Firebase → Proje ayarları → Google Analytics'teki "G-..." kimliği) boşken hiçbir şey yüklenmez, hiçbir şey gönderilmez.
 // Ad, e-posta, sohbet gönderilmez; yalnızca oyun olayları (seviye, satış, sipariş, reklam...). Ayarlar → "Kullanım istatistikleri" ile kapatılır.
-const FB_MID="";let ANQ=[],ANL=false;
+const FB_MID="G-9YETQXYEKZ";let ANQ=[],ANL=false;
 function anlOff(){try{return localStorage.getItem("akvAnlOff")==="1"}catch(e){return false}}
 function anlInit(){if(!FB_MID||ANL||anlOff()||!fbOK()||window.__proto)return;try{window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",FB_MID,{app_version:String(UPN[0].v),allow_google_signals:false,allow_ad_personalization_signals:false});gtag("set","user_properties",{edition:LITE?"lite":"full",lang:LANG,orient:PORT?"port":"land"});loadJS("https://www.googletagmanager.com/gtag/js?id="+FB_MID).catch(()=>{});ANL=true;for(const a of ANQ)gtag("event",a[0],a[1]);ANQ=[]}catch(e){}}
 function anl(ev,p){try{if(!FB_MID||anlOff()||VISIT)return;const q=Object.assign({lv:state&&state.level||0},p||{});if(ANL)gtag("event",ev,q);else if(ANQ.length<60)ANQ.push([ev,q])}catch(e){}}
@@ -2875,6 +2875,7 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:297,d:"14 Aralık 2026",t:["📊 Oyunu geliştirmek için anonim kullanım istatistikleri eklendi: Ayarlar'dan kapatabilirsin"]},
  {v:295,d:"14 Aralık 2026",t:["🆕 Yenilikler listesi artık sadece Lite'ın kendi notlarını gösteriyor"]},
  {v:294,d:"13 Aralık 2026",t:["🎨 Dekor mağazası düzenlendi: Lite'ta olmayan tankların sekmeleri kaldırıldı"]},
  {v:292,d:"13 Aralık 2026",t:["🌍 İngilizce sürümde görev ve başarım ödül düğmeleri artık \"Claim\" yazıyor"]},
@@ -2933,6 +2934,7 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
+297:["📊 Anonymous usage statistics were added to help improve the game: you can turn them off in Settings"],
 295:["🆕 The What's new list now shows only Lite's own notes"],
 294:["🎨 Decoration shop cleaned up: tabs for tanks that aren't in Lite were removed"],
 292:["🌍 Quest and achievement reward buttons now say \"Claim\" instead of \"Buy\""],
