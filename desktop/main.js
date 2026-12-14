@@ -23,12 +23,12 @@ function serve() {
   return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-      if (p === "/") p = "/index.html";
+      if (p === "/") p = "/oyun.html";
       const f = path.normalize(path.join(ROOT, p));
       if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
       fs.readFile(f, (err, buf) => {
         if (err) { res.writeHead(404); return res.end(); }
-        if (p === "/index.html") // bulut kaydını http://localhost üzerinde de aç
+        if (p === "/oyun.html") // bulut kaydını http://localhost üzerinde de aç
           buf = Buffer.from(buf.toString("utf8").replace("<head>", "<head><script>window.__fbTest=true;window.__desktop=true</script>"));
         res.writeHead(200, { "Content-Type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache" });
         res.end(buf);

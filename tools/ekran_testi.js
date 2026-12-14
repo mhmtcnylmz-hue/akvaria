@@ -4,8 +4,8 @@ let pw;try{pw=require('playwright')}catch(e){pw=require('/opt/npm-tools/node_mod
 const fs=require('fs'),path=require('path');const exe=['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p=>fs.existsSync(p));
 const http=require('http'),os=require('os'),ROOT=path.resolve(__dirname,'..'),PORT=8812;
 const MIME={'.html':'text/html','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.json':'application/json','.webmanifest':'application/json'};
-const srv=http.createServer((q,r)=>{const p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':MIME[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)});
-const file='http://localhost:'+PORT+'/index.html';
+const srv=http.createServer((q,r)=>{const p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/oyun.html'));if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':MIME[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)});
+const file='http://localhost:'+PORT+'/oyun.html';
 (async()=>{await new Promise(r=>srv.listen(PORT,r));const b=await pw.chromium.launch(exe?{executablePath:exe,args:['--no-sandbox']}:{args:['--no-sandbox']});const errs=[];let fails=0;
 const ok=(c,m)=>{console.log((c?'GEÇTİ ':'KALDI ')+m);if(!c)fails++};
 for(const [w,h,n] of [[1280,720,'yatay'],[390,844,'dikey'],[844,390,'yatay-telefon']]){

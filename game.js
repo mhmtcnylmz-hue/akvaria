@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=298";document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["parca","su","canli"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=299";document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -2875,9 +2875,10 @@ let SBT=0,SBR=null,SBRT=0;function sideDim(now){if(now-SBT<300)return;SBT=now;if
  for(const o of SBR){const r=o.r;let hit=false;if(r.width)for(const f of state.fish){const w=fishW(f)*sx*.45,h=fishH(f)*sy*.4,x=cr.left+f.x*W*sx,y=cr.top+f.y*H*sy;if(x+w>r.left&&x-w<r.right&&y+h>r.top&&y-h<r.bottom){hit=true;break}}o.el.classList.toggle("fdim",hit)}}
 // sürüm 205: güncelleme notları · yeni sürüm açılınca bir kez gösterilir, Ayarlar → Yenilikler'den tekrar açılır
 const UPN=[
+ {v:299,d:"14 Aralık 2026",t:["🏠 Yeni adres: oyun artık akvariagame.com/oyna adresinde, adı da sadece Akvaria","🌐 akvariagame.com'da oyunun tanıtım sitesi açıldı","📱 Ana ekrana eklediysen yeni adresten bir kez daha eklemeni öneririz; kaydın aynen duruyor"]},
  {v:297,d:"14 Aralık 2026",t:["📊 Oyunu geliştirmek için anonim kullanım istatistikleri eklendi: Ayarlar'dan kapatabilirsin"]},
- {v:295,d:"14 Aralık 2026",t:["🆕 Yenilikler listesi artık sadece Lite'ın kendi notlarını gösteriyor"]},
- {v:294,d:"13 Aralık 2026",t:["🎨 Dekor mağazası düzenlendi: Lite'ta olmayan tankların sekmeleri kaldırıldı"]},
+ {v:295,d:"14 Aralık 2026",t:["🆕 Yenilikler listesi sadeleşti: sadece bu oyunun kendi notları gösteriliyor"]},
+ {v:294,d:"13 Aralık 2026",t:["🎨 Dekor mağazası düzenlendi: oyunda olmayan tankların sekmeleri kaldırıldı"]},
  {v:292,d:"13 Aralık 2026",t:["🌍 İngilizce sürümde görev ve başarım ödül düğmeleri artık \"Claim\" yazıyor"]},
  {v:291,d:"13 Aralık 2026",t:["📱 Dik ekranda balıklar ekrana göre küçüldü: tank daha ferah"]},
  {v:290,d:"13 Aralık 2026",t:["🔒 Gizlilik Politikası sayfası eklendi: Ayarlar'dan ve açılış ekranından açılır"]},
@@ -2934,9 +2935,10 @@ const UPN=[
  {v:200,d:"2 Kasım 2026",t:["🌌 Yeni efsane mutasyon: Biyolüminesan · 20.000'de 1, sadece Abis'te · tankı kendi ışığıyla aydınlatır","Biri bulduğunda bütün oyunculara duyurulur ve dünya sıra numarası alır"]},
  {v:199,d:"2 Kasım 2026",t:["🌌 Yeni tank: Abis (Seviye 45) · 8 derin deniz türü, alacakaranlık ve biyolüminesans gecesi"]}];
 const UPN_EN={
+299:["🏠 New address: the game now lives at akvariagame.com/oyna, and its name is simply Akvaria","🌐 The game's website is now open at akvariagame.com","📱 If you added the game to your home screen, we recommend adding it again from the new address; your save stays the same"],
 297:["📊 Anonymous usage statistics were added to help improve the game: you can turn them off in Settings"],
-295:["🆕 The What's new list now shows only Lite's own notes"],
-294:["🎨 Decoration shop cleaned up: tabs for tanks that aren't in Lite were removed"],
+295:["🆕 The What's new list is simpler: it only shows this game's own notes"],
+294:["🎨 Decoration shop cleaned up: tabs for tanks that aren't in the game were removed"],
 292:["🌍 Quest and achievement reward buttons now say \"Claim\" instead of \"Buy\""],
 291:["📱 In portrait mode fish are now smaller to fit the narrower tank, so it feels roomier"],
 290:["🔒 Added a Privacy Policy page: open it from Settings or the loading screen"],

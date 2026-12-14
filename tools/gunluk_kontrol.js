@@ -7,14 +7,14 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), PORT = 8799;
 const MIME = { ".html": "text/html", ".js": "application/javascript", ".webp": "image/webp", ".png": "image/png", ".mp3": "audio/mpeg", ".json": "application/json", ".webmanifest": "application/json" };
 const srv = http.createServer((q, r) => {
-  const p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html"));
+  const p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/oyun.html"));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { "Content-Type": MIME[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(r);
 });
 const SORUN = [], BILGI = [];
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
-  const U = "http://localhost:" + PORT + "/index.html";
+  const U = "http://localhost:" + PORT + "/oyun.html";
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const c = await b.newContext({ viewport: { width: 414, height: 896 } });
   await c.route(/game\.js/, r => { let s = fs.readFileSync(path.join(ROOT, "game.js"), "utf8"); s = s.replace(/\}\)\(\);\s*$/, "window.__G={get state(){return state},get ctx(){return audioCtx}};\n})();"); r.fulfill({ body: s, contentType: "application/javascript" }); });
