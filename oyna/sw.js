@@ -1,5 +1,5 @@
 // Akvaria çevrimdışı önbellek (kapsam: /oyna/). Sürüm değişince eski önbellek silinir.
-const V = "akvaria-oyna-v3";
+const V = "akvaria-oyna-v4";
 // Resim ve ses dosyaları ana oyunla ortak önbellekte (içerik özetiyle adlandırılır, değişmez)
 const A = "akvaria-assets";
 const CORE = ["./", "./manifest.webmanifest", "../oyun.html"];
