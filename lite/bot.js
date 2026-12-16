@@ -55,9 +55,9 @@ var MEM=[],MEMN=4000,MI=0;function remember(e){if(MEM.length<MEMN)MEM.push(e);el
 function learn(n){if(MEM.length<64)return;for(var k=0;k<n;k++){var B=[];for(var i=0;i<16;i++)B.push(MEM[Math.random()*MEM.length|0]);trainBatch(B)}}
 var STAT={steps:0,c0:0,g0:0,l0:0,start:0,bugs:[],trail:[]};
 var BLOCK_SEC={dm:1,chat:1,trade:1,gift:1,map:1,adm:1,set:1,snd:1};// ayarlar: oyuncunun tercihlerini değiştirmesin, bazıları sayfayı yeniler
-var BLOCK_ID=/^(set|oriBtn|uiBtn|fbLink|fbOut|fbDel|bkCopy|bkLoad|bkIn|bkPaste|nickIn|nickSave|langBtn|lang|privLink|anlBtn|botBtn|admBtn|chatBtn|chatSend|chatIn|wspinAd)$/;
-var BLOCK_TX=/google|bulut|cloud|\bsil\b|sıfırla|reset|yedek|backup|restore|geri yükle|çıkış|çık\b|sign out|log ?out|gizlilik|privacy|\bdil\b|language|english|türkçe|(?:^|[\s(])(?:izle|İzle)|watch|📺|paylaş|share|davet|invite|komşu|neighbo|mesaj|message|takas|trade|hediye gönder|send gift|bot/i;
-var BLOCK_SEL='a[href],input[type=file],textarea,input[type=text],input[type=search],input[type=email],[data-adord],[data-adgrow],[data-adegg],[data-adgift],#adFake,#admBox,#botPanel';
+var BLOCK_ID=/^(set|oriBtn|uiBtn|fbLink|fbOut|fbDel|bkCopy|bkLoad|bkIn|bkPaste|nickIn|nickSave|langBtn|lang|privLink|anlBtn|botBtn|admBtn|chatBtn|chatSend|chatIn|wspinAd|camBtn|shotBtn|shotShare|shotDl|shotX|autoLockBtn|zenBtn)$/;
+var BLOCK_TX=/google|bulut|cloud|\bsil\b|sıfırla|reset|yedek|backup|restore|geri yükle|çıkış|çık\b|sign out|log ?out|gizlilik|privacy|\bdil\b|language|english|türkçe|(?:^|[\s(])(?:izle|İzle)|watch|📺|paylaş|share|davet|invite|komşu|neighbo|mesaj|message|takas|trade|hediye gönder|send gift|bot|fotoğraf|photo|📸|\bindir\b|download|kilit|\block\b/i;
+var BLOCK_SEL='a[href],input[type=file],textarea,input[type=text],input[type=search],input[type=email],[data-adord],[data-adgrow],[data-adegg],[data-adgift],#adFake,#admBox,#botPanel,#shotm,[data-lock]';
 
 function st(){try{return G.st()}catch(e){return null}}
 function score(s){return s?(s.c+(s.val||0)+150*s.g+3*s.x+400*s.l+60*s.disc):0}// servet = altın + tanklardaki balıkların satış değeri (oyuncunun ekranda gördüğü "değer")// zümrüt pahalı sayılır (altına çevirip harcamayı öğrenmesin)
@@ -68,6 +68,8 @@ function visible(el){var r=el.getBoundingClientRect();if(r.width<4||r.height<4)r
  var cs=getComputedStyle(el);if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity<.05||cs.pointerEvents==="none")return false;
  var x=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),y=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2)),top=hit(x,y);
  return !!top&&(top===el||el.contains(top)||top.contains(el))}
+// kilitli balığa ait satış/seçme düğmeleri (oyuncunun koruduğu balıklar satılmaz)
+function lockedEl(el,LK){var d=el.dataset||{};for(var k in d)if(/sel/i.test(k)&&LK[String(d[k])])return true;return false}
 function keyOf(el){if(el.id)return "#"+el.id;var d=el.dataset||{},ks=Object.keys(d).filter(function(k){return k!=="tip"});
  if(ks.length)return el.tagName.toLowerCase()+"["+ks[0]+"="+String(d[ks[0]]).slice(0,24)+"]";
  var t=(el.getAttribute("aria-label")||el.textContent||"").replace(/[\d.,]+/g,"#").replace(/\s+/g," ").trim().slice(0,28);return el.tagName.toLowerCase()+":"+t}
@@ -75,13 +77,16 @@ function blocked(el){if(el.closest(BLOCK_SEL))return true;if(el.id&&BLOCK_ID.tes
  var sec=el.closest(".sec");if(sec&&BLOCK_SEC[sec.dataset.k])return true;
  var t=(el.getAttribute("aria-label")||el.textContent||"")+" "+(el.title||"");return BLOCK_TX.test(t)}
 function actions(){var L=[],seen={};var els=document.querySelectorAll("button,select,[data-tab],[role=button],.fish-card[data-id],[data-buy],[data-sell],[data-q],[data-claim],[onclick]");
- for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled||blocked(el)||!visible(el))continue;var k=keyOf(el);if(seen[k])continue;seen[k]=1;L.push({k:k,el:el})}
+ var LK={};try{(G.lockIds&&G.lockIds()||[]).forEach(function(i){LK[i]=1})}catch(e){}var ED=false;try{ED=(st()||{}).ed==="place"}catch(e){}
+ for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled||blocked(el)||!visible(el)||lockedEl(el,LK))continue;var k=keyOf(el);if(seen[k])continue;seen[k]=1;L.push({k:k,el:el})}
  // tank bölgeleri: menü kapalıyken tankın 4x5 ızgarasına dokunma (balık, sandık, para, yem modu)
  if(!(G.sheet&&G.sheet())&&G.canvas){var r=G.canvas.getBoundingClientRect();var onTank=function(x,y){return hit(Math.min(innerWidth-1,Math.max(0,x)),Math.min(innerHeight-1,Math.max(0,y)))===G.canvas};
   for(var a=0;a<3;a++)for(var b=0;b<3;b++){var tx=r.left+r.width*(a+.5)/3,ty=r.top+r.height*(.18+.72*(b+.5)/3);if(onTank(tx,ty))L.push({k:"tank@"+a+","+b,tap:[tx,ty]})}
   // gördüğü bir balığa dokunma (oyuncu da balıkları görür; kuralı bilmez, sadece nereye dokunacağını)
-  var fp=G.fish&&G.fish();if(fp&&fp.length){var f=fp[Math.random()*fp.length|0],fx=r.left+r.width*f[0],fy=r.top+r.height*f[1];if(onTank(fx,fy))L.push({k:"balığa dokun",tap:[fx,fy]})}}
+  var fp=(G.fish&&G.fish()||[]).filter(function(q){return !q[2]});if(fp.length){var f=fp[Math.random()*fp.length|0],fx=r.left+r.width*f[0],fy=r.top+r.height*f[1];if(onTank(fx,fy))L.push({k:"balığa dokun",tap:[fx,fy]})}}
  // kaydırma: ekranın ortasındaki kaydırılabilir alanı aşağı/yukarı kaydırır (taşan pencerelerin alttaki düğmelerine ulaşmak için)
+ // balık yerleştirme modu: alınan balığı tanka bırakmadan iptal etmesin
+ if(ED){var T2=L.filter(function(a){return a.tap});if(T2.length)return T2}
  var sc=scroller();if(sc){if(sc.scrollTop+sc.clientHeight<sc.scrollHeight-4)L.push({k:"aşağı kaydır",fn:function(){sc.scrollBy(0,sc.clientHeight*.6)}});if(sc.scrollTop>4)L.push({k:"yukarı kaydır",fn:function(){sc.scrollBy(0,-sc.clientHeight*.6)}})}
  L.push({k:"Esc tuşu",fn:function(){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))}});
  if(G.sheet&&G.sheet())L.push({k:"menüyü kapat",fn:function(){G.close()}});
@@ -109,7 +114,7 @@ function check(s){if(!s)return;if(!isFinite(s.c)||!isFinite(s.g)||!isFinite(s.l)
  if(s.c<0||s.g<0)bug("bozuk değer",T("Eksi bakiye: ","Negative balance: ")+s.c+" 🪙 "+s.g+" 💎");if(s.nan)bug("bozuk değer",s.nan+T(" balığın konumu/yaşı/sağlığı bozuk (NaN)"," fish have broken position/age/health (NaN)"));
  if(s.f>s.cap)bug("sınır",T("Tankta sınırdan fazla balık: ","More fish than the tank allows: ")+s.f+"/"+s.cap)}
 function step(){if(!ON)return;if(document.hidden){TIMER=setTimeout(step,STEP_MS);return}
- try{if(G.visit&&G.visit())G.home();var s=st();check(s);
+ try{if(G.visit&&G.visit())G.home();if(document.body.classList.contains("zen")){var zx=document.getElementById("zenExit");if(zx)zx.click()}/* zen modu sadece görünüm: bot girmez, girdiyse çıkar */var s=st();check(s);
   var r=0;if(prev){var d=score(s)-score(prev);STALE=Math.abs(d)>.5?0:STALE+1;var ad=d-BASE;BASE+=(d-BASE)*.05;r=(ad>0?1:ad<0?-1:0)*Math.log1p(Math.abs(ad))/4;
    // iç ödüller: merak (az denenmiş hareket) ve sıkılma (aynı hareketi tekrar tekrar yapmak)
    if(LASTK){r+=.15/Math.sqrt(NC[LASTK]||1);if(LASTK===LASTK2)r-=.08}}

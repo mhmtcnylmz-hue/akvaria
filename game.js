@@ -5,7 +5,7 @@ function B64(x){return typeof x==="string"&&x.slice(0,2)==="a/"?x:"data:image/we
 const LANG=window.AKV_LANG||"tr",EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
 // Akvaria Lite (akvariagame.com/lite/): sadece tatlı ve tuzlu su tankı, altın/glitch mutasyonu yok, balıklar yarı boy, otomatik kalite ayarı yok, ayrı kayıt
 const LITE=!!window.AKV_LITE,LSZ=LITE?.69:1,LITE_GONE_ACH=["gold1","glitch1","gold5","abyss","abcol","deep","dcol","dragon","river","rcol"];
-if(LITE)try{for(const f of ["ikon","parca","su","canli","bot"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=303";if(f==="ikon")s.onload=()=>{try{liteIcons()}catch(e){}};document.head.appendChild(s)}}catch(e){}
+if(LITE)try{for(const f of ["ikon","parca","su","canli","bot"]){const s=document.createElement("script");s.src="lite/"+f+".js?v=304";if(f==="ikon")s.onload=()=>{try{liteIcons()}catch(e){}};document.head.appendChild(s)}}catch(e){}
 try{window.bootP&&bootP(72)}catch(e){}
 const $ = id => document.getElementById(id);
 const canvas=$("tank"), ctx=canvas.getContext("2d");
@@ -3209,8 +3209,8 @@ eiStart();try{autoLockLabel();$("autoLockBtn").addEventListener("click",()=>{aud
 // sürüm 302: oyun botu (lite/bot.js) için salt okunur durum ve birkaç kontrol
 if(LITE)window.__akvGame={st:()=>({c:state.coins,g:state.gems,l:state.level,x:state.xp,f:state.fish.length,d:state.dirt,disc:(state.discovered||[]).length,tank:state.tank,sick:state.fish.filter(f=>f.sick).length,
  nan:state.fish.filter(f=>!isFinite(f.x)||!isFinite(f.y)||!isFinite(f.age)||!isFinite(f.health)||!isFinite(f.hunger)).length,cap:(()=>{try{return fishCap(state.tank)}catch(e){return 999}})(),feed:feedModeOn(),
- hu:state.fish.length?state.fish.reduce((a,f)=>a+(f.hunger||0),0)/state.fish.length:100,ad:state.fish.filter(f=>f.age>=MATURE).length,val:(()=>{let v=0;try{for(const k in state.stash){const T=k===state.tank?state.fish:((state.stash[k]||{}).fish||[]);if(!TANKS[k]||TANKS[k].coll)continue;for(const f of T)v+=saleValue(f)||0}if(!state.stash[state.tank])for(const f of state.fish)v+=saleValue(f)||0}catch(e){}return v})()}),
- fish:()=>state.fish.map(f=>[f.x,f.y]),sheet:()=>openKey,visit:()=>!!VISIT,canvas:canvas,W:()=>W,H:()=>H,close:()=>{try{closeSheet()}catch(e){}},home:()=>{try{if(VISIT)visitEnd&&visitEnd()}catch(e){}}};
+ hu:state.fish.length?state.fish.reduce((a,f)=>a+(f.hunger||0),0)/state.fish.length:100,ad:state.fish.filter(f=>f.age>=MATURE).length,val:(()=>{let v=0;try{for(const k in state.stash){const T=k===state.tank?state.fish:((state.stash[k]||{}).fish||[]);if(!TANKS[k]||TANKS[k].coll)continue;for(const f of T)v+=fv(f)}if(!state.stash[state.tank])for(const f of state.fish)v+=fv(f)}catch(e){}return v;function fv(f){let a=0,b=0;try{a=saleValue(f)||0}catch(e){}try{b=getSpecies(f.type).price||0}catch(e){}return Math.max(a,b)}})(),ed:EDIT?EDIT.mode:""}),
+ fish:()=>state.fish.map(f=>[f.x,f.y,isLocked(f)?1:0]),lockIds:()=>allFish().filter(isLocked).map(f=>String(f.id)),sheet:()=>openKey,visit:()=>!!VISIT,canvas:canvas,W:()=>W,H:()=>H,close:()=>{try{closeSheet()}catch(e){}},home:()=>{try{if(VISIT)visitEnd&&visitEnd()}catch(e){}}};
 // sürüm 167: çözünürlük ayarı (Otomatik = cihaz zorlanınca kendini ayarlar)
 const RESO=[["Yüksek",1],["Orta",.75],["Düşük",.5]];
 function resIdx(){if(!(kUser>=1))return 0;const r=kUser/KMAX;return r>.9?0:r>.62?1:2}
