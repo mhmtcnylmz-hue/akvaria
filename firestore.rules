@@ -19,6 +19,14 @@ service cloud.firestore {
     match /profiles/{uid} { allow read: if signed(); allow write: if me(uid); }
     match /helps/{uid}    { allow read: if signed(); allow write: if me(uid); }
 
+    // iPhone ana ekran widget'ı (sürüm 307): belge adı 32 haneli gizli koddur. Listelenemez, sadece kodu bilen okur
+    // (widget giriş yapamadığı için girişsiz); sadece yönetici yazar ve siler. İçinde ad ya da e-posta yoktur.
+    match /widgets/{code} {
+      allow get: if code.matches('^[a-f0-9]{32}$');
+      allow list: if false;
+      allow write: if admin();
+    }
+
     // Sohbet yasağı: 1. uyarı 1 saat, 2. 1 gün, 3. 1 hafta, 4. ve 5. birer ay, 6. kalıcı.
     // Oyuncu kendi kaydını sadece bir artırabilir (kendini cezalandırır), azaltamaz ve silemez; yönetici her şeyi yapar.
     function banH(s) { return s <= 1 ? 1 : (s == 2 ? 24 : (s == 3 ? 168 : 720)); }
