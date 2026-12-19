@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>Akvaria</title>
+<style>html,body{margin:0;height:100%;background:#061d2b;color:#cfe6f2;font:16px system-ui,sans-serif}#cg0{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:0 16px}</style></head>
+<body><div id="cg0">Akvaria…</div>
+<script>
+/* Akvaria · CrazyGames sürümü (/cg/), sürüm 308.
+   Ortak oyun sayfasını (../oyun.html) yükler; başına CrazyGames SDK'sını ve CG ayarlarını ekler:
+   - AKV_LITE=1 (bugünkü oyun) + AKV_CG=1 (game.js'te: Firebase, Google girişi, sohbet, istatistik kapalı; ödüllü reklam SDK'dan)
+   - Kayıt: "cg_" önekli yerel hafıza + CrazyGames hesabına (SDK.data) yansıtma; açılışta hangisi yeniyse o kullanılır
+   - Dış bağlantılar (site, gizlilik), sohbet ve bulut düğmeleri gizlenir; servis çalışanı (sw.js) kaydedilmez
+   - Oyun kodu (game.js) SDK hazır olana kadar beklenir (oyun.html'deki go() AKV_CGW'yi bekler) */
+(function(){
+var SHIM='window.AKV_LITE=1;window.AKV_CG=1;(function(){'+
+ 'var P="cg_",M=["akvariaSave","akvLang"],raw=null,mem={};try{raw=window.localStorage;raw.getItem("x")}catch(e){raw=null}'+
+ 'function g(k){try{return raw?raw.getItem(k):(k in mem?mem[k]:null)}catch(e){return k in mem?mem[k]:null}}'+
+ 'function s(k,v){v=String(v);try{if(raw)raw.setItem(k,v);else mem[k]=v}catch(e){mem[k]=v}}'+
+ 'function r(k){try{if(raw)raw.removeItem(k)}catch(e){}delete mem[k]}'+
+ 'function keys(){var L=[];try{if(raw){for(var j=0;j<raw.length;j++){var k=raw.key(j);if(k&&k.indexOf(P)===0)L.push(k)}}}catch(e){}for(var q in mem)if(q.indexOf(P)===0&&L.indexOf(q)<0)L.push(q);return L}'+
+ 'function sdk(){try{var S=window.CrazyGames&&window.CrazyGames.SDK;return S&&window.AKV_CGW&&window.AKV_CGW.done&&S.environment!=="disabled"&&S.data?S:null}catch(e){return null}}'+
+ 'var S0={__cg:1,getItem:function(k){return g(P+k)},setItem:function(k,v){s(P+k,v);if(M.indexOf(k)>=0){var S=sdk();if(S)try{S.data.setItem(k,String(v))}catch(e){}}},'+
+ 'removeItem:function(k){r(P+k);if(M.indexOf(k)>=0){var S=sdk();if(S)try{S.data.removeItem(k)}catch(e){}}},'+
+ 'clear:function(){keys().forEach(r)},key:function(i){var L=keys();return i>=0&&i<L.length?L[i].slice(P.length):null}};'+
+ 'Object.defineProperty(S0,"length",{get:function(){return keys().length}});'+
+ /* dil bir kez tarayıcı diline göre sabitlenir (kayıt var diye Türkçeye geçmesin) */
+ 'if(g(P+"akvLang")==null)s(P+"akvLang",/^tr\\b/i.test(navigator.language||"")?"tr":"en");'+
+ 'try{Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return S0}})}catch(e){}'+
+ /* SDK başlatma: en fazla 8 sn beklenir, sonra oyun SDK'sız da açılır */
+ 'function at(j){try{return JSON.parse(j).savedAt||0}catch(e){return -1}}'+
+ 'var W=new Promise(function(done){var t=setTimeout(done,8000);try{var S=window.CrazyGames.SDK;Promise.resolve(S.init()).then(function(){'+
+ ' try{S.game.loadingStart()}catch(e){}'+
+ ' try{if(S.environment!=="disabled"&&S.data){M.forEach(function(k){var a=S.data.getItem(k),b=g(P+k);if(a==null)return;if(k==="akvariaSave"){if(b==null||at(a)>at(b))s(P+k,a)}else if(b==null)s(P+k,a)})}}catch(e){}'+
+ ' clearTimeout(t);done()},function(){clearTimeout(t);done()})}catch(e){clearTimeout(t);done()}});'+
+ 'W.then(function(){W.done=true;var S=sdk();if(S)try{var b=g(P+"akvariaSave");if(b!=null&&S.data.getItem("akvariaSave")!==b)S.data.setItem("akvariaSave",b)}catch(e){}});window.AKV_CGW=W'+
+ '})();';
+var CSS='<style>html.ui3 #stage #game #side #chatBtn.tl.sq,html #game #chatBtn#chatBtn,#privLink,#cloudBox,#fbLink,#fbOut,#fbDel,#anlBtn,a[href^="https://akvariagame.com"],a[href^="/gizlilik"]{display:none!important}</style>';
+function fail(){var d=document.getElementById("cg0");if(d)d.innerHTML='Could not load. <a href="" style="color:#7fe0ff">Try again</a>'}
+fetch("../oyun.html?cg="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(h){
+ h=h.replace("<head>",'<head><base href="../"><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"><\/script><script>'+SHIM+'<\/script>'+CSS)
+  .replace(/<link rel="manifest"[^>]*>/,'')
+  .replace('navigator.serviceWorker.register("sw.js")','Promise.resolve()');
+ document.open();document.write(h);document.close();
+}).catch(fail);
+})();
+</script></body></html>
