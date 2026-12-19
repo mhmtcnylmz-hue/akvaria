@@ -4,6 +4,7 @@
 - `oyna/` (akvariagame.com/oyna): herkese açık oyun (eski adıyla Lite). `oyna/index.html`, `oyun.html`'i yükleyip `window.AKV_LITE` anahtarını ve `lite_` önekli kayıt katmanını ekler. Önbellek: `oyna/sw.js` (`akvaria-oyna-vN`).
 - `klasik/` (akvariagame.com/klasik): eski büyük oyun, sadece davetliler. Google ile giriş yapılır; e-postanın SHA-256 özeti Firestore `config/klasik` belgesindeki `h` listesinde olmalı. Listeyi sadece yönetici değiştirebilir (kural: `config` yazma = admin); sayfadaki "Davetleri yönet" bölümünden eklenir ve çıkarılır.
 - `lite/` eski adres, `/oyna/` adresine yönlendirir. Kökteki `sw.js` ve `lite/sw.js`, eski önbellekleri silip kendini kaldıran boş işçilerdir.
+- `pasaparola/` (akvariagame.com/pasaparola): İngilizce kelime yarışması. Akvaria'dan bağımsız, geçici olarak burada; ileride kendi sitesine taşınacak. Oyun ve genel kelimeler `index.html`, meslek kelimeleri `jobs.js` içinde (`jobs.js` değişince `index.html` içindeki `jobs.js?v=N` artırılır). Kayıt: `localStorage` `pasaparola-en-v1`.
 - `gizlilik/` gizlilik politikası; `privacy/` İngilizcesine yönlendirir.
 
 ## Dosya yapısı

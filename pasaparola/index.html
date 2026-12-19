@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>İngilizce pasaparola</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A1'den C2'ye 15 bin İngilizce kelime ve 60 mesleğe özel iş İngilizcesiyle dört şıklı pasaparola oyunu.">
+<meta name="theme-color" content="#2138c9">
+<link rel="canonical" href="https://akvariagame.com/pasaparola/">
+<meta property="og:title" content="İngilizce pasaparola"><meta property="og:description" content="A1'den C2'ye 15 bin İngilizce kelime ve 60 mesleğe özel iş İngilizcesiyle dört şıklı pasaparola oyunu."><meta property="og:url" content="https://akvariagame.com/pasaparola/"><meta property="og:image" content="https://akvariagame.com/pasaparola/icon-512.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pasaparola">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+/* Sahne: kobalt stüdyo, kırmızı kadife perde, pirinç çember, sarı ampuller */
+:root{color-scheme:dark;--bg:#2138c9;--deep:#14238c;--pit:#0d1866;--tile:#4660f5;--ink:#fff;--soft:#d5dcff;--sun:#ffd43b;--sun2:#d99a12;--ok:#0f8a4f;--ok2:#096338;--no:#d42f2f;--no2:#921a1d;--dark:#101a5c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:46px;padding:8px 12px;background:var(--deep);box-shadow:0 4px 0 var(--pit),inset 0 1px 0 #ffffff2e;cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pit)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.go{background:linear-gradient(#ffe070,var(--sun) 45%,#fbbf24);color:var(--dark);font-weight:800;font-size:19px;min-height:54px;box-shadow:0 5px 0 var(--sun2),0 10px 18px #0a125066,inset 0 2px 0 #fff9}
+button.go:active{box-shadow:0 2px 0 var(--sun2)}
+main{position:relative;z-index:1;max-width:1060px;margin:auto;padding:34px 14px 30px;display:grid;gap:12px;justify-items:center}
+main>*{width:100%;max-width:440px}
+@media(min-width:820px){main{grid-template-columns:1.15fr 1fr;gap:14px 48px;align-items:center;min-height:100vh;align-content:center;padding:56px 32px 40px}main>*{max-width:none}header{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#set{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 34%,#3d58f2,#2138c9 55%,#16279a);pointer-events:none}
+#set .beam{position:absolute;top:-30px;left:50%;width:340px;height:120vh;margin-left:-170px;background:linear-gradient(#ffffff3d,#ffffff00 78%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sway 9s ease-in-out infinite alternate}
+#set .beam:nth-child(1){--r:34deg}#set .beam:nth-child(2){--r:-34deg;animation-delay:-4s}#set .beam:nth-child(3){--r:9deg;animation-duration:13s}
+@keyframes sway{from{transform:rotate(calc(var(--r) - 7deg))}to{transform:rotate(calc(var(--r) + 7deg))}}
+#floor{position:absolute;left:-10%;right:-10%;bottom:0;height:19vh;background:repeating-linear-gradient(90deg,#0d186626 0 2px,#0000 2px 9vw),linear-gradient(#1a2da8,#0f1c74);border-top:3px solid #5a72ff}
+.side{position:absolute;top:0;bottom:0;width:clamp(0px,calc((100vw - 780px)/4),190px);background:linear-gradient(90deg,#0000 80%,#4d080c88),repeating-linear-gradient(90deg,#8e1419 0,#d93434 16px,#e64a42 22px,#b01f23 34px,#8e1419 44px);box-shadow:0 0 24px #060c3c99}
+.side.r{right:0;transform:scaleX(-1)}
+#val{position:absolute;top:0;left:0;right:0;height:30px}
+#val svg{width:100%;height:100%;display:block}
+</style>
+<div id="set" aria-hidden="true"><div class="beam"></div><div class="beam"></div><div class="beam"></div><div id="floor"></div><div class="side"></div><div class="side r"></div>
+<div id="val"><svg><defs><linearGradient id="vg" x2="0" y2="1"><stop stop-color="#8e1419"/><stop offset="1" stop-color="#e64a42"/></linearGradient><pattern id="vp" width="74" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H74V10Q37 42 0 10z" fill="url(#vg)"/><path d="M0 10Q37 42 74 10" fill="none" stroke="#ffd43b" stroke-width="3"/><path d="M20 0Q24 12 22 20M37 0V24M54 0Q50 12 52 20" stroke="#70100f" stroke-width="2" fill="none" opacity=".55"/><circle cx="0" cy="10" r="4.500" fill="#ffd43b"/><circle cx="74" cy="10" r="4.500" fill="#ffd43b"/></pattern></defs><rect width="100%" height="30" fill="url(#vp)"/></svg></div></div>
+<main>
+<style>
+header{display:flex;align-items:center;gap:8px}
+h1{font-size:clamp(29px,8.4vw,44px);line-height:1.1;margin:0 auto 0 0;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 #c9d1ff,0 2px 0 #9aa8f5,0 3px 0 #6f82e8,0 4px 0 #0d1866,0 9px 12px #0a125088}
+header button{padding:8px 14px}
+#snd{width:46px;padding:0;display:grid;place-items:center}
+#snd svg{width:22px}#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=true] .x{display:none}
+#ring{position:relative;aspect-ratio:1;border-radius:50%;max-width:540px;margin:auto;container-type:inline-size;background:conic-gradient(#f7d98a,#a8741b,#ffe9ad,#b8822a,#fff0c2,#a8741b,#f0c663,#8f5f12,#f7d98a);box-shadow:0 14px 26px #060c3c88,inset 0 0 0 1px #fff8}
+#ring.small{width:78%}
+#ring::before{content:"";position:absolute;inset:4.2%;border-radius:50%;background:radial-gradient(circle,#0d1866 70%,#1c2fae 92%,#0a1250);box-shadow:inset 0 5px 12px #050a38}
+#ring::after{content:"";position:absolute;inset:14.6%;border-radius:50%;background:radial-gradient(circle at 50% 24%,#3550e6,#1a2ca8 58%,#111f7e);box-shadow:0 0 0 2px #6478f0,0 4px 14px #050a38}
+#ring u{position:absolute;left:50%;top:50%;width:1.9cqw;height:1.9cqw;margin:-.95cqw;border-radius:50%;background:#fff6c9;box-shadow:0 0 1.2cqw #fff3a8;transform:rotate(calc(var(--a)*1deg)) translateY(-47.9cqw);animation:bulb 1.2s steps(1) infinite}
+#ring u:nth-of-type(even){animation-delay:-.6s}
+@keyframes bulb{50%{background:#a56f14;box-shadow:none}}
+#ring i{position:absolute;left:50%;top:50%;width:9.2cqw;height:9.2cqw;margin:-4.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 26%,#93a5ff,var(--tile) 46%,#2a3fca);display:grid;place-items:center;font:800 4.8cqw/1 Lexend,system-ui,sans-serif;text-shadow:0 1px 1px #0006;box-shadow:0 .7cqw 0 #16258f,inset 0 0 0 1px #ffffff40;transform:rotate(calc(var(--a)*1deg)) translateY(-40.7cqw) rotate(calc(var(--a)*-1deg)) scale(var(--s,1));transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+#ring i.ok{background:radial-gradient(circle at 35% 26%,#58d897,var(--ok) 48%,var(--ok2));box-shadow:0 .7cqw 0 #064426,inset 0 0 0 1px #ffffff55}
+#ring i.no{background:radial-gradient(circle at 35% 26%,#ff8d84,var(--no) 48%,var(--no2));box-shadow:0 .7cqw 0 #611013,inset 0 0 0 1px #ffffff55}
+#ring i.pass{background:var(--deep);box-shadow:inset 0 0 0 2px var(--sun)}
+#ring i.now{--s:1.2;z-index:2;background:radial-gradient(circle at 35% 26%,#fff6cf,var(--sun) 52%,#f0ad1a);color:var(--dark);text-shadow:none;box-shadow:0 0 0 3px #fff,0 0 4cqw #ffe27a}
+#arc{position:absolute;inset:13.2%;width:73.6%;height:73.6%;z-index:1;transform:rotate(-90deg)}
+#arc circle{fill:none;stroke:var(--sun);stroke-width:2.4;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+#arc.low circle{stroke:#ff6b5e}
+#mid{position:absolute;inset:17%;z-index:2;display:grid;place-content:center;justify-items:center;text-align:center;gap:1cqw}
+#mid b{font-size:clamp(20px,7cqw,36px);line-height:1.12;font-weight:800;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 2px 0 #0d1866}
+#mid b.long{font-size:clamp(17px,5.3cqw,27px);padding:0 1cqw}
+#mid b.in{animation:drop .3s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+#mid span{color:var(--soft);font-size:14px;line-height:1.3}
+#mid .time{font-weight:800;font-size:clamp(20px,6.4cqw,32px);color:var(--sun);font-variant-numeric:tabular-nums;line-height:1}
+#mid .time.low{color:#ff9a8f}
+.host{width:33cqw;height:auto;overflow:visible}.play .host{width:19cqw}
+.host .lid{transform:scaleY(0);transform-origin:76px 24px;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96.500%{transform:scaleY(1)}}
+.host .body{transform-origin:62px 108px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-2.500deg)}}
+.host .wing{transform-origin:44px 56px}
+.host.happy .wing{animation:flap .22s ease-in-out 5 alternate}
+@keyframes flap{to{transform:rotate(62deg)}}
+.host.happy .body{animation:hop .28s ease-out 3 alternate}
+@keyframes hop{to{transform:translateY(-9px)}}
+.host.sad .body{animation:no .16s ease-in-out 5 alternate}
+@keyframes no{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#stars{display:flex;gap:1.500cqw}#stars svg{width:9cqw;animation:pop .45s both cubic-bezier(.3,1.8,.5,1)}#stars svg:nth-child(2){animation-delay:.18s}#stars svg:nth-child(3){animation-delay:.36s}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+</style>
+<header><h1>Pasaparola</h1><button id="snd" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button id="quit" hidden>Bitir</button></header>
+<div id="ring"><svg id="arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.500" pathLength="100" stroke-dasharray="100 200"/></svg><div id="mid" aria-live="polite"></div></div>
+<style>
+section{display:grid;gap:12px}
+h2{font-size:18px;margin:0}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 8px}
+#lv button,#jt button{display:grid;gap:5px;justify-items:center;padding:8px 8px 9px;line-height:1.1}
+#jt strong{font-size:16px;font-weight:800;white-space:nowrap}
+#lv strong{font-size:19px;font-weight:800}
+#lv button:last-child{grid-column:span 2}
+#lv em,#jt em{display:block;width:100%;height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}
+#jt em::before,#lv em::before{content:"";display:block;height:100%;width:var(--p);background:var(--sun);border-radius:3px}
+.row button[aria-pressed=true]{background:linear-gradient(#fff,#dfe5ff);color:var(--dark);font-weight:800;box-shadow:0 4px 0 #8a99ea,0 0 0 3px var(--sun)}
+.row button[aria-pressed=true] em{background:#101a5c2e}.row button[aria-pressed=true] em::before{background:var(--ok)}
+#kd button{font-size:15px;padding:8px 4px}
+.sel{grid-template-columns:.8fr 1.2fr!important}
+.sel select{font:600 16px/1.2 Lexend,system-ui,sans-serif;color:#fff;background:var(--deep);border:0;border-radius:14px;min-height:46px;padding:8px 10px;box-shadow:0 4px 0 var(--pit),inset 0 1px 0 #ffffff2e;width:100%}
+.sel select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.job{display:grid;grid-template-columns:44px 1fr;gap:3px 12px;align-items:center;text-align:left;padding:10px 12px}
+.job s{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--sun);color:var(--dark);display:grid;place-items:center;text-decoration:none}
+.job svg{width:27px}.job strong{font-size:17px;line-height:1.15}.job small{font-size:13px;line-height:1.2;color:var(--soft)}
+#jb{grid-template-columns:44px 1fr auto}#jb strong{font-size:19px;align-self:end}#jb small{align-self:start}#jb u{grid-row:1/3;grid-column:3;font-weight:600;font-size:15px;color:var(--sun);text-decoration:none}
+#jl h3{grid-column:1/-1;margin:12px 0 0;font-size:16px;font-weight:600;color:var(--soft)}#jl h3:first-child{margin-top:0}
+#jobs{max-width:760px;grid-column:1/-1;justify-self:center}
+#jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:12px 10px}
+#jl .job{padding:10px 8px;gap:3px 9px}#jl .job strong{font-size:15px}#jl [aria-pressed=true]{box-shadow:0 4px 0 var(--pit),0 0 0 3px var(--sun)}
+.list s svg{width:22px}.list span small{display:block;font-size:13px;opacity:.8}
+#note{margin:0;color:var(--soft);font-size:15px;text-align:center}
+#hud{display:grid;grid-template-columns:1fr 1fr 1.300fr;background:linear-gradient(#0a1250,#14238c);border-radius:14px;box-shadow:inset 0 3px 7px #050a38,0 1px 0 #6478f0;padding:7px 0}
+#hud div{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;color:var(--soft)}
+#hud div+div{border-left:1px solid #ffffff22}
+#hud b{font-size:20px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#hud svg{width:17px;height:17px;flex:none}
+#hud .hot b{color:var(--sun);animation:pulse .3s}
+@keyframes pulse{50%{transform:scale(1.500)}}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}
+#opts button{display:flex;align-items:center;gap:8px;text-align:left;background:linear-gradient(#fff,#e6ebff);color:var(--dark);font-weight:600;font-size:17px;min-height:60px;padding:8px;line-height:1.15;box-shadow:0 5px 0 #8a99ea,0 9px 14px #0a125055,inset 0 2px 0 #fff;animation:rise .28s both ease-out}
+#opts button:nth-child(2){animation-delay:.04s}#opts button:nth-child(3){animation-delay:.08s}#opts button:nth-child(4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+#opts s{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;text-decoration:none;font:800 15px/1 Lexend,system-ui,sans-serif}
+#opts s svg{width:17px}
+#opts span{overflow-wrap:anywhere}
+#opts.long button{font-size:14.500px;gap:6px;padding:8px 6px}#opts.long s{width:24px;height:24px;font-size:13px}
+#opts .ok,#opts .no{color:#fff;animation:none}
+#opts .ok{background:linear-gradient(#1aa764,var(--ok));box-shadow:0 5px 0 var(--ok2),0 0 0 3px #b8ffd9}#opts .ok s{background:#fff;color:var(--ok)}
+#opts .no{background:linear-gradient(#ea4d49,var(--no));box-shadow:0 5px 0 var(--no2);animation:shake .35s}#opts .no s{background:#fff;color:var(--no)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#opts .dim{animation:none;background:#8b9aee;box-shadow:0 5px 0 #5d6fd2}
+#say{min-height:46px;text-align:center;margin:0;font-weight:600;line-height:1.35}
+#bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--pit)}
+#bar i{display:block}
+#stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px;color:var(--soft)}
+#stat b{display:block;font-size:26px;line-height:1.15;color:#fff}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:38px 1fr;gap:2px 12px;align-items:center;background:#14238ce0;border-radius:14px;padding:10px 12px;box-shadow:inset 0 1px 0 #ffffff2e}
+.list s{grid-row:span 2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:800;background:var(--no)}
+.list s.e{background:var(--deep);box-shadow:inset 0 0 0 2px var(--sun)}
+.list b{font-size:18px;line-height:1.2}.list span{color:var(--soft);font-size:15px;line-height:1.35}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#fx i{position:absolute;top:-24px;animation:fall linear both}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+</style>
+<section id="home">
+<div class="row two" id="kd" role="group" aria-label="Tür"></div>
+<div class="row" id="lv" role="group" aria-label="Seviye"></div>
+<button id="jb" hidden></button>
+<div class="row" id="jt" role="group" aria-label="Meslek seviyesi" hidden></div>
+<div class="row two sel"><select id="tm" aria-label="Süre"><option value="120">2 dakika</option><option value="180">3 dakika</option><option value="300">5 dakika</option><option value="0">Süresiz</option></select><select id="dr" aria-label="Soru yönü"><option value="tr">Cevap İngilizce</option><option value="en">Cevap Türkçe</option></select></div>
+<button class="go" id="start">Yarışmaya başla</button>
+<div class="row two"><button id="day"></button><button id="open">Kelime defteri<small><span id="tot"></span> kelime, aramalı</small></button></div>
+<button id="redo" hidden></button>
+<p id="note">Emin değilsen pas geç, tur sonunda o harfe geri dönersin. Her oyunda iki “yarı yarıya”, bir “+20 saniye” jokerin var. Günün turu her gün değişir ve günde bir kez oynanır. Çubuklar, her seviyede kaç kelimeyi doğru bildiğini gösterir.</p>
+</section>
+<section id="play" hidden>
+<div id="hud"></div>
+<div id="opts" lang="en"></div>
+<div id="act"><button id="half"></button><button class="go" id="pass">Pasaparola</button><button id="plus"></button></div>
+<p id="say" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<div id="bar" aria-hidden="true"></div><div id="stat"></div>
+<div class="row" style="grid-template-columns:1fr 1fr"><button class="go" id="again">Yeni oyun</button><button id="back">Başa dön</button></div>
+<h2 id="lh"></h2><ul id="list" class="list"></ul>
+</section>
+<style>
+.two{grid-template-columns:1fr 1fr!important}
+#home small span{all:unset}
+#home small{display:block;font-size:13px;line-height:1.25;color:var(--soft);font-weight:400}
+#day:disabled{cursor:default;background:var(--ok2)}
+#act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:8px}
+#act button:not(.go){line-height:1.1;padding:4px;font-weight:800;font-size:17px;background:linear-gradient(#e9524b,#b01f23);box-shadow:0 5px 0 #70100f,inset 0 2px 0 #ffffff40}
+#act small{display:block;font-size:13px;font-weight:400}
+#act button:disabled{opacity:.5;cursor:default;transform:none}
+#opts .gone{visibility:hidden}
+.list li:has(.spk){grid-template-columns:38px 1fr 44px}
+.spk{display:none;grid-row:1/3;grid-column:3;width:44px;min-height:44px;padding:0;place-items:center;border-radius:50%}
+.tts .spk{display:grid}body:not(.tts) .list li{grid-template-columns:38px 1fr!important}
+.spk svg{width:20px}
+#book{max-width:760px;grid-column:1/-1;justify-self:center}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#find{display:grid;grid-template-columns:1fr 150px;gap:8px}
+#find input,#find select{font:inherit;width:100%;min-height:48px;border:0;border-radius:14px;padding:8px 14px;background:#fff;color:var(--dark);color-scheme:light}
+#find :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#find input::placeholder{color:#5b659c}
+#cnt{margin:0;color:var(--soft);font-size:15px}
+#words s{font-size:14px;background:var(--tile)}#words s.k{background:var(--ok)}#words s.b{background:var(--no)}
+</style>
+<section id="jobs" hidden>
+<div class="bh"><h2>Mesleğini seç</h2><button id="jc">Geri dön</button></div><div id="jl"></div>
+</section>
+<section id="book" hidden>
+<div class="bh"><h2>Kelime defteri</h2><button id="close">Oyuna dön</button></div>
+<div id="find"><input id="q" type="search" placeholder="Kelime veya anlam ara" aria-label="Kelime veya anlam ara" autocomplete="off"><select id="flt" aria-label="Filtre"><option value="">Hepsi</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option><option value="k">Bildiklerim</option><option value="b">Yanlışlarım</option></select></div>
+<p id="cnt" aria-live="polite"></p><ul id="words" class="list"></ul><button id="more">Daha fazla göster</button>
+</section>
+</main><div id="fx" aria-hidden="true"></div>
+<script>
+// Her kelime "ingilizce:türkçe" biçiminde; harf, kelimenin ilk harfidir.
+const W={
+A1:`apple:elma|animal:hayvan|arm:kol|aunt:teyze, hala|autumn:sonbahar|answer:cevap|always:her zaman|afternoon:öğleden sonra|address:adres|actor:erkek oyuncu
+bag:çanta|ball:top|bed:yatak|bird:kuş|black:siyah|blue:mavi|book:kitap|bread:ekmek|brother:erkek kardeş|butter:tereyağı|beach:plaj|breakfast:kahvaltı
+cat:kedi|chair:sandalye|cheese:peynir|child:çocuk|city:şehir|clock:duvar saati|cold:soğuk|cow:inek|cup:fincan|chicken:tavuk|car:araba
+dog:köpek|door:kapı|day:gün|daughter:kız evlat|dress:elbise|drink:içmek|doctor:doktor|dinner:akşam yemeği|desk:çalışma masası|dirty:kirli|dance:dans etmek
+ear:kulak|egg:yumurta|eye:göz|eight:sekiz|evening:akşam|easy:kolay|eat:yemek yemek|elephant:fil|eleven:on bir|empty:boş|English:İngilizce
+face:yüz, surat|father:baba|fish:balık|flower:çiçek|foot:ayak|friend:arkadaş|fruit:meyve|five:beş|floor:zemin|family:aile|fork:çatal
+garden:bahçe|girl:kız|glass:bardak|green:yeşil|goat:keçi|grandmother:büyükanne|grape:üzüm|give:vermek|go:gitmek|game:oyun|good:iyi
+hair:saç|hand:el|hat:şapka|head:baş, kafa|horse:at|hot:sıcak|house:ev|husband:koca, erkek eş|hungry:aç (karnı aç)|happy:mutlu|hospital:hastane
+ice:buz|in:içinde|island:ada|ill:hasta|important:önemli|interesting:ilginç|idea:fikir
+jacket:ceket|job:iş, meslek|juice:meyve suyu|jump:zıplamak|jam:reçel|January:ocak ayı|July:temmuz|jeans:kot pantolon
+key:anahtar|kitchen:mutfak|knife:bıçak|king:kral|knee:diz|know:bilmek|kiss:öpmek|kind:nazik
+leg:bacak|lemon:limon|letter:mektup|lion:aslan|lunch:öğle yemeği|long:uzun|listen:dinlemek|love:sevmek|lamp:lamba|left:sol|learn:öğrenmek
+milk:süt|money:para|moon:ay (gökyüzündeki)|morning:sabah|mother:anne|mouth:ağız|mouse:fare|meat:et|man:erkek, adam|month:ay (30 gün)|mountain:dağ
+name:isim|night:gece|nose:burun|new:yeni|nine:dokuz|nurse:hemşire|neck:boyun|number:sayı|north:kuzey|newspaper:gazete|never:asla
+orange:portakal|old:yaşlı, eski|onion:soğan|open:açmak|office:ofis|one:bir|often:sık sık|October:ekim ayı|oil:yağ
+pen:tükenmez kalem|pencil:kurşun kalem|potato:patates|pig:domuz|plate:tabak|park:park|play:oynamak|pink:pembe|parents:anne baba|picture:resim|poor:fakir
+queen:kraliçe|question:soru|quick:hızlı|quiet:sessiz|quarter:çeyrek
+rain:yağmur|red:kırmızı|rice:pirinç|river:nehir|room:oda|read:okumak|run:koşmak|rabbit:tavşan|rich:zengin|restaurant:restoran|right:sağ (yön)
+salt:tuz|school:okul|sea:deniz|shoe:ayakkabı|sister:kız kardeş|snow:kar|son:erkek evlat|spoon:kaşık|summer:yaz|sun:güneş|sugar:şeker|swim:yüzmek
+table:masa|tea:çay|teacher:öğretmen|tooth:diş|train:tren|tree:ağaç|ten:on|tomato:domates|tired:yorgun|today:bugün|tall:uzun boylu
+umbrella:şemsiye|uncle:amca, dayı|under:altında|university:üniversite|understand:anlamak|ugly:çirkin|up:yukarı|use:kullanmak
+vegetable:sebze|village:köy|very:çok (oldukça)|visit:ziyaret etmek|violin:keman|volleyball:voleybol|vase:vazo
+water:su|wall:duvar|window:pencere|winter:kış|white:beyaz|wife:karı, kadın eş|woman:kadın|week:hafta|write:yazmak|wind:rüzgâr|watch:kol saati
+year:yıl|yellow:sarı|yes:evet|young:genç|yesterday:dün|yogurt:yoğurt|you:sen, siz|your:senin
+zero:sıfır|zoo:hayvanat bahçesi|zebra:zebra|zip:fermuar`,
+A2:`accident:kaza|adult:yetişkin|advice:tavsiye|airport:havaalanı|angry:kızgın|arrive:varmak|ask:sormak|asleep:uyuyor, uykuda|art:sanat|ankle:ayak bileği
+bake:fırında pişirmek|bill:hesap, fatura|blanket:battaniye|borrow:ödünç almak|bottle:şişe|brave:cesur|bridge:köprü|broken:kırık|build:inşa etmek|busy:meşgul|boring:sıkıcı
+candle:mum|carry:taşımak|cheap:ucuz|choose:seçmek|clean:temiz|cloud:bulut|coat:palto|corner:köşe|cough:öksürmek|customer:müşteri|cry:ağlamak
+dangerous:tehlikeli|dark:karanlık|decide:karar vermek|deep:derin|dentist:diş hekimi|dream:rüya|drive:araba sürmek|dry:kuru|dictionary:sözlük|different:farklı|duck:ördek
+early:erken|earth:dünya, yeryüzü|engineer:mühendis|enjoy:zevk almak|enter:girmek|exam:sınav|exercise:egzersiz|expensive:pahalı|excited:heyecanlı|east:doğu (yön)|envelope:zarf
+factory:fabrika|farmer:çiftçi|feel:hissetmek|fill:doldurmak|find:bulmak|finger:parmak|finish:bitirmek|fly:uçmak|foreign:yabancı|forget:unutmak|forest:orman|fire:ateş
+gate:bahçe kapısı|gift:hediye|glove:eldiven|gold:altın|goose:kaz|grass:çimen|ground:yer, toprak|guess:tahmin etmek|guest:misafir|guide:rehber|grow:büyümek
+half:yarım|hate:nefret etmek|health:sağlık|heavy:ağır|help:yardım etmek|high:yüksek|hill:tepe|holiday:tatil|honey:bal|hurry:acele etmek|heart:kalp
+immediately:hemen, derhal|information:bilgi|insect:böcek|inside:içeride|instrument:enstrüman, çalgı|invite:davet etmek|iron:demir|injury:yaralanma|instead:onun yerine
+jewellery:mücevher|join:katılmak|joke:şaka|journalist:gazeteci|journey:yolculuk|jungle:balta girmemiş orman|jumper:kazak|judge:hâkim
+kettle:su ısıtıcısı, çaydanlık|keyboard:klavye|kill:öldürmek|kilometre:kilometre|kick:tekmelemek|kid:ufaklık, çocuk|keep:saklamak, tutmak|knock:kapıyı çalmak
+lake:göl|language:dil (konuşulan)|late:geç|laugh:gülmek|lawyer:avukat|lazy:tembel|leaf:yaprak|lend:ödünç vermek|library:kütüphane|light:hafif|lucky:şanslı|lose:kaybetmek
+magazine:dergi|map:harita|married:evli|meal:öğün|medicine:ilaç|meet:buluşmak|message:mesaj|mirror:ayna|mistake:hata|museum:müze|mushroom:mantar
+narrow:dar|nature:doğa|near:yakın|necessary:gerekli|needle:iğne|neighbour:komşu|nephew:erkek yeğen|niece:kız yeğen|noisy:gürültülü|noon:öğle vakti|nothing:hiçbir şey
+ocean:okyanus|offer:teklif etmek|opposite:karşıt, zıt|order:sipariş etmek|outside:dışarıda|oven:fırın|owner:sahip|octopus:ahtapot|olive:zeytin|only:sadece
+pain:ağrı|painter:ressam|passenger:yolcu|passport:pasaport|pay:ödemek|peach:şeftali|pillow:yastık|pilot:pilot|plant:bitki|pocket:cep|polite:kibar|pull:çekmek|push:itmek
+quickly:hızlıca|quietly:sessizce|quiz:kısa sınav|quite:oldukça|queue:kuyruk, sıra
+race:yarış|ready:hazır|receive:teslim almak|remember:hatırlamak|rent:kiralamak|repair:tamir etmek|return:geri dönmek|ring:yüzük|road:yol|roof:çatı|round:yuvarlak|repeat:tekrarlamak
+sad:üzgün|scissors:makas|sell:satmak|sheep:koyun|shelf:raf|short:kısa|shoulder:omuz|singer:şarkıcı|sky:gökyüzü|sleep:uyumak|soap:sabun|soldier:asker|strong:güçlü|sweet:tatlı
+teach:öğretmek|theatre:tiyatro|thick:kalın|thin:ince|thirsty:susamış|ticket:bilet|towel:havlu|toy:oyuncak|traffic:trafik|travel:seyahat etmek|true:doğru|throw:fırlatmak
+uncomfortable:rahatsız|underground:yer altı|uniform:üniforma|unhappy:mutsuz|until:-e kadar|upstairs:üst katta|useful:faydalı|usually:genellikle
+vacation:tatil (Amerikan İngilizcesi)|valley:vadi|van:minibüs, kamyonet|vet:veteriner|view:manzara|voice:ses (insan sesi)|vinegar:sirke|visitor:ziyaretçi
+wait:beklemek|wake:uyanmak|warm:ılık|wash:yıkamak|wear:giymek|weather:hava durumu|wedding:düğün|wet:ıslak|win:kazanmak|wing:kanat|wonderful:harika|worry:endişelenmek|wrong:yanlış
+yard:avlu|yawn:esnemek|yoga:yoga|yourself:kendin|youth:gençlik|yet:henüz
+zone:bölge|zoom:yakınlaştırmak`,
+B1:`ability:yetenek|abroad:yurt dışında|achieve:başarmak|admire:hayran olmak|advantage:avantaj|afford:parası yetmek|agree:aynı fikirde olmak|ancient:çok eski, antik|apologize:özür dilemek|argue:tartışmak|attractive:çekici|avoid:kaçınmak
+balance:denge|bargain:pazarlık yapmak|behave:davranmak|belief:inanç|belong:ait olmak|benefit:yarar|bite:ısırmak|blame:suçlamak|boil:kaynatmak|border:sınır|breathe:nefes almak|bury:gömmek|bright:parlak
+cancel:iptal etmek|celebrate:kutlamak|century:yüzyıl|certain:emin, kesin|charity:hayır kurumu|cheat:hile yapmak|climate:iklim|collect:toplamak, biriktirmek|compare:karşılaştırmak|complain:şikâyet etmek|confident:kendine güvenen|create:yaratmak|culture:kültür
+damage:hasar|deaf:sağır|decrease:azalmak|delay:gecikme|deliver:teslim etmek|deny:inkâr etmek|desert:çöl|destroy:yok etmek|develop:geliştirmek|disappear:gözden kaybolmak|discover:keşfetmek|disease:hastalık|dig:kazmak
+earn:para kazanmak|education:eğitim|effect:etki|elbow:dirsek|elect:oyla seçmek|emergency:acil durum|employee:çalışan, personel|encourage:cesaretlendirmek|enemy:düşman|environment:çevre|escape:kaçmak|event:olay|evidence:kanıt|expect:ummak, beklemek
+fail:başarısız olmak|faith:iman|fear:korku|feather:tüy|fever:yüksek ateş (hastalık)|flat:düz|flavour:lezzet|flood:sel|fold:katlamak|forgive:affetmek|freedom:özgürlük|freeze:donmak|frequently:sıkça|fuel:yakıt
+gain:elde etmek|gather:bir araya toplanmak|generous:cömert|gentle:yumuşak, nazik|ghost:hayalet|goal:hedef|government:hükümet|gradually:yavaş yavaş|grateful:minnettar|greet:selamlamak|guilty:suçlu|gun:silah
+habit:alışkanlık|handle:ele almak|harbour:liman|harmful:zararlı|heat:ısı|height:boy, yükseklik|hide:saklanmak|hire:işe almak|honest:dürüst|huge:kocaman|humour:mizah|hunt:avlanmak|hurt:incitmek
+ignore:görmezden gelmek|imagine:hayal etmek|improve:iyileştirmek|include:içermek|income:gelir|increase:artmak|independent:bağımsız|influence:etkilemek|injured:yaralı|insurance:sigorta|intelligent:zeki|invent:icat etmek|invisible:görünmez
+jail:hapishane|jealous:kıskanç|jellyfish:denizanası|jaw:çene|joint:eklem|junior:kıdemsiz, ast|justice:adalet|jar:kavanoz
+keen:hevesli|kidney:böbrek|kindness:nezaket|kingdom:krallık|kneel:diz çökmek|knit:örgü örmek|knowledge:bilgi birikimi|knot:düğüm
+ladder:merdiven (taşınabilir)|landscape:manzara (kır)|lack:eksiklik|law:kanun|lead:öncülük etmek|leather:deri|legal:yasal|leisure:boş zaman|lie:yalan söylemek|lift:kaldırmak|limit:sınırlamak|local:yerel|lonely:yalnız|loud:gürültülü, yüksek sesli|luggage:bagaj
+manage:yönetmek|marriage:evlilik|material:malzeme|mayor:belediye başkanı|measure:ölçmek|melt:erimek|memory:hafıza|mention:bahsetmek|mess:dağınıklık|mix:karıştırmak|mood:ruh hâli|muscle:kas|mystery:gizem
+nail:tırnak, çivi|native:yerli|neat:derli toplu|neglect:ihmal etmek|nervous:gergin|nest:kuş yuvası|net:ağ|nightmare:kâbus|nod:başını sallamak (onay)|normal:normal|notice:fark etmek|novel:roman|nut:kuruyemiş
+obey:itaat etmek|object:nesne|observe:gözlemlemek|obvious:apaçık|occasion:özel durum, vesile|occur:meydana gelmek|opinion:görüş|opportunity:fırsat|option:seçenek|ordinary:sıradan|organize:düzenlemek|original:özgün|owe:borçlu olmak
+participate:iştirak etmek|patient:sabırlı|peace:barış|peel:soymak (kabuk)|perform:sahnelemek|permission:izin|persuade:ikna etmek|poison:zehir|pollution:kirlilik|population:nüfus|pour:dökmek (sıvı)|predict:öngörmek|prevent:önlemek|promise:söz vermek|proud:gururlu|prove:kanıtlamak|punish:cezalandırmak
+qualification:nitelik, yeterlilik|quality:kalite|quantity:miktar|quit:bırakmak|quotation:alıntı
+raise:yükseltmek|rare:nadir|realize:farkına varmak|reason:neden|recipe:yemek tarifi|recognize:tanımak|recommend:tavsiye etmek|reduce:azaltmak|refuse:reddetmek|regret:pişman olmak|religion:din|rescue:kurtarmak|respect:saygı|result:sonuç|reward:ödül|rude:kaba|rubbish:çöp
+safe:güvenli|satisfied:tatmin olmuş|save:tasarruf etmek|science:bilim|scream:çığlık atmak|secret:sır|seed:tohum|serious:ciddi|shadow:gölge|shake:sallamak|share:paylaşmak|shy:utangaç|silence:sessizlik|skill:beceri|society:toplum|solve:çözmek|steal:çalmak (hırsızlık)|stranger:yabancı kişi|succeed:başarılı olmak|surface:yüzey
+talent:doğal yetenek|target:hedef|tax:vergi|tear:gözyaşı|temporary:geçici|threat:tehdit|throat:boğaz|tidy:düzenli|tongue:dil (organ)|tool:alet|topic:konu|trust:güvenmek|truth:gerçek|twin:ikiz|typical:tipik
+unemployed:işsiz|unfair:adaletsiz|unfortunately:ne yazık ki|unique:eşsiz|unit:birim|unknown:bilinmeyen|upset:üzgün, keyfi kaçmış|urban:kentsel|urgent:acil|unusual:alışılmadık
+valuable:değerli|variety:çeşitlilik|various:çeşitli|vehicle:taşıt|victory:zafer|violent:şiddet içeren|volunteer:gönüllü|vote:oy vermek|victim:kurban|vocabulary:kelime dağarcığı
+wage:ücret, maaş|warn:uyarmak|waste:israf etmek|wave:dalga|weak:zayıf, güçsüz|wealth:servet|weapon:silah|weigh:tartmak|whisper:fısıldamak|whole:bütün|wild:vahşi|wisdom:bilgelik|witness:tanık|wool:yün|wound:yara|wrap:sarmak (paket)
+yell:bağırmak|yearly:yıllık|yeast:maya|yacht:yat|yolk:yumurta sarısı
+zigzag:zikzak|zipper:fermuar (Amerikan İngilizcesi)|zoologist:hayvan bilimci`,
+B2:`abandon:terk etmek|abolish:yürürlükten kaldırmak|abundant:bol|accurate:doğru, kesin|accuse:itham etmek|acquire:edinmek|adapt:uyum sağlamak|adequate:yeterli|adjust:ayarlamak|adopt:evlat edinmek|aggressive:saldırgan|ambitious:hırslı|anticipate:önceden tahmin etmek|anxiety:kaygı|appoint:atamak (göreve)|approve:onaylamak|arrogant:kibirli|assess:değerlendirmek|assume:varsaymak
+ban:yasaklamak|bankrupt:iflas etmiş|barrier:engel|beneficial:yararlı|betray:ihanet etmek|bias:ön yargı|bitter:acı (tat)|blend:harmanlamak|bond:bağ|boost:artırmak, canlandırmak|brief:kısa, öz|bribe:rüşvet|burden:yük|burst:patlamak
+candidate:aday|capable:muktedir, yapabilen|capture:ele geçirmek|cautious:tedbirli|cease:durmak, son bulmak|circumstance:koşul|claim:iddia etmek|collapse:çökmek|commit:(suç) işlemek|compete:rekabet etmek|complex:karmaşık|conceal:gizlemek|condemn:kınamak|confess:itiraf etmek|consequence:netice|consistent:tutarlı|convince:ikna etmek|curious:meraklı|crucial:çok önemli, kritik
+deceive:kandırmak|decline:gerilemek|dedicate:adamak|defeat:yenmek|defend:savunmak|deliberate:kasıtlı|demand:talep etmek|dense:yoğun|depart:hareket etmek, ayrılmak|despite:-e rağmen|determined:kararlı|disaster:felaket|discourage:cesaretini kırmak|disguise:kılık değiştirmek|dismiss:işten çıkarmak|distinguish:ayırt etmek|distribute:dağıtmak|doubt:şüphe|drought:kuraklık|dull:donuk
+eager:istekli|economy:ekonomi|efficient:verimli|eliminate:elemek, ortadan kaldırmak|embarrassed:mahcup|emerge:ortaya çıkmak|emphasize:vurgulamak|enable:olanak sağlamak|endangered:nesli tehlikede|enhance:daha iyi hâle getirmek|ensure:garanti altına almak|enthusiasm:coşku|essential:vazgeçilmez|establish:kurmak|estimate:tahmini hesaplamak|evaluate:değerlendirmek|exaggerate:abartmak|exhausted:bitkin|expand:genişlemek|exploit:sömürmek|explosion:patlama|expose:maruz bırakmak|extinct:nesli tükenmiş
+fabric:kumaş|facility:tesis|fade:solmak|fake:sahte|famine:kıtlık|fatal:ölümcül|fierce:azgın, şiddetli|flaw:kusur|flee:firar etmek|flexible:esnek|fluent:akıcı|forbid:yasaklamak|fortune:servet|foundation:temel|fragile:kırılgan|frustrated:hüsrana uğramış|fulfil:yerine getirmek|fundamental:temel niteliğinde|funeral:cenaze
+gap:boşluk|gender:cinsiyet|genuine:hakiki|gesture:jest, el hareketi|glimpse:bir an görmek|global:küresel|glance:göz atmak|glory:şan, şeref|govern:ülke yönetmek|grab:kapmak|grant:hibe|grave:mezar|grief:keder|guarantee:garanti etmek|guidance:rehberlik|gossip:dedikodu
+halt:durdurmak|harvest:hasat|hazard:tehlike|heal:(yara) iyileşmek|heritage:miras (kültürel)|hesitate:tereddüt etmek|highlight:altını çizmek|hollow:içi boş|hostile:düşmanca|household:hane halkı|humble:alçakgönüllü|humid:nemli|hypothesis:hipotez|harsh:sert, haşin
+illegal:yasa dışı|illustrate:örnekle açıklamak|imitate:taklit etmek|immigrant:göçmen|immune:bağışık|impact:güçlü etki|imply:ima etmek|impose:zorla uygulamak|impress:hayran bırakmak|inevitable:kaçınılmaz|infant:bebek|inherit:miras almak|initial:ilk, baştaki|innocent:masum|insist:ısrar etmek|inspire:ilham vermek|insult:hakaret etmek|intend:niyet etmek|interpret:yorumlamak|interrupt:sözünü kesmek|investigate:soruşturmak
+jeopardy:tehlike, risk|journal:bilimsel dergi|judgement:yargı|junction:kavşak|jury:jüri|justify:haklı çıkarmak|joyful:neşe dolu|junk:hurda
+keyhole:anahtar deliği|kidnap:adam kaçırmak|kit:takım, malzeme seti|knowledgeable:bilgili|kinetic:hareketle ilgili|knuckle:parmak boğumu
+label:etiket|labour:emek|landmark:simge yapı|launch:piyasaya sürmek|layer:katman|lean:yaslanmak|legacy:miras|legend:efsane|likely:muhtemel|literacy:okuryazarlık|literature:edebiyat|loan:kredi, borç|logical:mantıklı|loyal:sadık|lung:akciğer|luxury:lüks
+maintain:sürdürmek|majority:çoğunluk|manufacture:imal etmek|massive:devasa|mature:olgun|mean:cimri|merchant:tüccar|mercy:merhamet|merge:birleşmek|migrate:göç etmek|minority:azınlık|miserable:perişan|misleading:yanıltıcı|moderate:ılımlı|modest:mütevazı|monitor:izlemek, denetlemek|moral:ahlaki|motive:güdü, saik|murder:cinayet|mutual:karşılıklı
+nasty:iğrenç|negotiate:müzakere etmek|neutral:tarafsız|nevertheless:bununla birlikte|noble:asil|nominate:aday göstermek|notion:kavram|numerous:sayısız, pek çok|nutrition:beslenme|nuclear:nükleer|norm:toplumsal kural
+obligation:yükümlülük|obstacle:engel|obtain:elde etmek|occupy:işgal etmek|odd:tuhaf|offend:gücendirmek|offspring:yavru, döl|operate:işletmek|oppose:karşı çıkmak|optimistic:iyimser|origin:köken|orphan:yetim, öksüz|outcome:sonuç|overcome:üstesinden gelmek|overlook:gözden kaçırmak|overwhelm:bunaltmak|outstanding:seçkin, üstün
+parallel:paralel|passion:tutku|penalty:ceza|perceive:algılamak|permanent:kalıcı|pessimistic:karamsar|phenomenon:fenomen, olgu|plead:yalvarmak|portion:porsiyon|possess:sahip olmak|postpone:ertelemek|potential:potansiyel|poverty:yoksulluk|praise:övmek|precious:kıymetli|precise:tam, kesin|prejudice:ön yargı|preserve:korumak|privilege:ayrıcalık|profit:kâr|prohibit:yasaklamak|prompt:gecikmesiz|purchase:satın almak|pursue:peşinden koşmak
+qualify:hak kazanmak|quarrel:ağız kavgası|quest:arayış|queasy:midesi bulanan|questionnaire:anket|quote:alıntı yapmak
+radical:köklü|random:rastgele|rational:akılcı|react:tepki vermek|reject:reddetmek|relevant:konuyla ilgili|relief:ferahlama|reluctant:gönülsüz|rely:bel bağlamak|remarkable:dikkate değer|remedy:çare|remote:ücra|remove:kaldırmak, çıkarmak|renew:yenilemek|replace:yerine koymak|represent:temsil etmek|reputation:itibar|resign:istifa etmek|resist:direnmek|restore:restore etmek|restrict:kısıtlamak|reveal:açığa çıkarmak|revenge:intikam|rural:kırsal|ruin:mahvetmek
+sacred:kutsal|sacrifice:feda etmek|scarce:kıt|scar:yara izi|seek:aramak|seize:el koymak|selfish:bencil|severe:çok ciddi, ağır|shallow:sığ|shortage:kıtlık|significant:önemli|slavery:kölelik|smuggle:kaçakçılık yapmak|sophisticated:sofistike|specific:belirli|stable:istikrarlı|starve:açlıktan ölmek|strengthen:güçlendirmek|strict:sert, katı|substance:madde|substitute:yedek|suburb:banliyö|sufficient:yeterli|superior:daha üstün|surrender:teslim olmak|survive:hayatta kalmak|suspect:şüphelenmek|sympathy:halden anlama
+tackle:(sorunla) uğraşmak|temper:öfke, huy|temptation:ayartma|tend:eğiliminde olmak|tension:gerilim|thorough:etraflı|thrive:gelişip serpilmek|tolerate:hoş görmek|torture:işkence|tough:çetin|trace:iz|tragedy:trajedi|transform:dönüştürmek|transparent:şeffaf|treaty:antlaşma|trial:duruşma|tribe:kabile|trigger:tetiklemek|triumph:zafer
+ultimate:nihai|undergo:(ameliyat) geçirmek|undermine:zayıflatmak, baltalamak|undertake:üstlenmek|uneasy:huzursuz|unite:birleşmek|universal:evrensel|unlikely:pek olası olmayan|unwilling:isteksiz|urge:ısrarla teşvik etmek|utility:kamu hizmeti (su, elektrik)|utter:(söz) ağzından çıkmak
+vacant:boş (oda, kadro)|vague:belirsiz|vain:kendini beğenmiş|valid:geçerli|vanish:ortadan kaybolmak|vary:değişiklik göstermek|vast:engin|vessel:gemi, kap|violate:ihlal etmek|virtue:erdem|visible:görülebilir|vital:hayati|vivid:canlı (renk, anı)|vulnerable:savunmasız|veil:peçe, duvak
+warrant:arama izni|weaken:zayıflamak|welfare:refah|whereas:oysa, hâlbuki|widespread:yaygın|widow:dul kadın|wilderness:yaban, el değmemiş doğa|willing:gönüllü, razı|wipe:silmek|withdraw:(para) çekmek|withstand:dayanmak|worship:tapmak|worthwhile:zahmete değer|wreck:enkaz|wrinkle:kırışıklık|workforce:iş gücü
+yearn:hasret çekmek|yield:ürün vermek|youngster:delikanlı, genç
+zeal:gayret|zealous:gayretli|zinc:çinko`,
+C1:`abide:(kurala) uymak|abrupt:ani|absurd:saçma|accommodate:barındırmak|accomplice:suç ortağı|accountable:hesap verebilir|acknowledge:kabul etmek|adhere:bağlı kalmak|adverse:olumsuz|advocate:savunucu|affluent:varlıklı|aftermath:(felaket) sonrası|agile:çevik|alienate:yabancılaştırmak|allegedly:iddiaya göre|alleviate:hafifletmek|allocate:tahsis etmek|ambiguous:muğlak|ample:bol bol yeten|amend:(yasa) değiştirmek|apprehensive:endişeli|arbitrary:keyfî|articulate:düşüncesini açıkça ifade eden|aspiration:büyük istek, emel|assert:öne sürmek|astonishing:hayret verici|authentic:otantik|avert:(felaketi) önlemek|awe:huşu
+backlash:sert toplumsal tepki|baffle:kafasını karıştırmak|bail:kefalet|barren:çorak|beforehand:önceden|benevolent:hayırsever|bewildered:şaşkına dönmüş|binding:bağlayıcı|blatant:bariz, göz göre göre|bleak:kasvetli|blunder:büyük gaf|blunt:kör (bıçak); dobra|blur:bulanıklaştırmak|bolster:desteklemek|breach:ihlal|breakthrough:çığır açan buluş|brisk:tempolu|brutal:acımasız|bulk:büyük kısım|bureaucracy:bürokrasi
+candid:açık sözlü|captivate:büyülemek|cater:ihtiyaca cevap vermek|chronic:kronik|clarity:açıklık, netlik|coerce:zorlamak|cohesion:kaynaşma, bütünlük|coincide:aynı zamana denk gelmek|coherent:tutarlı|collide:çarpışmak|commence:başlamak|compassion:şefkat|compatible:uyumlu|compel:mecbur etmek|compensate:telafi etmek|complacent:rehavete kapılmış|comply:(talimata) uymak|comprehensive:kapsamlı|concede:istemeyerek kabul etmek|concise:özlü|contaminate:kirletmek|contempt:küçümseme|contradict:çelişmek|controversial:ihtilaflı|credible:inanılır|culprit:suçlu kişi|cumbersome:hantal|curb:dizginlemek|cynical:kinik, art niyet arayan
+daunting:göz korkutucu|deadlock:çıkmaz|debris:moloz|decay:çürümek|deem:saymak, addetmek|deficiency:eksiklik|defy:meydan okumak|degrade:alçaltmak|delicate:narin|denounce:alenen kınamak|deplete:tüketmek|deprive:mahrum bırakmak|deteriorate:kötüleşmek|detrimental:zararlı|deter:caydırmak|devastate:yerle bir etmek|devise:tasarlamak, bulmak (plan)|diligent:çalışkan|diminish:azalmak|discard:ıskartaya çıkarmak|discreet:ketum|discrepancy:tutarsızlık|disperse:dağılmak (kalabalık)|dispute:ihtilaf|disrupt:aksatmak|distort:çarpıtmak|diverse:çeşitli|dormant:uykuda, pasif (yanardağ)|dubious:şüpheli|durable:dayanıklı
+elaborate:ayrıntılı|elicit:(cevap) almak, ortaya çıkarmak|eligible:şartları taşıyan|eloquent:belagatli|elusive:yakalanması zor|embark:(gemiye) binmek, girişmek|embrace:kucaklamak|eminent:seçkin|empathy:empati|encompass:kapsamak|endeavour:çaba|endorse:(adayı) desteklemek|endure:katlanmak|enforce:(yasayı) uygulatmak|enigma:muamma|entail:gerektirmek|entrepreneur:girişimci|envisage:gözünde canlandırmak|epidemic:salgın|equitable:hakkaniyetli|eradicate:kökünü kazımak|erode:aşındırmak|erratic:düzensiz, sağı solu belli olmayan|evoke:(anı) uyandırmak|evict:(evden) tahliye etmek|exempt:muaf|exert:(güç) uygulamak|explicit:açık, net|exquisite:enfes
+facilitate:kolaylaştırmak|fallacy:safsata|falter:sendelemek|far-fetched:inandırıcılıktan uzak|fatigue:yorgunluk|feasible:yapılabilir|feeble:cılız|fertile:verimli (toprak)|fiasco:fiyasko|flatter:pohpohlamak|flourish:serpilmek|fluctuate:dalgalanmak|foresee:öngörmek|forge:sahtesini yapmak|formidable:çetin, ürkütücü|foster:(gelişimi) beslemek|fraud:dolandırıcılık|friction:sürtünme|frugal:tutumlu|furious:öfkeden kudurmuş|futile:nafile
+garment:giysi|generate:üretmek|glare:ters ters bakmak|gloomy:kasvetli|gracious:lütufkâr|grasp:kavramak|gratitude:minnet|greed:açgözlülük|grievance:şikâyet konusu|grim:acımasız, iç karartıcı|grip:sıkıca tutmak|groundbreaking:çığır açan|grudge:kin|gruelling:yorucu, yıpratıcı|gullible:saf, kolay kanan|glitch:ufak teknik arıza
+hamper:engellemek|haphazard:gelişigüzel|harass:taciz etmek|hardship:sıkıntı, zorluk|harness:(gücünden) yararlanmak|haste:telaş, acele|haunt:musallat olmak|havoc:kargaşa, yıkım|heedless:aldırışsız|hinder:ayak bağı olmak|hindrance:mâni|hoax:aldatmaca|homogeneous:homojen|hospitable:misafirperver|hover:havada asılı kalmak|humiliate:küçük düşürmek|hypocrite:ikiyüzlü|hectic:çok yoğun, koşuşturmalı
+illicit:kanunsuz|imminent:eli kulağında|impair:(işlevi) bozmak|impartial:tarafsız|impede:engellemek|imperative:zorunlu|impetus:itici güç|implement:uygulamaya koymak|impulsive:düşünmeden hareket eden|inadvertently:istemeden|incentive:teşvik|incessant:aralıksız|indifferent:kayıtsız|indigenous:yerli|induce:sebep olmak|indulge:şımartmak|infer:çıkarım yapmak|inflict:(acı) çektirmek|ingenious:dâhiyane|inherent:doğasında olan|inhibit:ket vurmak|innate:doğuştan|insight:kavrayış, içgörü|integrity:dürüstlük|intricate:girift|intrigue:merakını uyandırmak|invaluable:paha biçilmez|irony:ironi|irreversible:geri döndürülemez
+jargon:jargon|jeopardize:tehlikeye atmak|jolt:sarsıntı|jubilant:sevinçten havalara uçan|judicial:yargıya ait|juvenile:çocuk, ergen (hukukta)|juxtapose:yan yana koymak|jagged:pürüzlü, sivri uçlu
+keynote:ana tema|kinship:akrabalık|knack:el yatkınlığı|knowingly:bile bile|kindle:tutuşturmak|know-how:teknik bilgi|keepsake:hatıra eşyası
+lament:ağıt yakmak|landslide:toprak kayması|lapse:anlık dalgınlık|lavish:savurgan, gösterişli|leak:sızıntı|legislation:mevzuat|legitimate:meşru|lenient:hoşgörülü (cezada)|lethal:öldürücü|leverage:koz|liability:sorumluluk (hukuki)|linger:oyalanmak|loathe:tiksinmek|longevity:uzun ömürlülük|loophole:yasal boşluk|lucrative:kazançlı|lure:cezbetmek|lurk:pusuda beklemek|lush:gür, yemyeşil
+magnitude:büyüklük|malicious:kötü niyetli|mandatory:mecburi|manifest:açıkça göstermek|manipulate:manipüle etmek|meagre:yetersiz, az|mediate:ara buluculuk yapmak|mediocre:vasat|menace:tehdit|merit:liyakat|meticulous:titiz|milestone:dönüm noktası|mimic:taklit etmek|misconception:yanlış kanı|mitigate:(etkisini) hafifletmek|momentum:ivme|monotonous:tekdüze|mourn:yas tutmak|mundane:sıradan|myriad:sayısız
+naive:saf, toy|negligence:ihmalkârlık|negligible:yok denecek kadar az|niche:niş|nostalgia:geçmişe özlem|notable:kayda değer|notorious:adı çıkmış|novice:acemi|nuance:ince fark|nuisance:baş belası, rahatsızlık|nurture:büyütmek, yetiştirmek|null:hükümsüz|numb:uyuşmuş|nocturnal:gececil
+oblivious:farkında olmayan|obscure:anlaşılması güç|obsolete:modası geçmiş, kullanım dışı|obstruct:tıkamak|offset:dengelemek|ominous:uğursuz|onset:başlangıç (hastalıkta)|opaque:ışık geçirmeyen|oppress:ezmek, zulmetmek|optimal:en uygun|ordeal:çile|orthodox:geleneksel kabul gören|outbreak:salgın başlangıcı|outdated:güncelliğini yitirmiş|outrage:büyük öfke|outweigh:daha ağır basmak|overt:aleni|overdue:vadesi geçmiş
+paradox:paradoks|paramount:en önemli|partial:kısmi|patronizing:tepeden bakan|peculiar:garip|penetrate:nüfuz etmek|peril:büyük tehlike|perpetual:sürekli|persecute:zulmetmek|persevere:sebat etmek|pervasive:her yere yayılmış|pinpoint:tam yerini belirlemek|pivotal:kilit önemde|plausible:akla yatkın|plight:kötü durum|plunge:aniden düşmek|ponder:düşünüp taşınmak|pragmatic:pragmatik|precede:-den önce gelmek|precedent:emsal|predominantly:ağırlıklı olarak|prestigious:prestijli|prevail:galip gelmek|prevalent:yaygın|profound:derin (etki)|prolong:uzatmak|prone:yatkın|prosperous:müreffeh|provoke:kışkırtmak|prudent:ihtiyatlı
+quaint:eski ama sevimli|qualm:vicdan rahatsızlığı|quandary:ikilem|quarantine:karantina|quash:(kararı) bozmak|quench:(susuzluk) gidermek|quota:kota
+rampant:başıboş yayılan|ratify:(antlaşmayı) onaylamak|rebel:isyancı|rebuke:azarlamak|recede:(sel) geri çekilmek|reckless:pervasız|reconcile:uzlaştırmak|recruit:eleman almak|rectify:düzeltmek|redundant:gereksiz, fazlalık|refrain:kendini tutmak|reimburse:(masrafı) geri ödemek|reinforce:pekiştirmek|relentless:amansız|relinquish:vazgeçmek, feragat etmek|reminiscent:anımsatan|remorse:derin pişmanlık|repercussion:olumsuz yansıma|replenish:yeniden doldurmak|resentment:içerleme|resilient:zorluklar karşısında çabuk toparlanan|retain:elde tutmak|retaliate:misilleme yapmak|revive:canlandırmak|rigid:katı|rigorous:titiz ve sıkı|ruthless:acımasız
+scrutiny:sıkı inceleme|secluded:gözden ırak|sedentary:hareketsiz (yaşam)|seldom:nadiren|setback:aksilik|shrewd:kurnaz|shrink:küçülmek, çekmek|simultaneously:eş zamanlı|skeptical:şüpheci|slump:ani düşüş (ekonomi)|sole:tek, yegâne|solemn:ağırbaşlı|solitary:tek başına|spontaneous:kendiliğinden olan|stagnant:durgun|staunch:sadık, yılmaz|stem:kaynaklanmak|stigma:damga, toplumsal leke|stringent:sıkı (kural)|stubborn:inatçı|subdue:boyun eğdirmek|subtle:ince, güç fark edilen|succinct:kısa ve öz|superficial:yüzeysel|suppress:bastırmak|surge:ani artış|surpass:geride bırakmak|susceptible:etkilenmeye açık|sustain:devam ettirmek|swift:süratli
+tangible:elle tutulur|tedious:usandırıcı|temperament:mizaç|tempt:ayartmak|tentative:kesinleşmemiş|terminate:sona erdirmek|thrifty:tutumlu|thwart:(planı) bozmak|timid:ürkek|torment:eziyet etmek|toxic:zehirli|trait:kişilik özelliği|trauma:travma|tremendous:muazzam|tribute:saygı gösterisi|trivial:önemsiz|turbulent:çalkantılı|turmoil:karmaşa|tyranny:zorbalık yönetimi
+ubiquitous:her yerde bulunan|unanimous:oy birliğiyle|unbiased:ön yargısız|uncover:gün yüzüne çıkarmak|underestimate:hafife almak|underlying:altında yatan|unprecedented:eşi görülmemiş|unravel:(sırrı) çözmek|unrest:toplumsal huzursuzluk|uphold:(kararı) desteklemek, korumak|upheaval:büyük altüst oluş|uproot:kökünden sökmek|utilize:yararlanmak|unveil:(yeni ürünü) tanıtmak
+validate:doğrulamak|vandalism:vandalizm|venture:riskli girişim|verdict:jüri kararı|verify:teyit etmek|versatile:çok yönlü|viable:uygulanabilir|vibrant:hayat dolu|vicious:gaddar|vigilant:tetikte|vigorous:dinç, enerjik|vindicate:aklamak|volatile:oynak, değişken|vulgar:bayağı|vow:ant içmek|void:hiçlik, boşluk
+wary:temkinli|wane:giderek azalmak|whim:geçici heves|wholesome:sağlığa yararlı|widen:genişletmek|wither:(bitki) solmak|withhold:vermemek, saklamak|woe:dert, keder|wrath:gazap|wreak:(yıkıma) yol açmak|wrongdoing:suç, kabahat|warfare:savaş|watershed:dönüm noktası
+yardstick:kıstas|yearning:özlem|yelp:kısa acı çığlık|yoke:boyunduruk
+zenith:doruk noktası|zest:şevk|zealot:bağnaz`,
+C2:`aberration:sapma, anormallik|abhor:nefret etmek|abject:sefil|abscond:firar etmek|abstruse:anlaşılması zor|acrimonious:hırçın, sert (tartışma)|acumen:keskin zekâ (iş)|adamant:kararından dönmeyen|admonish:kibarca azarlamak|adulation:aşırı övgü|alacrity:şevkle isteklilik|altruistic:özgecil|ameliorate:iyileştirmek|anachronism:çağ dışı öge|animosity:husumet|antipathy:antipati|apathy:ilgisizlik|aplomb:soğukkanlı özgüven|appease:yatıştırmak|arcane:sadece birkaç kişinin bildiği|arduous:meşakkatli|ascetic:çileci|assuage:(acıyı) dindirmek|astute:açıkgöz, zeki|audacious:gözü pek|auspicious:hayırlı, uğurlu|austere:sade, süssüz|avarice:para hırsı
+banal:basmakalıp|beguile:ayartmak, büyülemek|belittle:küçümsemek|bellicose:savaş yanlısı|bemoan:yakınmak|benign:iyi huylu|bequeath:vasiyetle bırakmak|berate:fırça atmak|beset:dört bir yandan kuşatmak|bestow:bahşetmek|bigot:yobaz|blasphemy:dine küfür|boisterous:şamatacı|brazen:arsız, yüzsüz|brevity:kısalık (söz, yazı)|brittle:gevrek|buoyant:yüzebilen; neşeli|burgeoning:hızla büyüyen
+cacophony:ses kargaşası|cajole:tatlı dille kandırmak|callous:duygusuz|calumny:iftira|camaraderie:yoldaşlık|candour:açık yüreklilik|capitulate:teslim olmak|capricious:kaprisli, maymun iştahlı|castigate:ağır biçimde eleştirmek|caustic:iğneleyici|charlatan:şarlatan|chastise:paylamak|circumspect:ihtiyatlı|circumvent:(kuralın) etrafından dolaşmak|clandestine:gizli kapaklı|clemency:af, merhamet|cogent:ikna edici (sav)|commensurate:orantılı|complicit:suça ortak olan|conducive:elverişli|conjecture:varsayım|connoisseur:(sanat, yemek) uzmanı|consternation:dehşetle karışık şaşkınlık|contentious:çekişmeli|contrite:tövbekâr|convoluted:dolambaçlı|copious:bol miktarda|corroborate:(ifadeyi) doğrulamak|covert:örtülü|cursory:üstünkörü
+dearth:yokluk, kıtlık|debacle:bozgun|debilitating:güçten düşüren|decorum:adabımuaşeret|deference:hürmet|deleterious:zararlı|demeanour:tavır, hâl|denigrate:karalamak|deplorable:içler acısı|deride:alay etmek|derogatory:aşağılayıcı (söz)|desecrate:kutsal şeye saygısızlık etmek|despondent:umudunu yitirmiş|destitute:yoksul|desultory:amaçsız, düzensiz|diatribe:ağır sözlü saldırı|dichotomy:ikiye bölünme|diffident:çekingen|digress:konudan sapmak|dilapidated:harap|discern:fark etmek, seçmek|disdain:hor görme|disparage:yermek|disparate:birbirinden çok farklı|dissent:muhalefet|dogmatic:dogmatik|duplicity:ikiyüzlülük
+ebullient:coşkun|eclectic:eklektik, derleme|efface:silmek|effusive:duygularını taşkınca belli eden|egregious:son derece kötü|elated:çok sevinçli|elucidate:aydınlatmak, açıklamak|emaciated:bir deri bir kemik|embezzle:zimmetine geçirmek|emulate:örnek alıp benzemeye çalışmak|engender:doğurmak, yol açmak|enmity:düşmanlık|ennui:can sıkıntısı, bezginlik|ephemeral:gelip geçici|epitome:(bir şeyin) en iyi örneği|equanimity:itidal, sakinlik|equivocal:iki anlama çekilebilir|esoteric:ezoterik|eulogy:cenazede övgü konuşması|euphemism:örtmece, edebikelam|exacerbate:(durumu) şiddetlendirmek|exasperate:çileden çıkarmak|exonerate:suçsuz çıkarmak|exorbitant:fahiş|expedite:hızlandırmak|extol:göklere çıkarmak|exuberant:hayat dolu, taşkın
+facetious:yersiz şakacı|fallible:yanılabilir|fastidious:aşırı titiz|fathom:akıl erdirmek|fervent:ateşli, hararetli|fetid:pis kokulu|fickle:vefasız, dönek|figment:hayal ürünü|flabbergasted:ağzı açık kalmış|flagrant:göze batan (ihlal)|flippant:ciddiyetsiz|florid:süslü (üslup)|foment:(isyan) körüklemek|foolhardy:çılgınca cesur|forestall:erken davranıp engellemek|forlorn:kimsesiz, mahzun|forsake:terk etmek|fortuitous:tesadüfi|frivolous:havai, hafif meşrep|furtive:kaçamak (bakış)
+gait:yürüyüş tarzı|galvanize:harekete geçirmek|garish:cafcaflı|garner:(destek) toplamak|garrulous:geveze|germane:konuyla bağlantılı|glib:ağzı laf yapan ama samimiyetsiz|grandiose:şatafatlı|gratuitous:sebepsiz, gereksiz|gregarious:sokulgan|grotesque:grotesk|grovel:yaltaklanmak|guile:hile, kurnazlık|gaffe:pot, gaf
+hackneyed:klişeleşmiş|halcyon:mutlu ve huzurlu (günler)|hallowed:mukaddes|hapless:talihsiz|harangue:nutuk çekmek|harbinger:haberci, müjdeci|haughty:burnu havada|hedonism:hazcılık|hegemony:hegemonya|heinous:tüyler ürpertici (suç)|heresy:sapkınlık|heyday:altın çağ|histrionic:abartılı, tiyatral|hubris:aşırı kibir|hyperbole:mübalağa|hiatus:ara, kesinti
+iconoclast:putkıran, geleneklere karşı çıkan|idiosyncrasy:kendine has huy|ignominious:yüz kızartıcı|immaculate:tertemiz|immutable:değişmez|impasse:çıkmaz|impeccable:kusursuz|imperious:buyurgan|impervious:geçirmez; etkilenmez|impetuous:atılgan, tez canlı|implacable:yatıştırılamaz|impromptu:hazırlıksız, doğaçlama|impudent:küstah|incendiary:kışkırtıcı|incongruous:yakışıksız, uyumsuz|incorrigible:ıslah olmaz|indefatigable:yorulmak bilmez|indolent:üşengeç|ineffable:kelimelerle anlatılamaz|inept:beceriksiz|inexorable:önüne geçilemez|infamous:kötü şöhretli|ingratiate:yaranmak|innocuous:zararsız|inscrutable:esrarlı, anlaşılmaz (yüz)|insidious:sinsi|insipid:yavan|insolvent:borcunu ödeyemez durumda|intransigent:uzlaşmaz|inundate:sel gibi boğmak|irascible:çabuk öfkelenen|itinerant:gezgin, seyyar
+jaded:bıkmış, usanmış|jaunt:kısa gezinti|jeer:yuhalamak|jettison:gözden çıkarıp atmak|jocular:şakacı|jovial:neşeli, şen|judicious:sağduyulu|juggernaut:önüne geleni ezen güç
+karma:karma (kader inancı)|kernel:çekirdek, öz|kleptomaniac:çalma hastası|knave:düzenbaz|knell:matem çanı|kowtow:el etek öpmek|kudos:övgü, itibar
+labyrinth:labirent|lackadaisical:gevşek, umursamaz|laconic:az ve öz konuşan|lambast:yerden yere vurmak|languish:(hapiste) çürümek|largesse:eli açıklık|latent:gizil|laudable:övgüye değer|lethargic:uyuşuk|levity:hafiflik, ciddiyetsizlik|limpid:berrak|litany:bitmek bilmeyen liste|livid:öfkeden mosmor|loquacious:çenesi düşük|lucid:açık, anlaşılır|lugubrious:hüzünlü, matemli|luminary:alanında önde gelen kişi|lurid:dehşet verici ayrıntılı
+machination:entrika|maelstrom:girdap|magnanimous:yüce gönüllü|malevolent:kötücül|malleable:kolay şekil verilebilir|masquerade:gibi görünmek|maudlin:ağlamaklı, aşırı duygusal|maverick:başına buyruk|mellifluous:bal gibi akan (ses)|mendacious:yalancı|mercurial:ruh hâli çabuk değişen|mirth:neşe, kahkaha|misanthrope:insanlardan nefret eden|misnomer:yanlış adlandırma|modicum:zerre, azıcık miktar|morose:suratsız|munificent:eli çok açık|myopic:miyop; dar görüşlü
+nadir:en dip nokta|nascent:yeni doğmakta olan|nebulous:bulanık, müphem|nefarious:alçakça|nemesis:baş düşman|nepotism:akraba kayırmacılığı|nihilism:hiççilik|nomadic:göçebe|nonchalant:umursamaz, rahat|nondescript:sıradan, ayırt edici yanı olmayan|noxious:zehirli, zararlı (gaz)|nullify:geçersiz kılmak|nonplussed:afallamış
+obdurate:taş kalpli, inatçı|obfuscate:anlaşılmaz hâle getirmek|obliterate:haritadan silmek|obsequious:dalkavuk|obstinate:dik kafalı|obtuse:kalın kafalı|obviate:gereğini ortadan kaldırmak|odious:tiksindirici|officious:işgüzar|omnipotent:her şeye gücü yeten|omniscient:her şeyi bilen|onerous:külfetli|opulent:görkemli, zengin|oscillate:salınmak|ostensibly:görünüşte|ostentatious:gösteriş meraklısı|ostracize:dışlamak
+palatable:damağa hoş gelen|palpable:elle tutulur derecede hissedilen|panacea:her derde deva|paragon:örnek alınacak kişi|pariah:toplumdan dışlanan kişi|parsimonious:pinti|paucity:azlık|pedantic:ukala, ayrıntı takıntılı|penchant:düşkünlük|perfidious:hain|perfunctory:baştan savma|pernicious:sinsice zarar veren|perspicacious:anlayışı keskin|petulant:alıngan, huysuz|philanthropy:hayırseverlik|placate:gönlünü almak|platitude:beylik laf|plethora:aşırı bolluk|poignant:dokunaklı|precarious:pamuk ipliğine bağlı|precipitate:(olayı) hızlandırmak|precocious:yaşına göre erken gelişmiş|preposterous:akıl almaz saçmalıkta|prodigious:olağanüstü büyük|profligate:müsrif|proliferate:hızla çoğalmak|propensity:eğilim|propitious:elverişli|prosaic:yavan, şiirsellikten uzak|puerile:çocukça|pugnacious:kavgacı|punctilious:kurallara aşırı dikkat eden
+quagmire:bataklık, açmaz|quell:(isyanı) bastırmak|querulous:hep yakınan|quibble:ufak şeye itiraz etmek|quintessential:tipik, en mükemmel örnek olan|quirk:tuhaf huy|quixotic:hayalperest (Don Kişot gibi)|quotidian:gündelik
+rancour:garez|raucous:kısık ve gürültülü|ravenous:kurt gibi aç|rebuff:terslemek|recalcitrant:söz dinlemez|recant:(sözünü) geri almak|reclusive:münzevi|recuperate:sağlığına kavuşmak|refute:çürütmek (iddia)|relegate:alt konuma düşürmek|renege:sözünden dönmek|replete:dopdolu|reprehensible:ayıplanacak|reprieve:geçici rahatlama, erteleme|repudiate:tanımamak, reddetmek|rescind:iptal etmek (karar)|reticent:ağzı sıkı|reverence:derin saygı|rife:kol gezen|rudimentary:ilkel, gelişmemiş|ruminate:uzun uzun düşünmek|rustic:köye özgü
+sagacious:bilge|salient:göze çarpan|sanctimonious:dindarlık taslayan|sanguine:umutlu, iyimser|sardonic:alaycı|scathing:çok sert (eleştiri)|scrupulous:vicdanlı, dürüst|scintillating:pırıl pırıl, ışıldayan|sequester:tecrit etmek|serendipity:mutlu tesadüf|servile:köle ruhlu|sinecure:arpalık|sordid:aşağılık, çirkin|specious:görünüşte doğru|sporadic:ara sıra olan|spurious:düzmece|squalid:pislik içinde|squander:çarçur etmek|stoic:acıya ses çıkarmadan katlanan|strident:tiz, cırtlak|stupendous:şaşılacak büyüklükte|sublime:ulvi|subterfuge:kaçamak, bahane|supercilious:kibirli, küçümseyen|superfluous:lüzumsuz|surreptitious:el altından yapılan|sycophant:yağcı
+taciturn:suskun|tacit:söze dökülmemiş, zımni|tantamount:eş değer|tarnish:lekelemek (itibar)|tenacious:azimli, bırakmayan|tenuous:zayıf, ince (bağ)|tepid:ılık, isteksiz|terse:kısa ve ters|thrall:kölelik, esaret|tirade:uzun öfkeli konuşma|torpid:uyuşmuş, hareketsiz|torrid:kavurucu|tortuous:kıvrımlı|transient:geçici|travesty:gülünç taklit|trepidation:ürküntü|trite:bayatlamış (söz)|truculent:kavga çıkarmaya hazır|tumultuous:gürültülü patırtılı
+umbrage:gücenme|unassuming:gösterişsiz, alçakgönüllü|unctuous:yapmacık kibar|undulate:dalga dalga hareket etmek|unequivocal:su götürmez|unfathomable:akıl sır ermez|unscathed:burnu bile kanamadan|unscrupulous:vicdansız|untenable:savunulamaz|unwieldy:kullanımı zor, iri|upbraid:haşlamak, azarlamak|usurp:gasp etmek (taht)|utopian:ütopik|uncanny:tekinsiz
+vacillate:kararsız kalmak|vacuous:boş, anlamsız|vehement:hiddetli, şiddetli|venerate:derin saygı göstermek|veracity:doğruluk|verbose:lafı uzatan|vex:canını sıkmak|vicarious:başkası üzerinden yaşanan|vilify:kötülemek|virtuoso:virtüöz|virulent:çok öldürücü|visceral:içgüdüsel, içten gelen|vitriolic:zehir zemberek|vociferous:yaygaracı|voracious:doymak bilmez|vestige:geçmişten kalan iz
+wanton:nedensiz, ahlaksızca (yıkım)|wheedle:dil dökerek koparmak|whimsical:tuhaf ve eğlenceli, kaprisli|wily:hinoğluhin|winsome:cana yakın, sevimli|wistful:özlem dolu, dalgın|wry:ironik (gülümseme)|wayward:ele avuca sığmaz|waver:bocalamak|writhe:acıyla kıvranmak|warp:eğrilmek, yamulmak
+yammer:durmadan yakınmak|yokel:hödük|yonder:şurada, ötede (eski dil)|yen:güçlü arzu
+zany:çılgın, acayip komik|zeitgeist:çağın ruhu|zephyr:meltem|zilch:koca bir hiç`};
+</script>
+<script src="jobs.js?v=1"></script>
+<script>
+{
+const LV=Object.keys(W),$=id=>document.getElementById(id),ALL=[];
+for(const l of LV)for(const p of W[l].split(/[|\n]/)){const k=p.indexOf(':');ALL.push({w:p.slice(0,k),m:p.slice(k+1),l,c:p[0].toUpperCase()})}
+const ALLJ=[];
+const JOB_NAMES={},TIER=['Hepsi','A1–A2','B1–B2','C1–C2'],jobOf=k=>k.split('-')[0],tierOf=k=>+(k.split('-')[1]||0);
+for(const l in JOBS){JOB_NAMES[l]=JOBS[l][0];for(const g of[1,2,3])for(const p of JOBS[l][g].split('|')){const k=p.indexOf(':'),c=p[0].normalize('NFD')[0].toUpperCase();if(c!=='X')ALLJ.push({w:p.slice(0,k)+'~'+l,m:p.slice(k+1),l,c,g})}}
+const items=k=>k==='MIX'?ALL:LV.includes(k)?ALL.filter(x=>x.l===k):ALLJ.filter(x=>x.l===jobOf(k)&&(!tierOf(k)||x.g===tierOf(k)));
+const EVERY=[...ALL,...ALLJ],byW=new Map(EVERY.map(x=>[x.w,x])),word=w=>w.split('~')[0];
+// Aynı harfte eş anlamlı sayılabilecek kelimeler birbirine şık olmaz.
+const SYN=`child kid|quick quickly|quiet quietly|polite patient|holiday vacation|forest jungle|journey jaunt|wonderful whole|shout scream|jail judge|ability aptitude|advantage asset|accuse allegedly|abundant ample|eager enthusiasm|keen kind|adequate ample|attractive appealing|belief faith|damage destroy|destroy devastate|decrease decline diminish|decline deteriorate|encourage endorse|fail falter|fear fright|generous gracious|gentle gracious|huge high|improve increase|immediately instantly|kind kindness|legal legitimate|loud lively|manage maintain|material matter|obvious overt|prevent prohibit|prohibit prevent|reduce restrict|refuse reject rebuff repudiate|rescue save|satisfied smug|serious severe solemn|shy timid|target aim|upset unhappy uneasy|valuable vital invaluable|victory triumph|warn wary|weak weaken wane|wealth welfare|abandon abscond|accurate authentic|ambiguous abstruse arcane|assume anticipate|arrogant audacious|appoint allocate|beneficial benevolent|barrier burden|conceal clandestine covert|cautious circumspect|consistent coherent|crucial critical|condemn castigate chastise|convince cajole coerce compel|complex convoluted comprehensive|comply conform|deceive disguise|deny defy|determined dedicate|dismiss discard|disaster debacle devastate|distribute disperse|doubt dubious|dull dreary|essential explicit|eliminate eradicate efface|estimate evaluate elaborate|enhance embrace|enthusiasm exuberant|emerge evoke|eager excited|excited elated ebullient exuberant|fierce ferocious furious|fragile feeble|flaw fault|flourish foster|forbid forestall|fundamental foundation|fake forge fraud|grief grievance|gloomy grim|halt hinder hamper|hazard harmful|hostile harsh|humble humiliate|hypocrite haughty|hide hoax|huge heavy|inevitable inexorable imminent|illegal illicit|impede inhibit impair impasse|imitate impress|indifferent impartial|inherent innate|insight intelligent ingenious|insult impudent|intricate inscrutable|increase inflate|improve implement|influence impact induce|injury injured|jail judicial|jealous junior|jeopardy jeopardize|joyful jubilant jovial jocular|joke jocular|lethal lethargic|lazy lethargic lackadaisical|likely liable|loyal lenient|lavish luxury largesse|loathe lament|lucid limpid|mean meagre miserable|massive magnitude|modest moderate|monitor measure|malicious malevolent mendacious|mimic masquerade|misleading misconception|mirth mood|mutual mix|merge mix|mess mystery|migrate move|nasty nefarious|nervous numb|neglect negligence|numerous myriad|novice naive nascent|notorious nefarious|normal norm nondescript|notable noble|obtain occupy|oppose object obstruct|obstacle obstruct|obstinate obdurate|optimistic optimal|outcome outbreak|obscure opaque obfuscate|obsolete outdated old ancient|ostentatious opulent|ordinary orthodox|ominous odd odious|overwhelm overcome|outrage offend|participate perform|penalty punish|poverty poor plight|peculiar prodigious|pain peril|precise pinpoint|predict precede|prevalent pervasive|penetrate pervasive|perpetual permanent prolong|potential plausible|precious paramount pivotal|preserve protect|proud prestigious|profound prodigious|prejudice partial|prudent pragmatic punctilious|prone propensity penchant|provoke persecute|plead persuade|persuade placate|pursue persevere|praise proud|quarrel querulous|quandary quagmire|quit quash|quench quell quash|quirk quaint|quote quotation|quest question|quantity quota|reluctant reticent|remorse regret resentment|react retaliate|revenge retaliate|relevant related|return receive|replace renew restore revive replenish|repair restore rectify|rely respect|respect reverence|remedy relief|reveal realize|recognize remember reminiscent|reward reimburse|recommend refrain|resign relinquish|reason rational|restrict rigid rigorous|reckless ruthless relentless rampant|rude ruthless raucous|radical rudimentary|rural rustic remote reclusive|ruin recede|rebuke refute|reckless rash|recant rescind renege|sad solemn|safe secluded|scarce shortage seldom sporadic|seize steal|severe strict stringent strident harsh|significant salient serious|skill science|strong sturdy strengthen|staunch stable sustain|stubborn strict|subtle superficial shallow|succeed surpass|succinct short|sufficient satisfied|surge surpass|suppress subdue surrender|suspect skeptical|sympathy sublime|spontaneous simultaneously|selfish shrewd|silence solitary|sole solitary|specific substance|starve survive|sustain survive|sophisticated sublime|superfluous substitute|superior surpass supercilious|sardonic scathing|sacred sublime sanctimonious|sordid squalid|specious spurious|surreptitious subterfuge smuggle|sanguine satisfied|seek suspect|scrupulous solemn|temporary transient tentative|tough thorough tedious|talent trait|tempt temptation|temper temperament|tension turmoil turbulent tumultuous trepidation|torture torment|tragedy trauma|threat tyranny|thick tough|thin tenuous|tidy thorough|trivial trite|trust true truth|terse taciturn tacit|tired torpid|typical trite|tongue throat|trace trait|unique unprecedented unusual|unfair unscrupulous|unite universal|uncomfortable uneasy|uneasy unrest uncanny|uncover unveil unravel|understand undertake undergo|unwilling unlikely|ultimate utter|undermine underestimate|unit unite|unequivocal unanimous|uphold upheaval|uproot upheaval|urge urgent|unfathomable uncanny|use utilize|useful utility utilize|vague vacuous void vacant|vain vulgar|valid viable validate verify veracity|variety various vary versatile|vanish vain|vast view|vehicle vessel van|vibrant vivid vigorous|violent vicious vehement virulent vociferous|violate vicious|virtue valuable|volatile vary vacillate|vulgar vicious vilify|victim vulnerable|venerate vow|visible view|venture volunteer|verdict verify|vicious villain|wage wealth|waste wreck wreak|wisdom wily|wound wither|whim whimsical|wild wilderness|wipe wither|willing winsome|withdraw withhold|woe worry wrath|wrong wrongdoing|wanton wrongdoing|waver wane|wane|weapon warfare|wary worry|yard yardstick|yell yelp yammer|yearn yearning yen|young youth youngster|yoke yolk|zeal zest zealous zealot|zero zilch|zone zoom|zip zipper|zany zest|acquire achieve|admire adulation|adapt adjust accommodate|argue assert advocate|agree acknowledge approve|agree adhere abide|adverse animosity antipathy|angry acrimonious|alleviate assuage appease ameliorate|anxiety apprehensive|avoid avert|abrupt agile|assess allocate|awe astonishing|absurd aberration|apathy antipathy|affluent avarice|ask answer|astute acumen articulate|arduous adamant|ascetic austere|amend adapt adjust|abhor antipathy|bad bleak|bargain benefit|benefit beneficial|behave benevolent|brave brazen blunt|bright brisk|brutal bitter|boost bolster|breach break broken|banal boring|baffle bewildered|blame berate|belittle blame berate|blunder bewildered|bribe bargain|benign benevolent|burden beset|captivate charm|candid confident candour|capture captivate|cease cancel|certain confident|claim contradict|commence create|collect compensate|contempt condemn|culprit complicit accomplice|compassion clemency|controversial contentious|complacent confident|compare compete|consequence circumstance|curious cynical|callous cold|cacophony charlatan|cursory concise|capricious cynical|copious comprehensive|corroborate confess|capitulate cease|concede confess capitulate|conducive compatible commensurate|cogent credible coherent|cumbersome convoluted|caustic cynical|camaraderie cohesion`.split('|').map(s=>new Set(s.split(' ')));
+const toks=m=>m.toLocaleLowerCase('tr').replace(/\(.*?\)/g,'').split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+const clash=(a,b)=>word(a.w)===word(b.w)||toks(a.m).some(t=>toks(b.m).includes(t))||SYN.some(s=>s.has(word(a.w))&&s.has(word(b.w)));
+let rnd=Math.random;
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='pasaparola-en-v1';
+let S={lv:'A1',t:180,seen:[],bad:[],best:{},known:null,snd:true,dir:'tr',kind:'gen',job:'ofis',jl:1,day:{d:'',ok:0,n:25,run:0}},G=null,tick=0,wait=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.known??=S.seen.filter(w=>!S.bad.includes(w));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const seeded=s=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const bestKey=(l,d)=>l+(d==='en'?'-en':'');
+const cur=()=>S.kind==='job'?S.job+(S.jl?'-'+S.jl:''):S.lv;
+const TITLE={...JOB_NAMES,A1:'Başlangıç',A2:'Temel',B1:'Orta',B2:'Orta üstü',C1:'İleri',C2:'Ustalık',MIX:'Karışık'};
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWYZ';
+function options(x){
+  const job=x.l in JOBS,far=y=>job?(y.l===x.l?Math.abs(y.g-x.g)/4:y.l in JOBS?1+Math.abs(y.g-x.g)/4:2):Math.abs(LV.indexOf(y.l)-LV.indexOf(x.l));
+  const near=mix((job?EVERY:ALL).filter(y=>y.c===x.c)).sort((a,b)=>far(a)-far(b));
+  const out=[x];for(const y of near){if(out.length>3)break;if(!out.some(o=>clash(o,y)))out.push(y)}
+  return mix(out).map(o=>o.w);
+}
+function build(mode){const bad=mode==="bad",day=mode==="day";
+  const pool=bad?S.bad.map(w=>byW.get(w)).filter(Boolean):items(day?'MIX':cur()),seen=new Set(S.seen),q=[];
+  for(const c of'ABCDEFGHIJKLMNOPQRSTUVWYZ'){
+    const all=pool.filter(x=>x.c===c);if(!all.length)continue;
+    let a=bad||day?all:all.filter(x=>!seen.has(x.w));
+    if(!a.length){const drop=new Set(all.map(x=>x.w));S.seen=S.seen.filter(w=>!drop.has(w));a=all}
+    const x=a[rnd()*a.length|0];q.push({w:x.w,c,o:options(x),s:''});
+  }
+  if(!day&&(bad||S.kind==='job')&&q.length<25){
+    const used=new Set(q.map(x=>x.w)),rest=mix(pool.filter(x=>!used.has(x.w))).sort((x,y)=>seen.has(x.w)-seen.has(y.w));
+    for(const x of rest){if(q.length>=25)break;q.push({w:x.w,c:x.c,o:options(x),s:''})}
+    q.sort((x,y)=>x.c<y.c?-1:x.c>y.c?1:0);
+  }
+  return q;
+}
+/* Sesler */
+let ac;
+function tone(f,at,len,type='triangle',v=.16,to){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function sound(k,n=0){
+  if(!S.snd)return;
+  try{
+    ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()?.catch?.(()=>{});
+    const up=2**(Math.min(n,8)/12);
+    if(k==='ok'){tone(660*up,0,.16);tone(990*up,.09,.32)}
+    if(k==='no'){tone(196,0,.2,'sawtooth',.07,150);tone(147,.16,.36,'sawtooth',.07,98)}
+    if(k==='pass')tone(420,0,.18,'sine',.16,820);
+    if(k==='tick')tone(1150,0,.05,'square',.04);
+    if(k==='go')[392,523,659].forEach((f,i)=>tone(f,i*.1,.24));
+    if(k==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.34));
+    if(k==='end')[523,440,392].forEach((f,i)=>tone(f,i*.17,.34));
+  }catch(e){}
+}
+/* Çizimler */
+const CHECK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.500 4 4 8-9"/></svg>',CROSS='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>',
+FLAME='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 1c1 4 6 6 6 11a7 7 0 0 1-14 0c0-3 2-4 3-7 1 1 2 2 2 4 2-2 3-5 3-8z" fill="#ff8a3d"/><path d="M10 10c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd43b"/></svg>',
+STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.500 7 .9-5.200 4.900 1.400 7L12 17.800l-6.200 3.500 1.400-7L2 9.400l7-.9z" fill="${on?'#ffd43b':'#0d1866'}" stroke="${on?'#fff3bf':'#6478f0'}" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
+const GROUPS=[["Dijital içerik ve sahne", "influencer youtuber yayinci sosyal podcast kurgucu blog eticaret model dj"], ["Sağlık", "doktor hemsire eczaci dishekimi fizyo psikolog diyetisyen veteriner"], ["Güvenlik", "polis itfaiye asker guvenlik"], ["Eğitim ve bilim", "ogretmen laborant"], ["Teknoloji ve tasarım", "yazilimci muhendis mimar grafik"], ["Ustalık ve üretim", "elektrikci tamirci tesisatci marangoz uretim"], ["Finans ve hukuk", "muhasebeci bankaci sigorta avukat"], ["Ofis ve satış", "ofis ik pazarlama satis cagri emlakci"], ["Yeme içme ve turizm", "asci garson otel rehber kabin"], ["Ulaşım", "pilot denizci sofor"], ["Medya ve sanat", "gazeteci fotograf muzisyen oyuncu moda"], ["Hizmet, spor ve tarım", "kuafor temizlik antrenor ciftci"]];
+const ICON={"doktor": "M6 3v5a4 4 0 0 0 8 0V3M10 12v3a5 5 0 0 0 10 0v-2M20 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "hemsire": "M12 7v10M7 12h10M5 3h14v18H5z", "eczaci": "M9 3h6v4H9zM7 7h10v14H7zM12 11v6M9 14h6", "ogretmen": "M2 9l10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v6", "yazilimci": "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", "muhendis": "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.500 0 0 0 0-7M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3", "mimar": "M3 21V10l9-7 9 7v11zM9 21v-7h6v7", "elektrikci": "M13 2 5 14h6l-1 8 8-12h-6z", "tamirci": "M4 13l2-6h12l2 6v6H4zM4 13h16M7 19v2M17 19v2M7 16h1M16 16h1", "muhasebeci": "M5 2h14v20H5zM8 6h8v3H8zM8 13h1M12 13h1M16 13h0M8 17h1M12 17h1M16 17h0", "bankaci": "M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18", "avukat": "M12 3v18M7 21h10M4 7h16M4 7l-3 7h6zM20 7l-3 7h6z", "ik": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-8 14-8 14 0M16 4a4 4 0 0 1 0 7M18 14c3 1 4 4 4 7", "pazarlama": "M3 10v5h4l10 5V5L7 10zM20 10v5M8 15l2 6", "satis": "M3 3h3l3 12h10l2-9H7M10 20h0M18 20h0", "ofis": "M3 8h18v12H3zM9 8V4h6v4M3 13h18", "cagri": "M4 14a8 8 0 0 1 16 0M4 13v5h3v-5zM17 13v5h3v-5zM19 18c0 3-3 3-6 3", "asci": "M7 14a5 5 0 1 1 1-9 5 5 0 0 1 8 0 5 5 0 1 1 1 9v7H7zM7 17h10", "garson": "M3 17h18M5 17a7 7 0 0 1 14 0M12 10V7M2 20h20", "sofor": "M2 6h12v11H2zM14 10h4l4 4v3h-8M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "polis": "M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM12 8l1.500 3 3 .4-2.200 2 .6 3-2.900-1.600L9.100 16.400l.6-3-2.200-2 3-.4z", "itfaiye": "M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2.500-7 1.500 1 2 2 2 4C12 9 12.500 6 12 2", "asker": "M3 14C3 2 21 2 21 14zM2 14h20M7 14v4c3 3 7 3 10 0v-4", "guvenlik": "M6 11V8a6 6 0 0 1 12 0v3M4 11h16v10H4zM12 15v3", "pilot": "M11 2c2 0 2 2 2 4v4l8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2l8-5V6c0-2 0-4 2-4", "kabin": "M5 8h14v13H5zM9 8V3h6v5M9 12v5M15 12v5", "denizci": "M12 8v13M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M4 13c0 5 4 8 8 8s8-3 8-8M8 11h8", "rehber": "M12 22s7-7 7-13A7 7 0 0 0 5 9c0 6 7 13 7 13M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "otel": "M2 5v15M2 17h20v3M22 17v-4a4 4 0 0 0-4-4H10v8M6 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "kuafor": "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.500 8 21 18M8.500 16 21 6", "moda": "M9 3c0 4 6 4 6 0l6 4-3 5-2-1v10H8V11l-2 1-3-5z", "ciftci": "M12 22V9M12 12C6 12 5 8 5 5c5 0 7 3 7 7M12 9c0-5 3-7 7-7 0 5-3 7-7 7M12 19c5 0 7-2 7-6-5 0-7 2-7 6", "veteriner": "M12 12c-4 0-7 4-6 7s4 1 6 1 5 2 6-1-2-7-6-7M5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M19 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4M15 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4", "dishekimi": "M12 5C8 2 4 4 4 9c0 4 2 5 2.500 9 .4 4 3 4 3.500 0 .4-4 3.600-4 4 0 .5 4 3.100 4 3.500 0C18 14 20 13 20 9c0-5-4-7-8-4", "fizyo": "M13 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M4 9l8-1 4 5h5M12 8l-3 7 5 3v5M9 15l-5 5", "psikolog": "M8 22v-4H5v-4l-2-1 2-4a7.500 7.500 0 1 1 13 5l-1 3v5M10 10a2 2 0 1 1 3 2l-1 2", "diyetisyen": "M12 7c-5-3-9 0-8 6 1 5 4 9 8 7 4 2 7-2 8-7 1-6-3-9-8-6M12 7c0-3 2-5 4-5", "gazeteci": "M3 4h14v16H5a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-4 0M6 8h8M6 12h8M6 16h5", "grafik": "M3 21l1-5L16 4l4 4L8 20zM13 7l4 4", "fotograf": "M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8", "muzisyen": "M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6", "oyuncu": "M3 9h18v12H3zM3 9l1-5 17-2 0 4M8 8l3-5M14 8l3-5", "emlakci": "M8 15a5 5 0 1 1 4-3l9 9h-4v-3h-3l-2-3zM7 8h0", "sigorta": "M12 3C6 3 2 7 2 12h20c0-5-4-9-10-9M12 12v7a2 2 0 0 1-4 0M12 3V1", "marangoz": "M3 8l4-5h8l3 3-3 3h-3v12H8V9H3z", "tesisatci": "M3 8h9a4 4 0 0 1 4 4v2M3 13h8v1M11 14h9M15.500 18s-2 2 0 3.500 2-1.500 0-3.500M7 8V4M4 4h6", "uretim": "M3 21V10l6 4v-4l6 4V3h5v18zM7 18h2M12 18h2", "temizlik": "M14 2l-3 10M6 12h11l2 9H4zM9 16v5M14 16v5", "antrenor": "M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10", "laborant": "M9 2h6M10 2v7L4 19c-1 2 0 3 2 3h12c2 0 3-1 2-3L14 9V2M7 15h10", "influencer": "M7 2h10v20H7zM12 15c-4-3-3-6-1.500-6 1 0 1.500 1 1.500 1s.5-1 1.500-1c1.500 0 2.500 3-1.500 6M11 19h2", "youtuber": "M2 5h20v14H2zM10 9l5 3-5 3z", "yayinci": "M7 7h10c4 0 5 5 5 9 0 3-3 3-4 1l-2-3H8l-2 3c-1 2-4 2-4-1 0-4 1-9 5-9M8 9v4M6 11h4M16 10h0M18 12h0", "sosyal": "M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200", "podcast": "M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8", "kurgucu": "M2 5h20v14H2zM7 5v14M17 5v14M2 12h20M2 8.500h5M2 15.500h5M17 8.500h5M17 15.500h5", "blog": "M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3M12 20h8", "eticaret": "M5 8h14l1 13H4zM8 8a4 4 0 0 1 8 0M9 15l2 2 4-4", "model": "M12 2v3M9 5h6l-1 5 4 11H6l4-11z", "dj": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4M12 6a6 6 0 0 1 6 6"};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const HATOF={"doktor": "med", "hemsire": "med", "eczaci": "med", "ogretmen": "grad", "avukat": "grad", "muhendis": "hard", "mimar": "hard", "elektrikci": "hard", "tamirci": "cap", "sofor": "cap", "asci": "chef", "cagri": "phone", "satis": "phone", "yazilimci": "specs", "muhasebeci": "specs", "bankaci": "specs", "ik": "specs", "pazarlama": "specs", "ofis": "specs", "garson": "bow", "polis": "police", "guvenlik": "police", "pilot": "police", "kabin": "police", "otel": "police", "itfaiye": "fire", "denizci": "sailor", "ciftci": "straw", "rehber": "straw", "veteriner": "med", "dishekimi": "med", "fizyo": "med", "psikolog": "specs", "diyetisyen": "specs", "emlakci": "specs", "sigorta": "specs", "gazeteci": "specs", "laborant": "specs", "grafik": "beret", "fotograf": "beret", "moda": "beret", "oyuncu": "beret", "muzisyen": "phone", "uretim": "hard", "tesisatci": "hard", "marangoz": "hard", "antrenor": "band", "kuafor": "band", "temizlik": "cap", "asker": "cap", "influencer": "shades", "model": "shades", "youtuber": "back", "yayinci": "phone", "podcast": "phone", "dj": "phone", "kurgucu": "beret", "blog": "specs", "sosyal": "specs", "eticaret": "back"},HATS={
+shades:'<path d="M40 31l24 1" stroke="#ff5fa2" stroke-width="4"/><path d="M62 26q18-5 34 1 1 20-15 21-18 0-19-22z" fill="#101a5c" stroke="#ff5fa2" stroke-width="4"/><path d="M69 32l8-2-5 11z" fill="#ffffff66"/>',
+back:'<path d="M40 23C37-7 90-11 93 16z" fill="#e5392f"/><path d="M40 23Q66 8 93 16l-1 6Q66 14 41 29z" fill="#a8201b"/><path d="M42 21q-20-2-27 8 14 3 28-1z" fill="#ff6d61"/><circle cx="66" cy="-6" r="3" fill="#ffd43b"/>',
+police:'<path d="M38 14Q36-4 66-7 98-6 97 12L91 18H44z" fill="#0a1250"/><path d="M43 14h49l1 7H42z" fill="#ffd43b"/><path d="M66 20q22-3 46 6-22 2-46 0z" fill="#050a38"/><path d="m69-4 2 5 5 .5-4 3.500 1 5-4-3-4 3 1-5-4-3.500 5-.5z" fill="#ffd43b"/>',
+fire:'<path d="M42 19C40-9 90-13 93 16z" fill="#e5392f"/><path d="M62 15C59-7 63-10 67-10s9 3 9 23z" fill="#ff6d61"/><path d="M30 24Q66 4 110 18v5Q66 13 30 30z" fill="#a8201b"/><path d="M60-2h14v10l-7 5-7-5z" fill="#ffd43b"/>',
+sailor:'<path d="M44 12C42-8 90-10 91 9z" fill="#fff"/><path d="M42 21V9Q66 1 92 9v10Q66 12 42 21z" fill="#e6ebff" stroke="#2138c9" stroke-width="1.500"/><path d="M42 16Q66 8 92 15" stroke="#2138c9" stroke-width="2.500" fill="none"/>',
+straw:'<ellipse cx="67" cy="17" rx="46" ry="9" fill="#d99a3a"/><path d="M47 16C46-12 88-14 89 14Q68 20 47 16z" fill="#f0bd62"/><path d="M47 10Q68 16 89 8v7Q68 21 47 16z" fill="#e5392f"/>',
+beret:'<path d="M36 12C34-8 70-14 92-4 102 2 98 14 90 17Q66 10 46 20 38 20 36 12z" fill="#a8201b"/><path d="M44 5C52-5 70-8 84-3" stroke="#ff6d61" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M70-9l3-7" stroke="#a8201b" stroke-width="4" stroke-linecap="round"/>',
+band:'<path d="M39 25Q64 10 93 22l1 8Q66 19 36 33z" fill="#e5392f"/><path d="M38 29Q64 15 93 26" stroke="#fff" stroke-width="2" fill="none"/>',
+med:'<path d="M42 21 46-2Q66-9 86-2L92 20Q66 12 42 21z" fill="#fff"/><path d="M42 21Q66 12 92 20l-1-5Q66 7 43 16z" fill="#cfd8ff"/><path d="M64-3h6v5h5v5h-5v5h-6V7h-5V2h5z" fill="#e5392f"/>',
+grad:'<path d="M46 8v11q20-8 42 0V8z" fill="#0a1250"/><path d="M28 5 67-10l39 15-39 13z" fill="#1b2a8f" stroke="#6478f0"/><path d="M67 4 36 9v14" fill="none" stroke="#ffd43b" stroke-width="2.500"/><path d="m33 22h6l1 8h-8z" fill="#ffd43b"/>',
+hard:'<path d="M42 19C40-8 90-12 93 16z" fill="#ff8a3d"/><path d="M60 14C58-6 62-9 67-9s10 3 9 22z" fill="#ffb37d"/><path d="M36 23Q66 7 106 17v5Q66 14 36 28z" fill="#e06a1c"/>',
+cap:'<path d="M41 22C38-6 88-10 92 15z" fill="#0f8a4f"/><path d="M64-3C72-5 88 0 92 15L70 17z" fill="#3cc985"/><path d="M68 14q26-6 46 6-20 0-46 2z" fill="#0a5f37"/>',
+chef:'<path d="M46 20V5C32 2 38-17 52-13 57-25 78-25 82-13 97-17 102 2 88 5v14Q66 12 46 20z" fill="#fff"/><path d="M46 20V12Q66 4 88 11v8Q66 12 46 20z" fill="#d5dcff"/><path d="M58-6v10M67-8V3M76-6V4" stroke="#b9c4f5" stroke-width="2" stroke-linecap="round"/>',
+phone:'<path d="M47 42C38-2 88-6 92 18" fill="none" stroke="#0a1250" stroke-width="5" stroke-linecap="round"/><rect x="40" y="34" width="15" height="21" rx="7" fill="#e5392f"/><path d="M48 54q4 14 32 11" fill="none" stroke="#0a1250" stroke-width="3"/><circle cx="82" cy="64" r="4" fill="#0a1250"/>',
+specs:'<path d="M42 33l22 2" stroke="#0a1250" stroke-width="4"/><circle cx="79" cy="36" r="15" fill="#ffffff22" stroke="#0a1250" stroke-width="4"/>',
+bow:'<path d="M26 74q-14 4-14 16h22z" fill="#fff"/><path d="M4 88h34" stroke="#d5dcff" stroke-width="4" stroke-linecap="round"/><path d="M9 86a12 12 0 0 1 24 0zM21 74v-4" fill="#b8c3d9" stroke="#b8c3d9" stroke-width="3"/>'};
+const bird=(mood='')=>`<svg class="host ${mood}" viewBox="0 0 124 122" role="img" aria-label="Papağan sunucu"><ellipse cx="62" cy="116" rx="40" ry="5" fill="#0a1250" opacity=".55"/><g class="body">
+<path d="M42 80 20 110l13-2 1 9 14-10 10-18z" fill="#0f8a4f"/><path d="M40 84 26 107M48 88 37 112" stroke="#0a5f37" stroke-width="3" stroke-linecap="round"/><path d="M34 88 16 100l10 1z" fill="#e5392f"/>
+<path d="M30 62C28 30 46 12 68 13c22 2 32 20 28 44-4 28-18 46-38 44C40 98 31 82 30 62z" fill="#ffd43b"/>
+<path d="M30 62c-1 22 8 36 28 39 10 1 19-4 26-12C62 90 44 80 40 41c-6 6-9 13-10 21z" fill="#eda81c"/>
+<path d="M62 68c12-2 24 0 30 4-5 16-16 28-32 29 8-9 8-22 2-33z" fill="#fff3bf"/><path d="M70 78q4 4 8 0M68 86q4 4 8 0M78 84q3 3 7 0" fill="none" stroke="#eec65a" stroke-width="2" stroke-linecap="round"/>
+<path d="M64 14C56 2 45 3 41 9c8-1 12 4 14 9zM71 13c-3-11-12-14-18-10 7 2 9 6 10 12zM78 14c2-8-2-13-7-14 2 5 1 9 1 14z" fill="#e5392f"/><path d="M58 13c-4-5-8-6-12-5" stroke="#ff8d84" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse cx="79" cy="37" rx="17" ry="16" fill="#fff"/><circle cx="76" cy="36" r="11" fill="#fff"/><circle cx="${mood==='sad'?77:80}" cy="${mood==='sad'?40:36}" r="6.500" fill="#101a5c"/><circle cx="${mood==='sad'?79:82.5}" cy="${mood==='sad'?38:33.5}" r="2.200" fill="#fff"/>
+<path class="lid" d="M63 37a14 13 0 0 1 28 0z" fill="#f2b21c"/>${mood==='sad'?'<path d="M66 25l16 3" stroke="#a56f14" stroke-width="3.500" stroke-linecap="round"/>':'<path d="M68 22q8-5 16 0" fill="none" stroke="#a56f14" stroke-width="3" stroke-linecap="round"/>'}
+<circle cx="66" cy="51" r="5" fill="#ff9f6b" opacity=".75"/>
+<path d="M92 34c18-3 25 11 15 27-2-8-8-11-17-10z" fill="#e5392f"/><path d="M95 37c8-1 13 3 14 9" stroke="#ff8d84" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="${mood==='happy'?'M89 51c6 1 11 5 12 12-7 5-14 1-14-6z':'M90 51c5 0 9 2 11 6-4 5-10 4-12-1z'}" fill="#8f1d18"/>
+<path d="m74 67-15-8 1 17zM74 67l15-7-2 17z" fill="#e5392f"/><path d="m74 67-15-8 .4 7zM74 67l15-7-.7 7z" fill="#ff6d61"/><rect x="69.500" y="62" width="9" height="10" rx="3" fill="#a8201b"/>
+<g class="wing"><path d="M36 54c20-6 34 8 31 27-2 10-9 15-13 15C40 92 32 74 36 54z" fill="#17a362"/><path d="M36 54c20-6 34 8 31 27-6-14-16-20-32-18z" fill="#3cc985"/><path d="M42 70c9 2 15 8 15 18M39 78c6 2 11 6 12 13" fill="none" stroke="#0b6b3d" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M56 100v11m-5 1h10M70 98v12m-5 1h10" stroke="#e5392f" stroke-width="4.500" stroke-linecap="round"/>${HATS[HATOF[jobOf(G?G.lv:cur())]]||''}</g></svg>`;
+$('ring').insertAdjacentHTML('beforeend',Array.from({length:50},(_,i)=>`<u style="--a:${i*7.2}"></u>`).join(''));
+const spk=w=>`<button class="spk" data-s="${w}" aria-label="${w} kelimesini dinle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></button>`;
+function ring(q,now){
+  const r=$('ring');let t=[...r.querySelectorAll('i')];
+  if(t.length!==q.length){t.forEach(e=>e.remove());r.insertAdjacentHTML('beforeend',q.map((x,i)=>`<i style="--a:${360/q.length*i}"></i>`).join(''));t=[...r.querySelectorAll('i')]}
+  t.forEach((e,i)=>{e.textContent=q[i].c;e.className=q[i].s+(i===now?' now':'')});
+}
+function arc(){const a=$('arc'),f=G&&!G.done&&G.timed?Math.max(0,G.left)/G.all:1;a.firstElementChild.style.strokeDashoffset=100-f*100;a.setAttribute('class',G&&!G.done&&G.timed&&G.left<=20?'low':'')}
+function confetti(n){
+  const c=['#ffd43b','#ff6d61','#3cc985','#fff','#93a5ff'];
+  $('fx').innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;width:${7+Math.random()*7}px;height:${9+Math.random()*9}px;border-radius:${i%3?2:9}px;background:${c[i%5]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation-duration:${2+Math.random()*2.2}s;animation-delay:${Math.random()*.7}s"></i>`).join('');
+  setTimeout(()=>$('fx').replaceChildren(),5200);
+}
+const show=id=>{for(const s of['home','play','end','book','jobs'])$(s).hidden=s!==id;$('quit').hidden=id!=='play';$('ring').className=id==='home'?'small':id;$('ring').hidden=id==='book'||id==='jobs'};
+const clock=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+function home(){
+  clearInterval(tick);clearTimeout(wait);G=null;show('home');arc();
+  const K=new Set(S.known),cnt=l=>{const a=items(l);return[a.filter(x=>K.has(x.w)).length,a.length]},[k,n]=cnt(cur()),b=S.best[bestKey(cur(),S.dir)],J=S.kind==='job';
+  ring([...AZ].map(c=>({c,s:''})),-1);
+  $('mid').innerHTML=bird()+`<b>${J||S.lv==='MIX'?'':S.lv+' '}${TITLE[J?S.job:S.lv]}</b><span>${J?(S.jl?TIER[S.jl]:'Bütün seviyeler')+'<br>':''}${k?`${k.toLocaleString('tr')} / ${n.toLocaleString('tr')} kelime bildin`:`${n.toLocaleString('tr')} kelime`}${b==null?'':`<br>Rekorun ${b} doğru`}</span>`;
+  $('lv').innerHTML=[...LV,'MIX'].map(l=>{const[a,z]=cnt(l);return`<button id="l${l}" data-v="${l}" aria-pressed="${l===S.lv}" aria-label="${l==='MIX'?'':l} ${TITLE[l]}, ${a} / ${z} kelime"><strong>${l==='MIX'?'Karışık':l}</strong><em style="--p:${a?Math.max(4,a/z*100):0}%"></em></button>`}).join('');
+  $('kd').innerHTML=[['gen','Genel İngilizce'],['job','İş İngilizcesi']].map(([v,t])=>`<button id="k${v}" data-v="${v}" aria-pressed="${v===S.kind}">${t}</button>`).join('');
+  $('lv').hidden=J;$('jb').hidden=!J;$('jb').className='job';$('jb').innerHTML=`<s>${icon(S.job)}</s><strong>${TITLE[S.job]}</strong><small>${J?`${cnt(S.job)[0]} / ${cnt(S.job)[1]} kelime bildin`:''}</small><u>Değiştir</u>`;
+  $('jt').hidden=!J;if(J)$('jt').innerHTML=[1,2,3,0].map(g=>{const[a,z]=cnt(S.job+(g?'-'+g:''));return`<button id="g${g}" data-v="${g}" aria-pressed="${g===S.jl}" aria-label="${TIER[g]}, ${a} / ${z} kelime"><strong>${TIER[g]}</strong><em style="--p:${a?Math.max(4,a/z*100):0}%"></em></button>`}).join('');
+  $('tm').value=S.t;$('dr').value=S.dir;
+  const D=S.day,dn=D.d===today(),sr=dn||D.d===today(-1)?D.run:0;
+  $('day').disabled=dn;$('day').innerHTML=dn?`Bugün ${D.ok} / ${D.n}<small>${sr} günlük seri, yarın yenisi</small>`:`Günün turu<small>${sr?sr+' günlük serini sürdür':'Karışık, 3 dakika'}</small>`;
+  $('redo').hidden=!S.bad.length;$('redo').textContent=`Yanlışlarımı çalış (${S.bad.length})`;
+}
+function begin(mode){const bad=mode==='bad',day=mode==='day',t=day?180:S.t;
+  clearTimeout(wait);
+  if(day)rnd=seeded('pasaparola '+today());const q=build(mode);rnd=Math.random;
+  G={q,i:0,left:t,all:t,timed:t>0,bad,day:day?today():'',dir:day?'tr':S.dir,h:2,p:1,lv:day?'MIX':cur(),lock:false,done:false,run:0,top:0};
+  if(!G.q.length)return home();
+  $("fx").replaceChildren();  save();sound('go');show('play');run();draw();scrollTo(0,0);
+}
+function run(){clearInterval(tick);tick=setInterval(()=>{if(!G||G.done||G.lock||!G.timed||document.hidden)return;G.left--;const t=$('clk');if(t){t.textContent=clock(Math.max(0,G.left));t.classList.toggle('low',G.left<=20)}arc();if(G.left<=0)finish();else if(G.left<=10)sound('tick')},1000)}
+function hud(){
+  const c=s=>G.q.filter(x=>x.s===s).length;
+  $('hud').innerHTML=`<div style="color:#7dedb2">${CHECK}<b>${c('ok')}</b> doğru</div><div style="color:#ffaaa3">${CROSS}<b>${c('no')}</b> yanlış</div><div class="${G.run>1?'hot':''}">${FLAME}<b>${G.run}</b> seri</div>`;
+}
+const text=w=>G.dir==='en'?byW.get(w).m:word(w);
+function jokers(){
+  G.h??=2;G.p??=1;const x=G.q[G.i];
+  $('half').innerHTML=`½<small>${G.h} hak</small>`;$('half').setAttribute('aria-label',`Yarı yarıya jokeri, ${G.h} hak`);$('half').disabled=!G.h||!!x.h;
+  $('plus').innerHTML=`+20<small>${G.timed?G.p+' hak':'süresiz'}</small>`;$('plus').setAttribute('aria-label',`20 saniye ekle, ${G.p} hak`);$('plus').disabled=!G.p||!G.timed;
+}
+function half(){if(!G||G.lock||G.done||!G.h)return;const x=G.q[G.i];if(x.h)return;G.h--;x.h=mix(x.o.filter(w=>w!==x.w)).slice(0,2);hide(x);jokers();sound('pass')}
+function hide(x){for(const b of $('opts').children)if(x.h?.includes(b.dataset.w)){b.className='gone';b.disabled=true}}
+function plus(){if(!G||G.lock||G.done||!G.p||!G.timed)return;G.p--;G.left+=20;G.all=Math.max(G.all,G.left);$('clk').textContent=clock(G.left);$('clk').classList.toggle('low',G.left<=20);arc();jokers();sound('go')}
+function face(m){const h=$('mid').querySelector('.host');if(h)h.outerHTML=bird(m)}
+function draw(){
+  const x=G.q[G.i],l=byW.get(x.w).l,en=G.dir==='en',m=en?word(x.w):byW.get(x.w).m;
+  ring(G.q,G.i);arc();hud();
+  $('mid').innerHTML=bird()+`<span class="time${G.timed&&G.left<=20?' low':''}" id="clk">${G.timed?clock(G.left):'Süresiz'}</span><b class="in${m.length>24?' long':''}"></b><span>${x.c} harfi, ${l in JOBS?TITLE[l]+' '+TIER[byW.get(x.w).g]:l}</span>`;
+  {const b=$('mid').querySelector('b');b.textContent=m;b.lang=en?'en':'tr'}
+  $('opts').className=x.o.some(w=>text(w).length>10)?'long':'';$('opts').lang=en?'tr':'en';
+  $('opts').innerHTML=x.o.map((w,i)=>`<button id="o${i}" data-w="${w}"><s>${'ABCD'[i]}</s><span>${text(w)}</span></button>`).join('');hide(x);jokers();
+  $('say').textContent='';
+}
+function next(){
+  G.lock=false;const n=G.q.length;
+  for(let k=1;k<=n;k++){const j=(G.i+k)%n;if(G.q[j].s===''||G.q[j].s==='pass'){G.i=j;return draw()}}
+  finish();
+}
+function pick(w){
+  if(!G||G.lock||G.done)return;
+  const x=G.q[G.i],ok=w===x.w;G.lock=true;x.s=ok?'ok':'no';x.p=w;
+  G.run=ok?(G.run||0)+1:0;G.top=Math.max(G.top||0,G.run);
+  if(!S.seen.includes(x.w))S.seen.push(x.w);
+  S.bad=S.bad.filter(b=>b!==x.w);if(!ok)S.bad.push(x.w);
+  if(ok&&!S.known.includes(x.w))S.known.push(x.w);save();
+  for(const b of $('opts').children){const r=b.dataset.w===x.w,p=b.dataset.w===w;b.className=r?'ok':p?'no':x.h?.includes(b.dataset.w)?'gone':'dim';if(r||p)b.firstChild.innerHTML=r?CHECK:CROSS}
+  ring(G.q,-1);hud();face(ok?'happy':'sad');sound(ok?'ok':'no',G.run-1);
+  if(ok&&G.run%5===0)confetti(26);
+  $('say').textContent=ok?(G.run>=3?`Doğru! Üst üste ${G.run} oldu.`:'Doğru!'):G.dir==='en'?`${word(x.w)}: ${byW.get(x.w).m}. Seçtiğin anlam “${word(w)}” kelimesinin.`:`Doğrusu: ${word(x.w)}. Seçtiğin ${word(w)}: ${byW.get(w).m}`;
+  wait=setTimeout(next,ok?950:2800);
+}
+function pass(){if(!G||G.lock||G.done)return;G.q[G.i].s='pass';sound('pass');next()}
+function finish(){
+  clearInterval(tick);clearTimeout(wait);
+  const again=G.done;G.done=true;G.lock=false;
+  const ok=G.q.filter(x=>x.s==='ok').length,no=G.q.filter(x=>x.s==='no').length,n=G.q.length;
+  if(!again){const k=bestKey(G.lv,G.dir);G.rec=!G.bad&&!G.day&&ok>(S.best[k]??0);if(G.rec)S.best[k]=ok;if(G.day&&S.day.d!==G.day)S.day={d:G.day,ok,n,run:S.day.d===today(-1)?S.day.run+1:1};save()}
+  const r=ok/n,st=r>=.9?3:r>=.7?2:r>=.4?1:0,rank=r===1?'Kusursuz tur!':['Isınma turu','Kelime avcısı','Sahnenin yıldızı','Pasaparola ustası'][st];
+  show('end');ring(G.q,-1);arc();
+  $('mid').innerHTML=bird(st?'happy':'sad')+`<div id="stars" role="img" aria-label="3 üzerinden ${st} yıldız">${[1,2,3].map(i=>STAR(i<=st)).join('')}</div><b>${ok} / ${n} doğru</b><span>${G.rec?'Yeni rekor!':G.day?`Günün turu, ${S.day.run} günlük seri`:rank}</span>`;
+  $('bar').innerHTML=`<i style="width:${r*100}%;background:#1fb06c"></i><i style="width:${no/n*100}%;background:#e5443f"></i>`;
+  $('stat').innerHTML=[[no,'yanlış'],[n-ok-no,'boş'],[G.top||0,'en uzun seri']].map(([a,t])=>`<div><b>${a}</b>${t}</div>`).join('');
+  if(!again){sound(st?'win':'end');if(st)confetti(40+st*25)}
+  const miss=G.q.filter(x=>x.s!=='ok');
+  $('lh').textContent=miss.length?'Tekrar bakman gereken kelimeler':'Hepsini bildin, hata yok.';
+  $('list').innerHTML=miss.map(x=>`<li><s class="${x.s==='no'?'':'e'}">${x.c}</s><b lang="en">${word(x.w)}</b><span>${byW.get(x.w).m}${x.s==='no'&&x.p?`<br>Senin seçimin ${word(x.p)}: ${byW.get(x.p).m}`:''}</span>${spk(word(x.w))}</li>`).join('');
+  scrollTo(0,0);
+}
+/* Kelime defteri */
+let shown=60,sorted;
+function rows(){
+  const t=$('q').value.trim(),a=t.toLowerCase(),b=t.toLocaleLowerCase('tr'),f=$('flt').value,K=new Set(S.known),B=new Set(S.bad);
+  const col=new Intl.Collator('en').compare;sorted??=EVERY.slice().sort((x,y)=>col(x.w,y.w));
+  return sorted.filter(x=>(!f||(f==='k'?K.has(x.w):f==='b'?B.has(x.w):x.l===f))&&(!t||word(x.w).toLowerCase().includes(a)||x.m.toLocaleLowerCase('tr').includes(b)))
+    .sort((x,y)=>t?y.w.toLowerCase().startsWith(a)-x.w.toLowerCase().startsWith(a):0).map(x=>({...x,s:B.has(x.w)?'b':K.has(x.w)?'k':''}));
+}
+function book(){
+  const a=rows();$('cnt').textContent=a.length?`${a.length.toLocaleString('tr')} kelime. Yeşil: bildin, kırmızı: yanlış yaptın.`:'Bu aramaya uyan kelime yok. Başka bir kelime ya da filtre dene.';
+  $('words').innerHTML=a.slice(0,shown).map(x=>`<li><s class="${x.s}">${x.l in JOBS?icon(x.l):x.l}</s><b lang="en">${word(x.w)}</b><span>${x.m}${x.l in JOBS?`<small>${TITLE[x.l]}, ${TIER[x.g]}</small>`:''}</span>${spk(word(x.w))}</li>`).join('');$('more').hidden=a.length<=shown;
+}
+function openBook(){G=null;show('book');shown=60;book();scrollTo(0,0)}
+$('open').onclick=openBook;$('tot').textContent=EVERY.length.toLocaleString('tr');$('flt').insertAdjacentHTML('beforeend',GROUPS.map(([t,ks])=>`<optgroup label="${t}">`+ks.split(' ').map(k=>`<option value="${k}">${TITLE[k]}</option>`).join('')+'</optgroup>').join(''));$('close').onclick=()=>{home();scrollTo(0,0)};
+$('q').oninput=$('flt').onchange=()=>{shown=60;book()};$('more').onclick=()=>{shown+=120;book()};
+addEventListener('claude:export',e=>{if(!$('book').hidden)e.detail.setRows('#words',EVERY.map(x=>({Kelime:word(x.w),Anlam:x.m,Tür:x.l in JOBS?TITLE[x.l]+' '+TIER[x.g]:x.l})))});
+/* Telaffuz: yalnızca cihazda İngilizce ses varsa düğmeler görünür */
+let voice;const TTS=window.speechSynthesis;
+const voices=()=>{try{const v=TTS.getVoices().filter(v=>/^en/i.test(v.lang));voice=v.find(v=>/en[-_](GB|US)/i.test(v.lang))||v[0];document.body.classList.toggle('tts',!!voice)}catch(e){}};
+if(TTS){voices();TTS.addEventListener?.('voiceschanged',voices)}
+document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(!b||!voice)return;try{TTS.cancel();const u=new SpeechSynthesisUtterance(b.dataset.s);u.voice=voice;u.lang=voice.lang;u.rate=.9;TTS.speak(u)}catch(e){}});
+$('dr').onchange=e=>{S.dir=e.target.value;save();home()};
+$('kd').onclick=e=>{const b=e.target.closest('button');if(b){S.kind=b.dataset.v;save();home();$('k'+S.kind).focus()}};
+$('jt').onclick=e=>{const b=e.target.closest('button');if(b){S.jl=+b.dataset.v;save();home();$('g'+S.jl).focus()}};
+$('jb').onclick=()=>{
+  const K=new Set(S.known);show('jobs');
+const N={},M={};for(const x of ALLJ){M[x.l]=(M[x.l]||0)+1;if(K.has(x.w))N[x.l]=(N[x.l]||0)+1}
+  $('jl').innerHTML=GROUPS.map(([t,ks])=>`<h3>${t}</h3>`+ks.split(' ').map(k=>`<button class="job" data-v="${k}" aria-pressed="${k===S.job}"><s>${icon(k)}</s><strong>${TITLE[k]}</strong><small>${N[k]?N[k]+' / ':''}${M[k]} kelime</small></button>`).join('')).join('');scrollTo(0,0);
+};
+$('jl').onclick=e=>{const b=e.target.closest('button');if(b){S.job=b.dataset.v;save();home();scrollTo(0,0)}};$('jc').onclick=()=>{home();scrollTo(0,0)};
+$('day').onclick=()=>begin('day');$('half').onclick=half;$('plus').onclick=plus;
+const mute=()=>$('snd').setAttribute('aria-pressed',S.snd);
+$('snd').onclick=()=>{S.snd=!S.snd;save();mute();sound('ok')};mute();
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){S.lv=b.dataset.v;save();home();$('l'+S.lv).focus()}};
+$('tm').onchange=e=>{S.t=+e.target.value;save()};
+$('start').onclick=()=>begin('');$('redo').onclick=()=>begin('bad');
+$('again').onclick=()=>begin(G.bad&&S.bad.length?'bad':'');$('back').onclick=()=>{home();scrollTo(0,0)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.w)};
+$('pass').onclick=pass;$('quit').onclick=()=>G&&finish();
+addEventListener('keydown',e=>{if(!G||G.done||e.repeat)return;const i='1234'.indexOf(e.key);if(i>=0){const b=$('opts').children[i];if(b)pick(b.dataset.w)}else if(e.key.toLowerCase()==='p')pass()});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({G,book:!$('book').hidden,q:$('q').value,f:$('flt').value}));
+const boot=d=>{
+  if(d?.book){$('q').value=d.q||'';$('flt').value=d.f||'';return openBook()}
+  if(d?.G&&d.G.q.every(x=>byW.has(x.w)&&x.o.every(w=>byW.has(w)))){G=d.G;G.all??=Math.max(S.t,G.left)||1;if(G.done)return finish();show('play');run();if(G.lock)next();else draw()}else home();
+};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
